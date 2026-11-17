@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 
 from sqlalchemy.orm import Session
 
@@ -14,7 +15,12 @@ from .llm import LLM, LLMError, load_prompt
 CHUNK_CHARS = 6000
 CLASSIFY_BATCH = 20
 
-_QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-", "\u00a0": " "})
+_QUOTES = str.maketrans({
+    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+    "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-", "\u2212": "-",
+    "\u00a0": " ", "\u202f": " ",
+})
+FUZZY_MIN_RATIO = 0.9  # a model copy this close to the document is the document's sentence
 
 
 @dataclass
@@ -58,12 +64,16 @@ def chunk_text(text: str, max_chars: int = CHUNK_CHARS) -> list[tuple[int, str]]
     return chunks
 
 
-def _normalise_with_map(text: str) -> tuple[str, list[int]]:
+def _normalise_with_map(text: str, fold_case: bool = False) -> tuple[str, list[int]]:
     """Lower-noise copy of ``text`` (quotes/dashes unified, whitespace collapsed) and an index map back."""
     out: list[str] = []
     index: list[int] = []
     prev_space = False
     for i, ch in enumerate(text.translate(_QUOTES)):
+        if ch == "\u00ad":  # soft hyphen is invisible
+            continue
+        if fold_case and len(ch.lower()) == 1:
+            ch = ch.lower()
         if ch.isspace():
             if prev_space:
                 continue
@@ -85,14 +95,50 @@ def locate(clause: str, document: str, start_at: int = 0) -> tuple[int, int] | N
         pos = document.find(clause)
     if pos != -1:
         return pos, pos + len(clause)
-    norm_doc, index = _normalise_with_map(document)
-    norm_clause, _ = _normalise_with_map(clause)
-    norm_clause = norm_clause.strip()
-    pos = norm_doc.find(norm_clause)
-    if pos == -1:
+    norm_doc, index = _normalise_with_map(document, fold_case=True)
+    norm_clause = _normalise_with_map(clause, fold_case=True)[0].strip()
+    if not norm_clause or not norm_doc:
         return None
-    end = pos + len(norm_clause) - 1
-    return index[pos], index[end] + 1
+    pos = norm_doc.find(norm_clause)
+    if pos != -1:
+        end = pos + len(norm_clause) - 1
+        return index[pos], index[end] + 1
+    span = _fuzzy_span(norm_clause, norm_doc)
+    if span is None:
+        return None
+    return index[span[0]], index[span[1] - 1] + 1
+
+
+def _fuzzy_span(clause: str, doc: str) -> tuple[int, int] | None:
+    """Where the document says (almost) the same sentence the model copied with small slips.
+
+    Anchors on the longest shared run of characters, takes a window of the clause's length around it,
+    snaps it to word boundaries and accepts it only if it is at least FUZZY_MIN_RATIO similar.
+    """
+    matcher = SequenceMatcher(None, doc, clause, autojunk=False)
+    m = matcher.find_longest_match(0, len(doc), 0, len(clause))
+    if m.size < min(20, len(clause)):
+        return None
+    best: tuple[float, int, int] | None = None
+    for slack in (0, 3, 8):
+        start = max(0, m.a - m.b - slack)
+        end = min(len(doc), m.a - m.b + len(clause) + slack)
+        while start > 0 and not doc[start - 1].isspace() and m.a - start < len(clause) + 40:
+            start -= 1  # do not start mid-word
+        while end < len(doc) and not doc[end - 1].isspace() and doc[end - 1] not in ".;:!?" and end - m.a < len(clause) + 40:
+            end += 1  # do not stop mid-word
+        lead = len(doc[start:end]) - len(doc[start:end].lstrip())
+        window = doc[start:end].strip()
+        candidates = [window]
+        if clause[-1] in ".;:!?" and clause[-1] in window:
+            candidates.append(window[: window.rindex(clause[-1]) + 1])  # stop where the sentence stops
+        for cand in candidates:
+            ratio = SequenceMatcher(None, cand, clause, autojunk=False).ratio()
+            if best is None or ratio > best[0]:
+                best = (ratio, start + lead, start + lead + len(cand))
+    if best is None or best[0] < FUZZY_MIN_RATIO:
+        return None
+    return best[1], best[2]
 
 
 def segment(text: str, llm: LLM, session: Session | None, use_cache: bool) -> tuple[list[ClauseDraft], list[str]]:
