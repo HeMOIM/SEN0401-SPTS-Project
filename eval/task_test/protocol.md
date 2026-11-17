@@ -3,7 +3,8 @@
 **Participants:** 8–10 app users (İKÜ Computer Society members), 18–30, no legal background.
 **Material:** 4 prepared version pairs (`pairs.csv`). They come from the fictional demo services
 (`backend/scripts/seed_demo.py`) so that nobody knows the answers from the news, and every pair
-has exactly one main data-practice change that the club agreed on beforehand.
+has one data-practice change fixed beforehand as its main change (`main_change` in `pairs.csv`);
+any other changes in the pair act as distractors.
 
 | Pair | Service | Versions | Main change (ground truth) |
 | --- | --- | --- | --- |

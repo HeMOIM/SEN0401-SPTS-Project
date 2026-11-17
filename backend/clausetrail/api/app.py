@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,7 +17,14 @@ from . import ids, operator, public
 def create_app() -> FastAPI:
     settings = get_settings()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        init_db()
+        yield
+
     app = FastAPI(
+        lifespan=lifespan,
         title="ClauseTrail API",
         version=__version__,
         description="Privacy-terms change tracker: versions, clause-level changes, grounded answers and on-chain anchors.",
@@ -31,11 +39,6 @@ def create_app() -> FastAPI:
     app.include_router(public.router)
     app.include_router(operator.router)
     app.include_router(ids.router)
-
-    @app.on_event("startup")
-    def _startup() -> None:
-        init_db()
-
     return app
 
 
