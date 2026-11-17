@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     # chain
     chain_id: int = 11155111
     sepolia_rpc_url: str = "https://ethereum-sepolia-rpc.publicnode.com"
-    sepolia_rpc_url_fallback: str = "https://sepolia.drpc.org"
+    sepolia_rpc_url_fallback: str = "https://sepolia.gateway.tenderly.co"
     public_rpc_url: str = "https://ethereum-sepolia-rpc.publicnode.com"
     anchor_private_key: str = ""
     policy_anchor_address: str = ""
