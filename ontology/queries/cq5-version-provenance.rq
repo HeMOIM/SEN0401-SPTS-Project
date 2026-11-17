@@ -1,0 +1,16 @@
+# CQ5: When was v7 captured, by which crawl run, and which Sepolia transaction anchored it?
+PREFIX ct:   <https://w3id.org/clausetrail/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?capturedAt ?crawlRun ?crawlStarted ?docHash ?txHash ?blockTime ?contract WHERE {
+    ?version ct:ofService/ct:slug "chatterbox" ;
+             ct:versionNo 7 ;
+             ct:capturedAt ?capturedAt ;
+             ct:docHash ?docHash ;
+             prov:wasGeneratedBy ?crawlRun .
+    ?crawlRun a ct:CrawlRun ; prov:startedAtTime ?crawlStarted .
+    OPTIONAL {
+        ?version ct:anchoredBy ?anchor .
+        ?anchor ct:txHash ?txHash ; ct:blockTime ?blockTime ; ct:contractAddress ?contract .
+    }
+}

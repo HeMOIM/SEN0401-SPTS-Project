@@ -1,0 +1,16 @@
+# CQ8: Which user rights does the latest ChatterBox version mention, with their KVKK article?
+PREFIX ct:   <https://w3id.org/clausetrail/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT DISTINCT ?right ?kvkk ?clauseId WHERE {
+    {
+        SELECT (MAX(?n) AS ?latest) WHERE {
+            ?v ct:ofService/ct:slug "chatterbox" ; ct:status ct:Published ; ct:versionNo ?n .
+        }
+    }
+    ?version ct:ofService/ct:slug "chatterbox" ; ct:versionNo ?latest .
+    ?clause ct:inVersion ?version ; ct:clauseId ?clauseId ; ct:classifiedAs ?concept .
+    ?concept a ct:UserRight ; skos:prefLabel ?right .
+    OPTIONAL { ?concept ct:kvkkReference ?kvkk . }
+}
+ORDER BY ?right ?clauseId

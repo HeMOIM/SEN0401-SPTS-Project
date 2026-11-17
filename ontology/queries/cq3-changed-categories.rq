@@ -1,0 +1,19 @@
+# CQ3: Which privacy categories changed between v6 and v7, and how?
+PREFIX ct:   <https://w3id.org/clausetrail/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?category ?change (COUNT(?record) AS ?records) WHERE {
+    ?record a ct:ChangeRecord ;
+            ct:fromVersion ?from ;
+            ct:toVersion ?to ;
+            ct:concept ?concept ;
+            ct:changeType/rdfs:label ?change .
+    ?from ct:versionNo 6 ; ct:ofService/ct:slug "chatterbox" .
+    ?to ct:versionNo 7 .
+    ?concept skos:broader* ?top .
+    ?top skos:topConceptOf ?scheme ;
+         skos:prefLabel ?category .
+}
+GROUP BY ?category ?change
+ORDER BY ?category

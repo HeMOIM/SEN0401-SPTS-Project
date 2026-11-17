@@ -1,0 +1,10 @@
+# CQ7 (objective): how many published versions have an on-chain anchor transaction?
+PREFIX ct: <https://w3id.org/clausetrail/ontology#>
+
+SELECT (COUNT(DISTINCT ?version) AS ?published) (COUNT(DISTINCT ?anchored) AS ?withAnchorTx) WHERE {
+    ?version a ct:PolicyVersion ; ct:status ct:Published .
+    OPTIONAL {
+        ?version ct:anchoredBy/ct:txHash ?tx .
+        BIND (?version AS ?anchored)
+    }
+}

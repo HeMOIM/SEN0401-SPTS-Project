@@ -1,0 +1,18 @@
+# CQ2: Which clauses about location sharing are present in v7 but not in v6?
+PREFIX ct:   <https://w3id.org/clausetrail/ontology#>
+PREFIX ctc:  <https://w3id.org/clausetrail/concept/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT DISTINCT ?clauseId ?text WHERE {
+    ?service ct:slug "chatterbox" .
+    ?old ct:ofService ?service ; ct:versionNo 6 .
+    ?new ct:ofService ?service ; ct:versionNo 7 .
+    ?clause ct:inVersion ?new ;
+            ct:clauseHash ?hash ;
+            ct:clauseId ?clauseId ;
+            ct:clauseText ?text ;
+            ct:classifiedAs ?location, ?recipient .
+    ?location skos:broader* ctc:Location .
+    ?recipient a ct:Recipient .
+    FILTER NOT EXISTS { ?previous ct:inVersion ?old ; ct:clauseHash ?hash . }
+}

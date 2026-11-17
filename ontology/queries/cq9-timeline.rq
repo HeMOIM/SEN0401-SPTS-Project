@@ -1,0 +1,11 @@
+# CQ9: The version timeline of a service: versions in capture order with their number of change records.
+PREFIX ct: <https://w3id.org/clausetrail/ontology#>
+
+SELECT ?versionNo ?capturedAt (COUNT(?record) AS ?changeRecords) WHERE {
+    ?version ct:ofService/ct:slug "chatterbox" ;
+             ct:versionNo ?versionNo ;
+             ct:capturedAt ?capturedAt .
+    OPTIONAL { ?record a ct:ChangeRecord ; ct:toVersion ?version . }
+}
+GROUP BY ?versionNo ?capturedAt
+ORDER BY ?capturedAt

@@ -1,0 +1,18 @@
+# CQ4: According to the latest published version, who receives location data?
+PREFIX ct:   <https://w3id.org/clausetrail/ontology#>
+PREFIX ctc:  <https://w3id.org/clausetrail/concept/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT DISTINCT ?recipientLabel ?clauseId WHERE {
+    {
+        SELECT (MAX(?n) AS ?latest) WHERE {
+            ?v ct:ofService/ct:slug "chatterbox" ; ct:status ct:Published ; ct:versionNo ?n .
+        }
+    }
+    ?version ct:ofService/ct:slug "chatterbox" ; ct:versionNo ?latest .
+    ?clause ct:inVersion ?version ;
+            ct:clauseId ?clauseId ;
+            ct:classifiedAs ?data, ?recipient .
+    ?data skos:broader* ctc:Location .
+    ?recipient a ct:Recipient ; skos:prefLabel ?recipientLabel .
+}

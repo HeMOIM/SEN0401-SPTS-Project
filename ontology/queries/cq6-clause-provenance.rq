@@ -1,0 +1,17 @@
+# CQ6: Which model and prompt version produced clause v7-c41, from which version, and was it reviewed?
+PREFIX ct:   <https://w3id.org/clausetrail/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?model ?promptVersion ?startedAt ?confidence ?reviewed ?reviewer WHERE {
+    ?clause ct:clauseId "v7-c41" ;
+            ct:inVersion/ct:ofService/ct:slug "chatterbox" ;
+            ct:confidence ?confidence ;
+            ct:reviewed ?reviewed ;
+            prov:wasGeneratedBy ?run .
+    ?run a ct:ExtractionRun ;
+         ct:modelName ?model ;
+         ct:promptVersion ?promptVersion ;
+         prov:startedAtTime ?startedAt .
+    OPTIONAL { ?clause ct:reviewedBy/rdfs:label ?reviewer . }
+}
