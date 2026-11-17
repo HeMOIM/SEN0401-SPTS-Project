@@ -23,8 +23,9 @@ module.exports = {
   etherscan: {
     apiKey: ETHERSCAN_API_KEY || "",
   },
+  // the bundled hardhat-verify still calls the removed Sourcify v1 API, so verify on Etherscan only
   sourcify: {
-    enabled: true,
+    enabled: false,
   },
   gasReporter: {
     enabled: REPORT_GAS === "true",

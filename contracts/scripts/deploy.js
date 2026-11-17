@@ -21,7 +21,7 @@ async function main() {
   const contract = await PolicyAnchor.deploy(anchorKey);
   const deployTx = contract.deploymentTransaction();
   await contract.waitForDeployment();
-  const receipt = await deployTx.wait(network.name === "sepolia" ? 2 : 1);
+  const receipt = await deployTx.wait(network.name === "sepolia" ? 5 : 1);
   const address = await contract.getAddress();
   const chainId = Number((await ethers.provider.getNetwork()).chainId);
 
@@ -41,10 +41,17 @@ async function main() {
   console.log(`PolicyAnchor ${address}`);
 
   if (network.name === "sepolia") {
-    try {
-      await hre.run("verify:verify", { address, constructorArguments: [anchorKey] });
-    } catch (err) {
-      console.log(`verification skipped: ${err.message}`);
+    // Etherscan needs a moment to index new bytecode, so retry a few times.
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      try {
+        await hre.run("verify:verify", { address, constructorArguments: [anchorKey] });
+        break;
+      } catch (err) {
+        if (/already verified/i.test(err.message)) break;
+        console.log(`verification attempt ${attempt} failed: ${err.message.split("\n")[0]}`);
+        if (attempt === 5) console.log(`run later: npx hardhat verify --network sepolia ${address} ${anchorKey}`);
+        else await new Promise((r) => setTimeout(r, 20000));
+      }
     }
   }
 }
