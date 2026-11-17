@@ -1,0 +1,5 @@
+pair,service,from_version,to_version,main_change,category,order_group_a,order_group_b
+P1,chatterbox,6,7,Approximate location is now shared with advertising partners,Location,clausetrail,raw
+P2,chatterbox,4,5,Messages are kept for 90 days instead of 30,Fixed retention period,raw,clausetrail
+P3,quickbite,1,2,Precise location is now used to deliver orders,Location,clausetrail,raw
+P4,streamly,1,2,Viewing records are now shared with law enforcement,Government and law enforcement,raw,clausetrail

@@ -1,0 +1,9 @@
+participant,group,pair,condition,answer_pair,seconds,notes
+P01,a,P1,clausetrail,,,
+P01,a,P2,raw,,,
+P01,a,P3,clausetrail,,,
+P01,a,P4,raw,,,
+P02,b,P1,raw,,,
+P02,b,P2,clausetrail,,,
+P02,b,P3,raw,,,
+P02,b,P4,clausetrail,,,

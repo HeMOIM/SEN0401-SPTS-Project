@@ -32,3 +32,7 @@ data/
 backend/var/
 
 .DS_Store
+
+# evaluation working files
+eval/task_test/printouts/
+eval/review/

@@ -1,0 +1,173 @@
+ClauseTrail labelled evaluation set - statistics
+source: eval/labelled_clauses.csv (175 clauses, 7 policies, retrieved 2026-11-17)
+labels: annotator=ai-draft (draft gold labels; require human confirmation)
+label assignments: 440 over 91 distinct concepts (mean 2.51 per clause)
+
+Clauses per service:
+  discord    25
+  snapchat   25
+  spotify    25
+  telegram   25
+  tiktok     25
+  whatsapp   25
+  x          25
+
+Clauses per scheme (a clause counts once per scheme it touches):
+  DataCategories     103
+  Purposes           74
+  Recipients         45
+  RetentionPeriods   27
+  UserRights         36
+
+Clauses per top-level concept (gold ids mapped to skos:topConceptOf via skos:broader*;
+a clause counts once per top concept):
+  [DataCategories]
+    Identifiers                  27
+    Communications               21
+    ContactDetails               20
+    Demographics                 13
+    DeviceAndTechnical           13
+    UserContent                  13
+    Location                     11
+    SocialConnections            10
+    UsageActivity                10
+    Financial                    9
+    InferredProfile              9
+    ChildrensData                6
+    Biometric                    4
+    Health                       2
+    SpecialCategory              0
+  [Purposes]
+    Advertising                  19
+    SecurityAndFraud             17
+    ServiceProvision             15
+    Personalisation              10
+    ResearchAndDevelopment       9
+    Analytics                    7
+    LegalCompliance              7
+    Marketing                    7
+    SaleOfData                   4
+  [Recipients]
+    ThirdPartySharing            12
+    ServiceProviders             10
+    OtherUsers                   9
+    Affiliates                   6
+    Authorities                  6
+    InternationalRecipients      6
+    BusinessTransferRecipients   4
+  [RetentionPeriods]
+    DeletionAndAnonymisation     14
+    FixedPeriod                  8
+    UntilAccountDeletion         6
+    LegalRetention               5
+    AsLongAsNecessary            4
+    IndefiniteRetention          3
+  [UserRights]
+    PrivacyControls              14
+    RightToErasure               7
+    RightOfAccess                6
+    RightToDataPortability       5
+    RightToRectification         5
+    RightToObject                3
+    RightToWithdrawConsent       3
+    AutomatedDecisionRights      2
+    RightToBeInformed            2
+    RightToComplain              2
+    RightToRestrictProcessing    2
+    RightToCompensation          1
+    RightToNotifyRecipients      1
+
+Top-level concepts with zero examples (1): SpecialCategory
+
+Raw label counts per concept id:
+  DeletionAndAnonymisation     14
+  PersonalisedAdvertising      14
+  PrivacyControls              14
+  MessageContent               13
+  EmailAddress                 12
+  Age                          11
+  PhoneNumber                  10
+  IPAddress                    9
+  Name                         9
+  OtherUsers                   9
+  SecurityAndFraud             9
+  CommunicationMetadata        8
+  FixedPeriod                  8
+  FraudPrevention              8
+  UserContent                  8
+  CookiesAndTrackers           7
+  LegalCompliance              7
+  PreciseLocation              7
+  Recommendations              7
+  RightToErasure               7
+  ServiceProviders             7
+  AIModelTraining              6
+  AddressBook                  6
+  Affiliates                   6
+  BusinessPartners             6
+  ChildrensData                6
+  Interests                    6
+  InternationalRecipients      6
+  PhotosAndVideos              6
+  RightOfAccess                6
+  TransactionHistory           6
+  UntilAccountDeletion         6
+  AccountCredentials           5
+  ApproximateLocation          5
+  DirectMarketing              5
+  InteractionData              5
+  LawEnforcement               5
+  LegalRetention               5
+  RightToDataPortability       5
+  RightToRectification         5
+  ServiceImprovement           5
+  AccountManagement            4
+  AdMeasurement                4
+  AsLongAsNecessary            4
+  BusinessTransferRecipients   4
+  DeviceIdentifiers            4
+  DeviceInformation            4
+  FriendsAndFollowers          4
+  PaymentProcessing            4
+  PaymentProviders             4
+  Personalisation              4
+  SaleOfData                   4
+  ThirdPartySharing            4
+  UsageActivity                4
+  VoiceRecordings              4
+  Analytics                    3
+  BrowsingData                 3
+  FaceData                     3
+  GovernmentId                 3
+  IndefiniteRetention          3
+  PaymentCardData              3
+  PostalAddress                3
+  Preferences                  3
+  ResearchAndDevelopment       3
+  RightToObject                3
+  RightToWithdrawConsent       3
+  ServiceCommunications        3
+  ServiceProvision             3
+  Advertising                  2
+  AdvertisingPartners          2
+  AnalyticsProviders           2
+  AutomatedDecisionRights      2
+  CustomerSupport              2
+  Demographics                 2
+  Gender                       2
+  Health                       2
+  Marketing                    2
+  RightToBeInformed            2
+  RightToComplain              2
+  RightToRestrictProcessing    2
+  SearchHistory                2
+  Authorities                  1
+  Biometric                    1
+  DeviceAndTechnical           1
+  Financial                    1
+  Identifiers                  1
+  InferredProfile              1
+  Location                     1
+  LocationHistory              1
+  RightToCompensation          1
+  RightToNotifyRecipients      1
