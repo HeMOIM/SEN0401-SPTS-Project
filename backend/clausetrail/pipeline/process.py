@@ -254,7 +254,17 @@ def process_pending(session: Session, llm: LLM, store: GraphStore) -> list[Polic
             .order_by(PolicyVersion.captured_at)
         )
     )
-    return [process_version(session, v, llm, store) for v in versions]
+    done = []
+    for v in versions:
+        status_before = v.status
+        attempts_before = v.extraction_attempts
+        process_version(session, v, llm, store)
+        done.append(v)
+        if v.status == status_before and v.extraction_attempts == attempts_before:
+            # the LLM call itself failed (e.g. daily rate limit): leave the rest for the next run
+            log.warning("LLM unavailable; %d version(s) wait for the next pipeline run", len(versions) - len(done))
+            break
+    return done
 
 
 # --------------------------------------------------------------- publish

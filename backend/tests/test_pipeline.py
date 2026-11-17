@@ -13,6 +13,7 @@ from clausetrail.pipeline.process import (
     approve_clause,
     approve_publication,
     correct_clause,
+    process_pending,
     process_version,
     reject_clause,
     review_queue,
@@ -132,6 +133,19 @@ def test_llm_outage_leaves_version_captured_for_next_run(session, store):
     assert v.state == VersionState.CAPTURED
     process_version(session, v, FakeLLM(), store)
     assert v.state == VersionState.PUBLISHED
+
+
+def test_pending_run_stops_at_the_first_llm_outage(session, store):
+    from datetime import datetime
+
+    svc = add_service(session, "streamly")
+    v1 = insert_version(session, svc, 1, "\n".join(fillers(5)), datetime(2026, 9, 1))
+    v2 = insert_version(session, svc, 2, "\n".join(fillers(6)), datetime(2026, 10, 1))
+    llm = FakeLLM(fail_stages={"segment"})
+    assert process_pending(session, llm, store) == [v1]  # v2 is not even tried while the API is down
+    assert v1.state == VersionState.CAPTURED and v2.state == VersionState.CAPTURED
+    assert [v.version_no for v in process_pending(session, FakeLLM(), store)] == [1, 2]
+    assert v2.state == VersionState.PUBLISHED
 
 
 def test_9000_word_real_policy(session, store):
