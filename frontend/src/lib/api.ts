@@ -201,7 +201,8 @@ export interface OperatorServices {
   }[];
 }
 export const baseUrl = (
-  import.meta.env.VITE_API_URL || "http://localhost:8000"
+  // empty string = same origin (API proxied by the web server)
+  import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 ).replace(/\/$/, "");
 const enc = encodeURIComponent;
 export const apiUrl = (path: string) => `${baseUrl}/api${path}`;
