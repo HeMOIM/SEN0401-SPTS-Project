@@ -1,0 +1,321 @@
+@prefix ct:   <https://w3id.org/clausetrail/ontology#> .
+@prefix ctc:  <https://w3id.org/clausetrail/concept/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix dpv:  <https://w3id.org/dpv#> .
+
+# ---------------------------------------------------------------------------
+# ClauseTrail core ontology (OWL 2). Built with the LOT methodology; see
+# docs/ontology/ORSD.md for the requirements and competency questions.
+# The privacy concept schemes (SKOS) live in concepts.ttl, the SHACL shapes
+# in shapes.ttl. Edit in Protégé; the CI gate re-validates every change.
+# ---------------------------------------------------------------------------
+
+<https://w3id.org/clausetrail/ontology>
+    a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/clausetrail/ontology/1.0.0> ;
+    owl:versionInfo "1.0.0" ;
+    dct:title "ClauseTrail ontology"@en ;
+    dct:description "Policy versions, clauses, privacy concepts, change records, on-chain anchors and their provenance for the ClauseTrail privacy-terms change tracker."@en ;
+    dct:creator "Ebraheem Abokhalil" ;
+    dct:created "2026-11-17"^^xsd:date ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+    vann:preferredNamespacePrefix "ct" ;
+    vann:preferredNamespaceUri "https://w3id.org/clausetrail/ontology#" ;
+    rdfs:seeAlso <https://w3id.org/dpv>, <http://www.w3.org/ns/prov#> .
+
+# ---------------------------------------------------------------- annotations
+
+ct:kvkkReference a owl:AnnotationProperty ;
+    rdfs:label "KVKK reference"@en ;
+    rdfs:comment "Article of Law No. 6698 (KVKK) that a user-right concept reflects."@en .
+
+ct:gdprReference a owl:AnnotationProperty ;
+    rdfs:label "GDPR reference"@en ;
+    rdfs:comment "Article of the GDPR that a user-right concept reflects."@en .
+
+# ---------------------------------------------------------------- classes
+
+ct:Service a owl:Class ;
+    rdfs:label "Service"@en ;
+    rdfs:comment "An app or website whose privacy policy or terms of service are tracked."@en .
+
+ct:PolicyVersion a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Policy version"@en ;
+    rdfs:comment "One captured, normalised text of a privacy policy or terms of service at a point in time, identified by its SHA-256 hash."@en .
+
+ct:Clause a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Clause"@en ;
+    rdfs:comment "A self-contained statement of a policy version, extracted by the LLM, with its text span and position."@en .
+
+ct:PrivacyConcept a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Privacy concept"@en ;
+    rdfs:comment "A concept of the privacy ontology that clauses are classified into."@en .
+
+ct:DataCategory a owl:Class ;
+    rdfs:subClassOf ct:PrivacyConcept ;
+    rdfs:label "Data category"@en ;
+    rdfs:comment "What personal data a clause is about."@en ;
+    rdfs:seeAlso dpv:PersonalData .
+
+ct:Purpose a owl:Class ;
+    rdfs:subClassOf ct:PrivacyConcept ;
+    rdfs:label "Purpose"@en ;
+    rdfs:comment "Why the data is processed."@en ;
+    rdfs:seeAlso dpv:Purpose .
+
+ct:Recipient a owl:Class ;
+    rdfs:subClassOf ct:PrivacyConcept ;
+    rdfs:label "Recipient"@en ;
+    rdfs:comment "Who the data is shared with or disclosed to."@en ;
+    rdfs:seeAlso dpv:Recipient .
+
+ct:Retention a owl:Class ;
+    rdfs:subClassOf ct:PrivacyConcept ;
+    rdfs:label "Retention"@en ;
+    rdfs:comment "How long the data is kept and how it is deleted."@en ;
+    rdfs:seeAlso dpv:StorageDuration .
+
+ct:UserRight a owl:Class ;
+    rdfs:subClassOf ct:PrivacyConcept ;
+    rdfs:label "User right"@en ;
+    rdfs:comment "A right or control the user has over their data."@en ;
+    rdfs:seeAlso dpv:DataSubjectRight .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( ct:DataCategory ct:Purpose ct:Recipient ct:Retention ct:UserRight ) .
+
+ct:ChangeRecord a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Change record"@en ;
+    rdfs:comment "The difference between two versions for one privacy concept: an added, removed or modified clause."@en .
+
+ct:ChangeType a owl:Class ;
+    rdfs:label "Change type"@en ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf ( ct:Added ct:Removed ct:Modified ) ] .
+
+ct:Added a ct:ChangeType, owl:NamedIndividual ; rdfs:label "added"@en .
+ct:Removed a ct:ChangeType, owl:NamedIndividual ; rdfs:label "removed"@en .
+ct:Modified a ct:ChangeType, owl:NamedIndividual ; rdfs:label "modified"@en .
+ct:Added owl:differentFrom ct:Removed, ct:Modified .
+ct:Removed owl:differentFrom ct:Modified .
+
+ct:VersionStatus a owl:Class ;
+    rdfs:label "Version status"@en ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf ( ct:Pending ct:Published ct:Rejected ) ] .
+
+ct:Pending a ct:VersionStatus, owl:NamedIndividual ; rdfs:label "pending"@en .
+ct:Published a ct:VersionStatus, owl:NamedIndividual ; rdfs:label "published"@en .
+ct:Rejected a ct:VersionStatus, owl:NamedIndividual ; rdfs:label "rejected"@en .
+ct:Pending owl:differentFrom ct:Published, ct:Rejected .
+ct:Published owl:differentFrom ct:Rejected .
+
+ct:AnchorRecord a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Anchor record"@en ;
+    rdfs:comment "The on-chain entry holding a version hash, clause Merkle root, timestamp and transaction id."@en .
+
+ct:CrawlRun a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Crawl run"@en ;
+    rdfs:comment "One scheduled or manual fetch of a service's policy pages."@en .
+
+ct:ExtractionRun a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Extraction run"@en ;
+    rdfs:comment "One LLM segmentation and classification of a policy version, with the model name and prompt version used."@en .
+
+ct:Operator a owl:Class ;
+    rdfs:subClassOf prov:Agent ;
+    rdfs:label "Operator"@en ;
+    rdfs:comment "A tracker operator who reviews low-confidence clauses."@en .
+
+ct:Question a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Question"@en ;
+    rdfs:comment "A user's natural-language question about what changed in a service's terms."@en .
+
+ct:Answer a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Answer"@en ;
+    rdfs:comment "The grounded answer to a question, citing stored clauses."@en .
+
+# ---------------------------------------------------------------- object properties
+
+ct:ofService a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "of service"@en ;
+    rdfs:domain ct:PolicyVersion ; rdfs:range ct:Service .
+
+ct:previousVersion a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasRevisionOf ;
+    rdfs:label "previous version"@en ;
+    rdfs:comment "The previously published version of the same policy document."@en ;
+    rdfs:domain ct:PolicyVersion ; rdfs:range ct:PolicyVersion .
+
+ct:status a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "status"@en ;
+    rdfs:domain ct:PolicyVersion ; rdfs:range ct:VersionStatus .
+
+ct:inVersion a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf dct:isPartOf ;
+    rdfs:label "in version"@en ;
+    rdfs:domain ct:Clause ; rdfs:range ct:PolicyVersion .
+
+ct:hasClause a owl:ObjectProperty ;
+    owl:inverseOf ct:inVersion ;
+    rdfs:label "has clause"@en .
+
+ct:classifiedAs a owl:ObjectProperty ;
+    rdfs:label "classified as"@en ;
+    rdfs:comment "Links a clause to the privacy concepts it is about."@en ;
+    rdfs:domain ct:Clause ; rdfs:range ct:PrivacyConcept .
+
+ct:reviewedBy a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:wasAttributedTo ;
+    rdfs:label "reviewed by"@en ;
+    rdfs:domain ct:Clause ; rdfs:range ct:Operator .
+
+ct:fromVersion a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "from version"@en ;
+    rdfs:domain ct:ChangeRecord ; rdfs:range ct:PolicyVersion .
+
+ct:toVersion a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "to version"@en ;
+    rdfs:domain ct:ChangeRecord ; rdfs:range ct:PolicyVersion .
+
+ct:concept a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "concept"@en ;
+    rdfs:domain ct:ChangeRecord ; rdfs:range ct:PrivacyConcept .
+
+ct:changeType a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "change type"@en ;
+    rdfs:domain ct:ChangeRecord ; rdfs:range ct:ChangeType .
+
+ct:oldClause a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "old clause"@en ;
+    rdfs:domain ct:ChangeRecord ; rdfs:range ct:Clause .
+
+ct:newClause a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "new clause"@en ;
+    rdfs:domain ct:ChangeRecord ; rdfs:range ct:Clause .
+
+ct:anchoredBy a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+    rdfs:label "anchored by"@en ;
+    rdfs:domain ct:PolicyVersion ; rdfs:range ct:AnchorRecord .
+
+ct:asksAbout a owl:ObjectProperty ;
+    rdfs:label "asks about"@en ;
+    rdfs:domain ct:Question ; rdfs:range ct:Service .
+
+ct:hasAnswer a owl:ObjectProperty, owl:FunctionalProperty, owl:InverseFunctionalProperty ;
+    rdfs:label "has answer"@en ;
+    rdfs:domain ct:Question ; rdfs:range ct:Answer .
+
+ct:citesClause a owl:ObjectProperty ;
+    rdfs:label "cites clause"@en ;
+    rdfs:domain ct:Answer ; rdfs:range ct:Clause .
+
+# ---------------------------------------------------------------- datatype properties
+
+ct:serviceId a owl:DatatypeProperty ;
+    rdfs:label "service id"@en ;
+    rdfs:comment "Numeric id of the service as used on chain (services_agreed.csv)."@en ;
+    rdfs:range xsd:integer .
+
+ct:slug a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "slug"@en ; rdfs:domain ct:Service ; rdfs:range xsd:string .
+
+ct:serviceCategory a owl:DatatypeProperty ;
+    rdfs:label "service category"@en ; rdfs:domain ct:Service ; rdfs:range xsd:string .
+
+ct:policyUrl a owl:DatatypeProperty ;
+    rdfs:label "policy URL"@en ; rdfs:domain ct:Service ; rdfs:range xsd:anyURI .
+
+ct:versionNo a owl:DatatypeProperty ;
+    rdfs:label "version number"@en ; rdfs:range xsd:integer .
+
+ct:capturedAt a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "captured at"@en ; rdfs:domain ct:PolicyVersion ; rdfs:range xsd:dateTime .
+
+ct:sourceUrl a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "source URL"@en ; rdfs:domain ct:PolicyVersion ; rdfs:range xsd:anyURI .
+
+ct:docHash a owl:DatatypeProperty ;
+    rdfs:label "document hash"@en ;
+    rdfs:comment "Lower-case hex SHA-256 of the normalised UTF-8 text."@en ;
+    rdfs:range xsd:string .
+
+ct:clauseId a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "clause id"@en ;
+    rdfs:comment "Human-readable citation id, e.g. v7-c41."@en ;
+    rdfs:domain ct:Clause ; rdfs:range xsd:string .
+
+ct:position a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "position"@en ; rdfs:domain ct:Clause ; rdfs:range xsd:integer .
+
+ct:clauseText a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "clause text"@en ; rdfs:domain ct:Clause ; rdfs:range xsd:string .
+
+ct:clauseHash a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "clause hash"@en ;
+    rdfs:comment "Lower-case hex SHA-256 of the clause text; a leaf of the version's Merkle tree."@en ;
+    rdfs:domain ct:Clause ; rdfs:range xsd:string .
+
+ct:spanStart a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "span start"@en ; rdfs:domain ct:Clause ; rdfs:range xsd:integer .
+
+ct:spanEnd a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "span end"@en ; rdfs:domain ct:Clause ; rdfs:range xsd:integer .
+
+ct:confidence a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "confidence"@en ; rdfs:domain ct:Clause ; rdfs:range xsd:decimal .
+
+ct:reviewed a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "reviewed"@en ; rdfs:domain ct:Clause ; rdfs:range xsd:boolean .
+
+ct:clauseRoot a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "clause Merkle root"@en ; rdfs:domain ct:AnchorRecord ; rdfs:range xsd:string .
+
+ct:txHash a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "transaction hash"@en ; rdfs:domain ct:AnchorRecord ; rdfs:range xsd:string .
+
+ct:blockTime a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "block time"@en ; rdfs:domain ct:AnchorRecord ; rdfs:range xsd:dateTime .
+
+ct:chainId a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "chain id"@en ; rdfs:domain ct:AnchorRecord ; rdfs:range xsd:integer .
+
+ct:contractAddress a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "contract address"@en ; rdfs:domain ct:AnchorRecord ; rdfs:range xsd:string .
+
+ct:modelName a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "model name"@en ; rdfs:domain ct:ExtractionRun ; rdfs:range xsd:string .
+
+ct:promptVersion a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "prompt version"@en ; rdfs:domain ct:ExtractionRun ; rdfs:range xsd:string .
+
+ct:questionText a owl:DatatypeProperty ;
+    rdfs:label "question text"@en ; rdfs:domain ct:Question ; rdfs:range xsd:string .
+
+ct:sinceDate a owl:DatatypeProperty ;
+    rdfs:label "since date"@en ; rdfs:domain ct:Question ; rdfs:range xsd:date .
+
+ct:askedAt a owl:DatatypeProperty ;
+    rdfs:label "asked at"@en ; rdfs:domain ct:Question ; rdfs:range xsd:dateTime .
+
+ct:answerText a owl:DatatypeProperty ;
+    rdfs:label "answer text"@en ; rdfs:domain ct:Answer ; rdfs:range xsd:string .
+
+ct:supported a owl:DatatypeProperty ;
+    rdfs:label "supported"@en ;
+    rdfs:comment "True when every sentence of the answer cites a stored clause."@en ;
+    rdfs:domain ct:Answer ; rdfs:range xsd:boolean .

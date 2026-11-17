@@ -1,0 +1,975 @@
+@prefix ct:      <https://w3id.org/clausetrail/ontology#> .
+@prefix ctc:     <https://w3id.org/clausetrail/concept/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:     <http://purl.org/dc/terms/> .
+@prefix dpv:     <https://w3id.org/dpv#> .
+@prefix pd:      <https://w3id.org/dpv/pd#> .
+@prefix eu-gdpr: <https://w3id.org/dpv/legal/eu/gdpr#> .
+
+# ---------------------------------------------------------------------------
+# ClauseTrail privacy concept schemes (SKOS), English labels only.
+# Every concept is aligned with the W3C Data Privacy Vocabulary (DPV 2.x)
+# through SKOS mapping properties; top concepts are the "top-level
+# categories" used for the macro-F1 evaluation. altLabels feed the Q&A
+# retriever, so add the words people actually use in questions.
+# Top-level categories were frozen after milestone 2 (see risks).
+# ---------------------------------------------------------------------------
+
+<https://w3id.org/clausetrail/concept/>
+    a owl:Ontology ;
+    owl:imports <https://w3id.org/clausetrail/ontology> ;
+    owl:versionInfo "1.0.0" ;
+    dct:title "ClauseTrail privacy concept schemes"@en ;
+    dct:creator "Ebraheem Abokhalil" ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> .
+
+ctc:DataCategories a skos:ConceptScheme ;
+    skos:prefLabel "Data categories"@en ;
+    skos:definition "What personal data a clause is about."@en ;
+    skos:hasTopConcept ctc:Location, ctc:ContactDetails, ctc:SocialConnections, ctc:Identifiers, ctc:DeviceAndTechnical, ctc:UsageActivity, ctc:Communications, ctc:UserContent, ctc:Financial, ctc:Health, ctc:Biometric, ctc:Demographics, ctc:InferredProfile, ctc:SpecialCategory, ctc:ChildrensData .
+
+ctc:Purposes a skos:ConceptScheme ;
+    skos:prefLabel "Purposes"@en ;
+    skos:definition "Why the data is processed."@en ;
+    skos:hasTopConcept ctc:ServiceProvision, ctc:Personalisation, ctc:Advertising, ctc:Marketing, ctc:Analytics, ctc:ResearchAndDevelopment, ctc:SecurityAndFraud, ctc:LegalCompliance, ctc:SaleOfData .
+
+ctc:Recipients a skos:ConceptScheme ;
+    skos:prefLabel "Recipients"@en ;
+    skos:definition "Who receives the data."@en ;
+    skos:hasTopConcept ctc:ServiceProviders, ctc:ThirdPartySharing, ctc:Affiliates, ctc:OtherUsers, ctc:Authorities, ctc:BusinessTransferRecipients, ctc:InternationalRecipients .
+
+ctc:RetentionPeriods a skos:ConceptScheme ;
+    skos:prefLabel "Retention"@en ;
+    skos:definition "How long data is kept and how it is deleted."@en ;
+    skos:hasTopConcept ctc:UntilAccountDeletion, ctc:FixedPeriod, ctc:AsLongAsNecessary, ctc:LegalRetention, ctc:IndefiniteRetention, ctc:DeletionAndAnonymisation .
+
+ctc:UserRights a skos:ConceptScheme ;
+    skos:prefLabel "User rights"@en ;
+    skos:definition "Rights and controls the user has over their data (informed by KVKK Art. 11 and the GDPR)."@en ;
+    skos:hasTopConcept ctc:RightOfAccess, ctc:RightToBeInformed, ctc:RightToRectification, ctc:RightToErasure, ctc:RightToNotifyRecipients, ctc:RightToRestrictProcessing, ctc:RightToDataPortability, ctc:RightToObject, ctc:AutomatedDecisionRights, ctc:RightToWithdrawConsent, ctc:RightToComplain, ctc:RightToCompensation, ctc:PrivacyControls .
+
+# ================================================================ Data categories
+
+ctc:Location a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Location"@en ;
+    skos:altLabel "location data"@en, "geolocation"@en, "where I am"@en, "whereabouts"@en ;
+    skos:definition "Information about where the user or their device is."@en ;
+    skos:exactMatch pd:Location ;
+    owl:deprecated false .
+
+ctc:PreciseLocation a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Location ;
+    skos:prefLabel "Precise location"@en ;
+    skos:altLabel "GPS location"@en, "exact location"@en, "GPS coordinates"@en ;
+    skos:definition "Location precise enough to identify a specific address or place, e.g. GPS coordinates."@en ;
+    skos:closeMatch pd:GPSCoordinate ;
+    owl:deprecated false .
+
+ctc:ApproximateLocation a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Location ;
+    skos:prefLabel "Approximate location"@en ;
+    skos:altLabel "coarse location"@en, "city-level location"@en, "location from IP address"@en, "region"@en ;
+    skos:definition "Coarse location such as city or region, often derived from the IP address."@en ;
+    skos:closeMatch pd:Region ;
+    owl:deprecated false .
+
+ctc:LocationHistory a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Location ;
+    skos:prefLabel "Location history"@en ;
+    skos:altLabel "places visited"@en, "travel history"@en, "movement history"@en ;
+    skos:definition "A record of places the user has been over time."@en ;
+    skos:closeMatch pd:TravelHistory ;
+    owl:deprecated false .
+
+ctc:ContactDetails a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Contact details"@en ;
+    skos:altLabel "contact information"@en, "contact info"@en ;
+    skos:definition "Information used to contact the user."@en ;
+    skos:exactMatch pd:Contact ;
+    owl:deprecated false .
+
+ctc:EmailAddress a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:ContactDetails ;
+    skos:prefLabel "Email address"@en ;
+    skos:altLabel "email"@en, "e-mail"@en ;
+    skos:definition "The user's email address."@en ;
+    skos:exactMatch pd:EmailAddress ;
+    owl:deprecated false .
+
+ctc:PhoneNumber a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:ContactDetails ;
+    skos:prefLabel "Phone number"@en ;
+    skos:altLabel "telephone number"@en, "mobile number"@en ;
+    skos:definition "The user's phone number."@en ;
+    skos:exactMatch pd:TelephoneNumber ;
+    owl:deprecated false .
+
+ctc:PostalAddress a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:ContactDetails ;
+    skos:prefLabel "Postal address"@en ;
+    skos:altLabel "home address"@en, "delivery address"@en, "physical address"@en ;
+    skos:definition "The user's postal or delivery address."@en ;
+    skos:exactMatch pd:PhysicalAddress ;
+    owl:deprecated false .
+
+ctc:SocialConnections a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Contacts and connections"@en ;
+    skos:altLabel "connections"@en, "social graph"@en ;
+    skos:definition "Information about the people the user knows or interacts with."@en ;
+    skos:closeMatch pd:SocialNetwork ;
+    owl:deprecated false .
+
+ctc:AddressBook a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:SocialConnections ;
+    skos:prefLabel "Address book contacts"@en ;
+    skos:altLabel "contacts"@en, "address book"@en, "phone contacts"@en, "contact list"@en ;
+    skos:definition "Entries of the user's device address book uploaded to or read by the service."@en ;
+    skos:relatedMatch pd:Acquaintance ;
+    owl:deprecated false .
+
+ctc:FriendsAndFollowers a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:SocialConnections ;
+    skos:prefLabel "Friends and followers"@en ;
+    skos:altLabel "friends"@en, "followers"@en, "following"@en ;
+    skos:definition "The user's friends, followers or accounts they follow on the service."@en ;
+    skos:closeMatch pd:Friend ;
+    owl:deprecated false .
+
+ctc:Identifiers a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Identifiers"@en ;
+    skos:altLabel "identity"@en, "identifying information"@en ;
+    skos:definition "Data that identifies the user or their account."@en ;
+    skos:exactMatch pd:Identifier ;
+    owl:deprecated false .
+
+ctc:Name a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Identifiers ;
+    skos:prefLabel "Name"@en ;
+    skos:altLabel "full name"@en, "real name"@en ;
+    skos:definition "The user's name."@en ;
+    skos:exactMatch pd:Name ;
+    owl:deprecated false .
+
+ctc:AccountCredentials a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Identifiers ;
+    skos:prefLabel "Account credentials"@en ;
+    skos:altLabel "username"@en, "password"@en, "login details"@en ;
+    skos:definition "Usernames, passwords and other login information."@en ;
+    skos:closeMatch pd:Username ;
+    skos:relatedMatch pd:Password ;
+    owl:deprecated false .
+
+ctc:DeviceIdentifiers a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Identifiers ;
+    skos:prefLabel "Device identifiers"@en ;
+    skos:altLabel "advertising ID"@en, "device ID"@en, "IDFA"@en, "unique identifiers"@en ;
+    skos:definition "Identifiers tied to the user's device such as advertising IDs."@en ;
+    skos:closeMatch pd:UID ;
+    owl:deprecated false .
+
+ctc:IPAddress a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Identifiers ;
+    skos:prefLabel "IP address"@en ;
+    skos:altLabel "IP"@en ;
+    skos:definition "The IP address the user connects from."@en ;
+    skos:exactMatch pd:IPAddress ;
+    owl:deprecated false .
+
+ctc:GovernmentId a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Identifiers ;
+    skos:prefLabel "Government ID"@en ;
+    skos:altLabel "ID card"@en, "passport"@en, "national ID"@en, "identity document"@en ;
+    skos:definition "Official identity documents and numbers."@en ;
+    skos:exactMatch pd:OfficialID ;
+    owl:deprecated false .
+
+ctc:DeviceAndTechnical a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Device and technical data"@en ;
+    skos:altLabel "technical data"@en, "device data"@en ;
+    skos:definition "Information about the user's device, browser and connection."@en ;
+    skos:closeMatch pd:DeviceBased ;
+    owl:deprecated false .
+
+ctc:DeviceInformation a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:DeviceAndTechnical ;
+    skos:prefLabel "Device information"@en ;
+    skos:altLabel "device model"@en, "operating system"@en, "app version"@en, "battery"@en, "signal strength"@en ;
+    skos:definition "Hardware and software attributes of the user's device."@en ;
+    skos:closeMatch pd:DeviceSoftware ;
+    skos:relatedMatch pd:DeviceOperatingSystem ;
+    owl:deprecated false .
+
+ctc:CookiesAndTrackers a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:DeviceAndTechnical ;
+    skos:prefLabel "Cookies and trackers"@en ;
+    skos:altLabel "cookies"@en, "pixels"@en, "tracking technologies"@en, "SDKs"@en, "web beacons"@en ;
+    skos:definition "Cookies, pixels, SDKs and similar tracking technologies."@en ;
+    skos:closeMatch pd:Tracking ;
+    owl:deprecated false .
+
+ctc:BrowsingData a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:DeviceAndTechnical ;
+    skos:prefLabel "Browsing data"@en ;
+    skos:altLabel "browsing history"@en, "websites visited"@en, "referrer"@en ;
+    skos:definition "Information about websites and pages the user visits."@en ;
+    skos:closeMatch pd:BrowsingBehaviour ;
+    owl:deprecated false .
+
+ctc:UsageActivity a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Usage and activity"@en ;
+    skos:altLabel "usage data"@en, "activity"@en, "how I use the app"@en, "interactions"@en ;
+    skos:definition "How the user uses the service: features used, content viewed, interactions."@en ;
+    skos:closeMatch pd:ServiceConsumptionBehaviour ;
+    owl:deprecated false .
+
+ctc:SearchHistory a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:UsageActivity ;
+    skos:prefLabel "Search history"@en ;
+    skos:altLabel "searches"@en, "search queries"@en ;
+    skos:definition "Search queries entered in the service."@en ;
+    skos:closeMatch pd:BrowserHistory ;
+    owl:deprecated false .
+
+ctc:InteractionData a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:UsageActivity ;
+    skos:prefLabel "Interaction data"@en ;
+    skos:altLabel "likes"@en, "clicks"@en, "views"@en, "watch history"@en, "listening history"@en ;
+    skos:definition "Likes, clicks, views and similar interactions with content."@en ;
+    skos:closeMatch pd:Interaction ;
+    owl:deprecated false .
+
+ctc:Communications a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Messages and communications"@en ;
+    skos:altLabel "messages"@en, "communications"@en, "chats"@en ;
+    skos:definition "Messages and other communications sent through the service."@en ;
+    skos:exactMatch pd:Communication ;
+    owl:deprecated false .
+
+ctc:MessageContent a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Communications ;
+    skos:prefLabel "Message content"@en ;
+    skos:altLabel "content of messages"@en, "chat content"@en, "private messages"@en ;
+    skos:definition "The content of messages, chats and calls."@en ;
+    skos:closeMatch pd:SocialMediaCommunication ;
+    owl:deprecated false .
+
+ctc:CommunicationMetadata a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Communications ;
+    skos:prefLabel "Communication metadata"@en ;
+    skos:altLabel "who I message"@en, "call logs"@en, "message timestamps"@en ;
+    skos:definition "Who communicated with whom, when and how often."@en ;
+    skos:exactMatch pd:CommunicationsMetadata ;
+    owl:deprecated false .
+
+ctc:VoiceRecordings a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Communications ;
+    skos:prefLabel "Voice recordings"@en ;
+    skos:altLabel "voice messages"@en, "audio recordings"@en, "voice commands"@en ;
+    skos:definition "Recordings of the user's voice."@en ;
+    skos:exactMatch pd:VoiceCommunicationRecording ;
+    owl:deprecated false .
+
+ctc:UserContent a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Photos, videos and user content"@en ;
+    skos:altLabel "user content"@en, "uploads"@en, "posts"@en ;
+    skos:definition "Content the user creates or uploads."@en ;
+    skos:closeMatch pd:Picture ;
+    owl:deprecated false .
+
+ctc:PhotosAndVideos a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:UserContent ;
+    skos:prefLabel "Photos and videos"@en ;
+    skos:altLabel "photos"@en, "pictures"@en, "videos"@en, "camera roll"@en ;
+    skos:definition "Photos and videos the user takes, uploads or shares."@en ;
+    skos:exactMatch pd:Picture ;
+    owl:deprecated false .
+
+ctc:Financial a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Financial and payment data"@en ;
+    skos:altLabel "payment data"@en, "financial information"@en, "billing"@en ;
+    skos:definition "Payment and financial information."@en ;
+    skos:exactMatch pd:Financial ;
+    owl:deprecated false .
+
+ctc:PaymentCardData a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Financial ;
+    skos:prefLabel "Payment card data"@en ;
+    skos:altLabel "credit card"@en, "card number"@en, "debit card"@en ;
+    skos:definition "Payment card numbers and related details."@en ;
+    skos:exactMatch pd:PaymentCard ;
+    owl:deprecated false .
+
+ctc:TransactionHistory a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Financial ;
+    skos:prefLabel "Transaction history"@en ;
+    skos:altLabel "purchases"@en, "purchase history"@en, "orders"@en ;
+    skos:definition "Records of purchases and transactions."@en ;
+    skos:exactMatch pd:Transaction ;
+    skos:relatedMatch pd:Purchase ;
+    owl:deprecated false .
+
+ctc:Health a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Health and fitness"@en ;
+    skos:altLabel "health data"@en, "fitness"@en, "medical information"@en ;
+    skos:definition "Information about physical or mental health and fitness."@en ;
+    skos:exactMatch pd:Health ;
+    owl:deprecated false .
+
+ctc:Biometric a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Biometric data"@en ;
+    skos:altLabel "biometrics"@en, "fingerprint"@en ;
+    skos:definition "Data from physical or behavioural characteristics used to identify a person."@en ;
+    skos:exactMatch pd:Biometric ;
+    owl:deprecated false .
+
+ctc:FaceData a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Biometric ;
+    skos:prefLabel "Face data"@en ;
+    skos:altLabel "face recognition"@en, "facial features"@en, "face geometry"@en ;
+    skos:definition "Facial geometry or face templates."@en ;
+    skos:exactMatch pd:FacialPrint ;
+    owl:deprecated false .
+
+ctc:Demographics a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Demographics"@en ;
+    skos:altLabel "demographic information"@en ;
+    skos:definition "Age, gender and similar demographic attributes."@en ;
+    skos:exactMatch pd:Demographic ;
+    owl:deprecated false .
+
+ctc:Age a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Demographics ;
+    skos:prefLabel "Age and date of birth"@en ;
+    skos:altLabel "age"@en, "birthday"@en, "date of birth"@en ;
+    skos:definition "The user's age or date of birth."@en ;
+    skos:exactMatch pd:Age ;
+    owl:deprecated false .
+
+ctc:Gender a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:Demographics ;
+    skos:prefLabel "Gender"@en ;
+    skos:altLabel "sex"@en ;
+    skos:definition "The user's gender."@en ;
+    skos:exactMatch pd:Gender ;
+    owl:deprecated false .
+
+ctc:InferredProfile a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Interests and inferred profile"@en ;
+    skos:altLabel "profile"@en, "inferences"@en, "interests"@en ;
+    skos:definition "Interests, preferences and characteristics inferred about the user."@en ;
+    skos:closeMatch pd:Profile ;
+    owl:deprecated false .
+
+ctc:Interests a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:InferredProfile ;
+    skos:prefLabel "Interests"@en ;
+    skos:altLabel "topics I like"@en, "hobbies"@en ;
+    skos:definition "Topics and things the user is interested in."@en ;
+    skos:exactMatch pd:Interest ;
+    owl:deprecated false .
+
+ctc:Preferences a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:broader ctc:InferredProfile ;
+    skos:prefLabel "Preferences"@en ;
+    skos:altLabel "settings"@en, "language preference"@en ;
+    skos:definition "Choices and preferences the user has expressed or that were inferred."@en ;
+    skos:exactMatch pd:Preference ;
+    owl:deprecated false .
+
+ctc:SpecialCategory a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Special category data"@en ;
+    skos:altLabel "sensitive data"@en, "political opinions"@en, "religious beliefs"@en, "sexual orientation"@en, "ethnic origin"@en ;
+    skos:definition "Data revealing ethnic origin, political opinions, religious beliefs, sexual orientation and similar sensitive characteristics."@en ;
+    skos:closeMatch dpv:SpecialCategoryPersonalData ;
+    owl:deprecated false .
+
+ctc:ChildrensData a ct:DataCategory, owl:NamedIndividual ;
+    skos:inScheme ctc:DataCategories ;
+    skos:topConceptOf ctc:DataCategories ;
+    skos:prefLabel "Children's data"@en ;
+    skos:altLabel "children"@en, "minors"@en, "kids"@en, "under 13"@en, "under 18"@en ;
+    skos:definition "Data about children or minors using the service."@en ;
+    skos:relatedMatch dpv:Child ;
+    owl:deprecated false .
+
+# ================================================================ Purposes
+
+ctc:ServiceProvision a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:topConceptOf ctc:Purposes ;
+    skos:prefLabel "Providing the service"@en ;
+    skos:altLabel "to provide the service"@en, "operate the service"@en ;
+    skos:definition "Processing needed to deliver and operate the service."@en ;
+    skos:exactMatch dpv:ServiceProvision ;
+    owl:deprecated false .
+
+ctc:AccountManagement a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:broader ctc:ServiceProvision ;
+    skos:prefLabel "Account management"@en ;
+    skos:altLabel "account"@en, "registration"@en, "sign up"@en ;
+    skos:definition "Creating and managing the user's account."@en ;
+    skos:exactMatch dpv:AccountManagement ;
+    owl:deprecated false .
+
+ctc:CustomerSupport a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:broader ctc:ServiceProvision ;
+    skos:prefLabel "Customer support"@en ;
+    skos:altLabel "support"@en, "help requests"@en ;
+    skos:definition "Answering the user's questions and support requests."@en ;
+    skos:exactMatch dpv:CustomerCare ;
+    owl:deprecated false .
+
+ctc:PaymentProcessing a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:broader ctc:ServiceProvision ;
+    skos:prefLabel "Payment processing"@en ;
+    skos:altLabel "payments"@en, "billing"@en, "subscriptions"@en ;
+    skos:definition "Processing payments and subscriptions."@en ;
+    skos:exactMatch dpv:PaymentManagement ;
+    owl:deprecated false .
+
+ctc:ServiceCommunications a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:broader ctc:ServiceProvision ;
+    skos:prefLabel "Service communications"@en ;
+    skos:altLabel "notifications"@en, "service messages"@en ;
+    skos:definition "Sending the user service-related messages and notifications."@en ;
+    skos:closeMatch dpv:CommunicationManagement ;
+    owl:deprecated false .
+
+ctc:Personalisation a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:topConceptOf ctc:Purposes ;
+    skos:prefLabel "Personalisation"@en ;
+    skos:altLabel "personalise"@en, "customise"@en, "tailored experience"@en ;
+    skos:definition "Tailoring the service to the user."@en ;
+    skos:exactMatch dpv:ServicePersonalisation ;
+    owl:deprecated false .
+
+ctc:Recommendations a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:broader ctc:Personalisation ;
+    skos:prefLabel "Recommendations"@en ;
+    skos:altLabel "suggestions"@en, "recommended content"@en, "feed ranking"@en ;
+    skos:definition "Recommending content, products or people to the user."@en ;
+    skos:exactMatch dpv:ProvidePersonalisedRecommendations ;
+    owl:deprecated false .
+
+ctc:Advertising a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:topConceptOf ctc:Purposes ;
+    skos:prefLabel "Advertising"@en ;
+    skos:altLabel "ads"@en, "advertisements"@en, "sponsored content"@en ;
+    skos:definition "Showing advertisements."@en ;
+    skos:exactMatch dpv:Advertising ;
+    owl:deprecated false .
+
+ctc:PersonalisedAdvertising a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:broader ctc:Advertising ;
+    skos:prefLabel "Personalised advertising"@en ;
+    skos:altLabel "targeted ads"@en, "interest-based ads"@en, "personalised ads"@en, "behavioural advertising"@en ;
+    skos:definition "Selecting ads based on data about the user."@en ;
+    skos:exactMatch dpv:PersonalisedAdvertising ;
+    owl:deprecated false .
+
+ctc:AdMeasurement a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:broader ctc:Advertising ;
+    skos:prefLabel "Ad measurement"@en ;
+    skos:altLabel "ad performance"@en, "attribution"@en, "conversion tracking"@en ;
+    skos:definition "Measuring the reach and effectiveness of ads."@en ;
+    skos:closeMatch dpv:Advertising ;
+    owl:deprecated false .
+
+ctc:Marketing a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:topConceptOf ctc:Purposes ;
+    skos:prefLabel "Marketing"@en ;
+    skos:altLabel "promotions"@en, "promotional"@en ;
+    skos:definition "Promoting the company's products and services."@en ;
+    skos:exactMatch dpv:Marketing ;
+    owl:deprecated false .
+
+ctc:DirectMarketing a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:broader ctc:Marketing ;
+    skos:prefLabel "Direct marketing"@en ;
+    skos:altLabel "marketing emails"@en, "newsletters"@en, "promotional messages"@en ;
+    skos:definition "Sending marketing messages directly to the user."@en ;
+    skos:exactMatch dpv:DirectMarketing ;
+    owl:deprecated false .
+
+ctc:Analytics a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:topConceptOf ctc:Purposes ;
+    skos:prefLabel "Analytics and improvement"@en ;
+    skos:altLabel "analytics"@en, "statistics"@en, "improve the service"@en ;
+    skos:definition "Analysing usage to understand and improve the service."@en ;
+    skos:closeMatch dpv:ServiceUsageAnalytics ;
+    owl:deprecated false .
+
+ctc:ServiceImprovement a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:broader ctc:Analytics ;
+    skos:prefLabel "Service improvement"@en ;
+    skos:altLabel "develop new features"@en, "improve products"@en ;
+    skos:definition "Improving existing features and developing new ones."@en ;
+    skos:exactMatch dpv:ImproveExistingProductsAndServices ;
+    owl:deprecated false .
+
+ctc:ResearchAndDevelopment a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:topConceptOf ctc:Purposes ;
+    skos:prefLabel "Research and development"@en ;
+    skos:altLabel "research"@en, "R&D"@en ;
+    skos:definition "Research and development activities."@en ;
+    skos:exactMatch dpv:ResearchAndDevelopment ;
+    owl:deprecated false .
+
+ctc:AIModelTraining a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:broader ctc:ResearchAndDevelopment ;
+    skos:prefLabel "Training AI models"@en ;
+    skos:altLabel "train AI"@en, "machine learning"@en, "artificial intelligence"@en, "generative AI"@en ;
+    skos:definition "Using data to train or improve artificial-intelligence and machine-learning models."@en ;
+    skos:closeMatch dpv:ResearchAndDevelopment ;
+    owl:deprecated false .
+
+ctc:SecurityAndFraud a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:topConceptOf ctc:Purposes ;
+    skos:prefLabel "Security and fraud prevention"@en ;
+    skos:altLabel "security"@en, "safety"@en, "integrity"@en, "abuse"@en ;
+    skos:definition "Keeping the service and its users secure."@en ;
+    skos:closeMatch dpv:EnforceSecurity ;
+    owl:deprecated false .
+
+ctc:FraudPrevention a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:broader ctc:SecurityAndFraud ;
+    skos:prefLabel "Fraud prevention"@en ;
+    skos:altLabel "fraud"@en, "spam"@en, "fake accounts"@en ;
+    skos:definition "Detecting and preventing fraud, spam and abuse."@en ;
+    skos:exactMatch dpv:FraudPreventionAndDetection ;
+    owl:deprecated false .
+
+ctc:LegalCompliance a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:topConceptOf ctc:Purposes ;
+    skos:prefLabel "Legal compliance"@en ;
+    skos:altLabel "comply with law"@en, "legal obligations"@en, "legal requests"@en ;
+    skos:definition "Complying with laws, regulations and legal requests."@en ;
+    skos:exactMatch dpv:LegalCompliance ;
+    owl:deprecated false .
+
+ctc:SaleOfData a ct:Purpose, owl:NamedIndividual ;
+    skos:inScheme ctc:Purposes ;
+    skos:topConceptOf ctc:Purposes ;
+    skos:prefLabel "Selling data"@en ;
+    skos:altLabel "sell my data"@en, "sale of personal information"@en, "data sale"@en ;
+    skos:definition "Selling or exchanging personal data for value."@en ;
+    skos:exactMatch dpv:SellDataToThirdParties ;
+    owl:deprecated false .
+
+# ================================================================ Recipients
+
+ctc:ServiceProviders a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:topConceptOf ctc:Recipients ;
+    skos:prefLabel "Service providers"@en ;
+    skos:altLabel "vendors"@en, "processors"@en, "contractors"@en, "suppliers"@en ;
+    skos:definition "Companies that process data on the service's behalf."@en ;
+    skos:closeMatch dpv:DataProcessor ;
+    owl:deprecated false .
+
+ctc:PaymentProviders a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:broader ctc:ServiceProviders ;
+    skos:prefLabel "Payment providers"@en ;
+    skos:altLabel "payment processors"@en, "banks"@en ;
+    skos:definition "Companies that process payments for the service."@en ;
+    skos:closeMatch dpv:DataProcessor ;
+    owl:deprecated false .
+
+ctc:AnalyticsProviders a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:broader ctc:ServiceProviders ;
+    skos:prefLabel "Analytics providers"@en ;
+    skos:altLabel "measurement partners"@en, "analytics companies"@en ;
+    skos:definition "Companies that provide analytics and measurement."@en ;
+    skos:closeMatch dpv:DataProcessor ;
+    owl:deprecated false .
+
+ctc:ThirdPartySharing a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:topConceptOf ctc:Recipients ;
+    skos:prefLabel "Third-party sharing"@en ;
+    skos:altLabel "third parties"@en, "share with others"@en, "shared with partners"@en, "disclose to third parties"@en ;
+    skos:definition "Disclosure to companies outside the service's own company group."@en ;
+    skos:exactMatch dpv:ThirdParty ;
+    owl:deprecated false .
+
+ctc:AdvertisingPartners a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:broader ctc:ThirdPartySharing ;
+    skos:prefLabel "Advertising partners"@en ;
+    skos:altLabel "advertisers"@en, "ad networks"@en, "ad partners"@en ;
+    skos:definition "Advertisers and advertising networks."@en ;
+    skos:closeMatch dpv:ThirdParty ;
+    owl:deprecated false .
+
+ctc:BusinessPartners a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:broader ctc:ThirdPartySharing ;
+    skos:prefLabel "Business partners"@en ;
+    skos:altLabel "partners"@en, "integrations"@en, "third-party apps"@en ;
+    skos:definition "Partners and integrated third-party apps."@en ;
+    skos:closeMatch dpv:ThirdParty ;
+    owl:deprecated false .
+
+ctc:DataBrokers a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:broader ctc:ThirdPartySharing ;
+    skos:prefLabel "Data brokers"@en ;
+    skos:altLabel "data buyers"@en, "data resellers"@en ;
+    skos:definition "Companies that buy, aggregate or resell personal data."@en ;
+    skos:closeMatch dpv:ThirdParty ;
+    owl:deprecated false .
+
+ctc:Affiliates a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:topConceptOf ctc:Recipients ;
+    skos:prefLabel "Company group and affiliates"@en ;
+    skos:altLabel "affiliates"@en, "parent company"@en, "subsidiaries"@en, "Meta companies"@en, "group companies"@en ;
+    skos:definition "Other companies in the same corporate group."@en ;
+    skos:relatedMatch dpv:SubsidiaryLegalEntity ;
+    skos:relatedMatch dpv:ParentLegalEntity ;
+    owl:deprecated false .
+
+ctc:OtherUsers a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:topConceptOf ctc:Recipients ;
+    skos:prefLabel "Other users and the public"@en ;
+    skos:altLabel "public"@en, "publicly visible"@en, "other users"@en, "everyone"@en ;
+    skos:definition "Other users of the service or the general public."@en ;
+    skos:relatedMatch pd:PubliclyAvailableSocialMedia ;
+    owl:deprecated false .
+
+ctc:Authorities a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:topConceptOf ctc:Recipients ;
+    skos:prefLabel "Government and law enforcement"@en ;
+    skos:altLabel "government"@en, "authorities"@en, "regulators"@en, "courts"@en ;
+    skos:definition "Public authorities, regulators and courts."@en ;
+    skos:closeMatch dpv:Authority ;
+    owl:deprecated false .
+
+ctc:LawEnforcement a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:broader ctc:Authorities ;
+    skos:prefLabel "Law enforcement"@en ;
+    skos:altLabel "police"@en, "law enforcement requests"@en ;
+    skos:definition "Police and other law-enforcement agencies."@en ;
+    skos:exactMatch dpv:LawEnforcementOrganisation ;
+    owl:deprecated false .
+
+ctc:BusinessTransferRecipients a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:topConceptOf ctc:Recipients ;
+    skos:prefLabel "Buyers in business transfers"@en ;
+    skos:altLabel "merger"@en, "acquisition"@en, "sale of the company"@en, "buyer"@en ;
+    skos:definition "Buyers or successors in a merger, acquisition or sale of assets."@en ;
+    skos:relatedMatch dpv:ThirdParty ;
+    owl:deprecated false .
+
+ctc:InternationalRecipients a ct:Recipient, owl:NamedIndividual ;
+    skos:inScheme ctc:Recipients ;
+    skos:topConceptOf ctc:Recipients ;
+    skos:prefLabel "Recipients in other countries"@en ;
+    skos:altLabel "international transfers"@en, "abroad"@en, "transfer outside"@en, "cross-border"@en ;
+    skos:definition "Recipients located in another country than the user."@en ;
+    skos:relatedMatch dpv:CrossBorderTransfer ;
+    owl:deprecated false .
+
+# ================================================================ Retention
+
+ctc:UntilAccountDeletion a ct:Retention, owl:NamedIndividual ;
+    skos:inScheme ctc:RetentionPeriods ;
+    skos:topConceptOf ctc:RetentionPeriods ;
+    skos:prefLabel "Until account deletion"@en ;
+    skos:altLabel "until I delete my account"@en, "while my account is active"@en ;
+    skos:definition "Data is kept while the account exists and deleted after the account is closed."@en ;
+    skos:closeMatch dpv:UntilEventDuration ;
+    owl:deprecated false .
+
+ctc:FixedPeriod a ct:Retention, owl:NamedIndividual ;
+    skos:inScheme ctc:RetentionPeriods ;
+    skos:topConceptOf ctc:RetentionPeriods ;
+    skos:prefLabel "Fixed retention period"@en ;
+    skos:altLabel "days"@en, "months"@en, "years"@en, "retention period"@en ;
+    skos:definition "Data is kept for a stated period such as 90 days or 3 years."@en ;
+    skos:closeMatch dpv:UntilTimeDuration ;
+    owl:deprecated false .
+
+ctc:AsLongAsNecessary a ct:Retention, owl:NamedIndividual ;
+    skos:inScheme ctc:RetentionPeriods ;
+    skos:topConceptOf ctc:RetentionPeriods ;
+    skos:prefLabel "As long as necessary"@en ;
+    skos:altLabel "as long as needed"@en, "for as long as necessary"@en ;
+    skos:definition "Data is kept for as long as needed for the stated purposes, without a fixed period."@en ;
+    skos:closeMatch dpv:IndeterminateDuration ;
+    owl:deprecated false .
+
+ctc:LegalRetention a ct:Retention, owl:NamedIndividual ;
+    skos:inScheme ctc:RetentionPeriods ;
+    skos:topConceptOf ctc:RetentionPeriods ;
+    skos:prefLabel "Retention required by law"@en ;
+    skos:altLabel "legal retention"@en, "required by law to keep"@en ;
+    skos:definition "Data is kept because a law requires it."@en ;
+    skos:relatedMatch dpv:LegalObligation ;
+    owl:deprecated false .
+
+ctc:IndefiniteRetention a ct:Retention, owl:NamedIndividual ;
+    skos:inScheme ctc:RetentionPeriods ;
+    skos:topConceptOf ctc:RetentionPeriods ;
+    skos:prefLabel "Indefinite retention"@en ;
+    skos:altLabel "forever"@en, "indefinitely"@en, "permanently"@en ;
+    skos:definition "Data may be kept without any end."@en ;
+    skos:exactMatch dpv:EndlessDuration ;
+    owl:deprecated false .
+
+ctc:DeletionAndAnonymisation a ct:Retention, owl:NamedIndividual ;
+    skos:inScheme ctc:RetentionPeriods ;
+    skos:topConceptOf ctc:RetentionPeriods ;
+    skos:prefLabel "Deletion or anonymisation"@en ;
+    skos:altLabel "deleted"@en, "anonymised"@en, "de-identified"@en, "aggregated"@en ;
+    skos:definition "How and when data is deleted, anonymised or aggregated."@en ;
+    skos:closeMatch dpv:StorageDeletion ;
+    skos:relatedMatch dpv:Anonymise ;
+    owl:deprecated false .
+
+# ================================================================ User rights
+
+ctc:RightOfAccess a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Right of access"@en ;
+    skos:altLabel "access my data"@en, "copy of my data"@en, "download my data"@en ;
+    skos:definition "The user can learn whether their data is processed and obtain a copy."@en ;
+    skos:exactMatch eu-gdpr:A15 ;
+    ct:kvkkReference "KVKK Art. 11(1)(a), 11(1)(b)" ;
+    ct:gdprReference "GDPR Art. 15" ;
+    owl:deprecated false .
+
+ctc:RightToBeInformed a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Right to be informed"@en ;
+    skos:altLabel "know the purpose"@en, "know who receives my data"@en ;
+    skos:definition "The user can learn the purposes of processing and the recipients of their data."@en ;
+    skos:closeMatch eu-gdpr:A13 ;
+    ct:kvkkReference "KVKK Art. 11(1)(c), 11(1)(ç)" ;
+    ct:gdprReference "GDPR Art. 13-14" ;
+    owl:deprecated false .
+
+ctc:RightToRectification a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Right to rectification"@en ;
+    skos:altLabel "correct my data"@en, "update my data"@en ;
+    skos:definition "The user can have inaccurate data corrected."@en ;
+    skos:exactMatch eu-gdpr:A16 ;
+    ct:kvkkReference "KVKK Art. 11(1)(d)" ;
+    ct:gdprReference "GDPR Art. 16" ;
+    owl:deprecated false .
+
+ctc:RightToErasure a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Right to erasure"@en ;
+    skos:altLabel "delete my data"@en, "right to be forgotten"@en, "deletion request"@en ;
+    skos:definition "The user can have their data deleted."@en ;
+    skos:exactMatch eu-gdpr:A17 ;
+    ct:kvkkReference "KVKK Art. 11(1)(e)" ;
+    ct:gdprReference "GDPR Art. 17" ;
+    owl:deprecated false .
+
+ctc:RightToNotifyRecipients a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Notification of corrections to recipients"@en ;
+    skos:altLabel "inform third parties of deletion"@en ;
+    skos:definition "Corrections or deletions are passed on to the parties the data was shared with."@en ;
+    skos:exactMatch eu-gdpr:A19 ;
+    ct:kvkkReference "KVKK Art. 11(1)(f)" ;
+    ct:gdprReference "GDPR Art. 19" ;
+    owl:deprecated false .
+
+ctc:RightToRestrictProcessing a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Right to restrict processing"@en ;
+    skos:altLabel "limit processing"@en, "restrict use"@en ;
+    skos:definition "The user can have processing of their data limited."@en ;
+    skos:exactMatch eu-gdpr:A18 ;
+    ct:gdprReference "GDPR Art. 18" ;
+    owl:deprecated false .
+
+ctc:RightToDataPortability a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Right to data portability"@en ;
+    skos:altLabel "export my data"@en, "transfer my data"@en, "portability"@en ;
+    skos:definition "The user can receive their data in a portable format or have it moved to another service."@en ;
+    skos:exactMatch eu-gdpr:A20 ;
+    ct:gdprReference "GDPR Art. 20" ;
+    owl:deprecated false .
+
+ctc:RightToObject a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Right to object"@en ;
+    skos:altLabel "object"@en, "opt out of processing"@en ;
+    skos:definition "The user can object to processing, for example for marketing."@en ;
+    skos:exactMatch eu-gdpr:A21 ;
+    ct:gdprReference "GDPR Art. 21" ;
+    owl:deprecated false .
+
+ctc:AutomatedDecisionRights a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Rights on automated decisions"@en ;
+    skos:altLabel "automated decision"@en, "profiling decisions"@en, "human review"@en ;
+    skos:definition "The user can object to or contest decisions made solely by automated means."@en ;
+    skos:exactMatch eu-gdpr:A22 ;
+    ct:kvkkReference "KVKK Art. 11(1)(g)" ;
+    ct:gdprReference "GDPR Art. 22" ;
+    owl:deprecated false .
+
+ctc:RightToWithdrawConsent a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Right to withdraw consent"@en ;
+    skos:altLabel "withdraw consent"@en, "revoke consent"@en ;
+    skos:definition "The user can withdraw consent they gave earlier."@en ;
+    skos:exactMatch eu-gdpr:A7-3 ;
+    ct:gdprReference "GDPR Art. 7(3)" ;
+    owl:deprecated false .
+
+ctc:RightToComplain a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Right to complain to an authority"@en ;
+    skos:altLabel "complaint"@en, "data protection authority"@en, "KVKK Board"@en ;
+    skos:definition "The user can complain to a data protection authority."@en ;
+    skos:exactMatch eu-gdpr:A77 ;
+    ct:kvkkReference "KVKK Art. 14" ;
+    ct:gdprReference "GDPR Art. 77" ;
+    owl:deprecated false .
+
+ctc:RightToCompensation a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Right to compensation"@en ;
+    skos:altLabel "compensation"@en, "damages"@en ;
+    skos:definition "The user can claim compensation for damage caused by unlawful processing."@en ;
+    ct:kvkkReference "KVKK Art. 11(1)(ğ)" ;
+    ct:gdprReference "GDPR Art. 82" ;
+    owl:deprecated false .
+
+ctc:PrivacyControls a ct:UserRight, owl:NamedIndividual ;
+    skos:inScheme ctc:UserRights ;
+    skos:topConceptOf ctc:UserRights ;
+    skos:prefLabel "Privacy settings and opt-outs"@en ;
+    skos:altLabel "settings"@en, "opt out"@en, "turn off"@en, "privacy controls"@en, "choices"@en ;
+    skos:definition "Settings and opt-outs the service offers, such as turning off location or ad personalisation."@en ;
+    skos:relatedMatch dpv:WithdrawConsent ;
+    owl:deprecated false .
+
+# ================================================================ narrower (inverse of broader)
+
+ctc:Location skos:narrower ctc:PreciseLocation, ctc:ApproximateLocation, ctc:LocationHistory .
+ctc:ContactDetails skos:narrower ctc:EmailAddress, ctc:PhoneNumber, ctc:PostalAddress .
+ctc:SocialConnections skos:narrower ctc:AddressBook, ctc:FriendsAndFollowers .
+ctc:Identifiers skos:narrower ctc:Name, ctc:AccountCredentials, ctc:DeviceIdentifiers, ctc:IPAddress, ctc:GovernmentId .
+ctc:DeviceAndTechnical skos:narrower ctc:DeviceInformation, ctc:CookiesAndTrackers, ctc:BrowsingData .
+ctc:UsageActivity skos:narrower ctc:SearchHistory, ctc:InteractionData .
+ctc:Communications skos:narrower ctc:MessageContent, ctc:CommunicationMetadata, ctc:VoiceRecordings .
+ctc:UserContent skos:narrower ctc:PhotosAndVideos .
+ctc:Financial skos:narrower ctc:PaymentCardData, ctc:TransactionHistory .
+ctc:Biometric skos:narrower ctc:FaceData .
+ctc:Demographics skos:narrower ctc:Age, ctc:Gender .
+ctc:InferredProfile skos:narrower ctc:Interests, ctc:Preferences .
+ctc:ServiceProvision skos:narrower ctc:AccountManagement, ctc:CustomerSupport, ctc:PaymentProcessing, ctc:ServiceCommunications .
+ctc:Personalisation skos:narrower ctc:Recommendations .
+ctc:Advertising skos:narrower ctc:PersonalisedAdvertising, ctc:AdMeasurement .
+ctc:Marketing skos:narrower ctc:DirectMarketing .
+ctc:Analytics skos:narrower ctc:ServiceImprovement .
+ctc:ResearchAndDevelopment skos:narrower ctc:AIModelTraining .
+ctc:SecurityAndFraud skos:narrower ctc:FraudPrevention .
+ctc:ServiceProviders skos:narrower ctc:PaymentProviders, ctc:AnalyticsProviders .
+ctc:ThirdPartySharing skos:narrower ctc:AdvertisingPartners, ctc:BusinessPartners, ctc:DataBrokers .
+ctc:Authorities skos:narrower ctc:LawEnforcement .

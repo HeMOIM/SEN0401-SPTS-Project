@@ -1,0 +1,200 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix ct:   <https://w3id.org/clausetrail/ontology#> .
+@prefix ctc:  <https://w3id.org/clausetrail/concept/> .
+@prefix cts:  <https://w3id.org/clausetrail/shapes#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------------------
+# SHACL shapes for everything ClauseTrail publishes. The clause pipeline
+# runs them on every LLM extraction before a version can be published or
+# anchored, and CI runs them (pySHACL) on the ontology and on the RDF that
+# the test-suite produces. Validate with:
+#   pyshacl -s ontology/shapes.ttl -e ontology/clausetrail.ttl -e ontology/concepts.ttl data.ttl
+# ---------------------------------------------------------------------------
+
+cts: a owl:Ontology ;
+    rdfs:label "ClauseTrail SHACL shapes"@en ;
+    sh:declare [
+        sh:prefix "ct" ;
+        sh:namespace "https://w3id.org/clausetrail/ontology#"^^xsd:anyURI
+    ] .
+
+# ------------------------------------------------------------- concepts
+
+# A concept that a clause may be classified into: it must be part of the
+# ontology (typed as a privacy concept, in one of the five schemes, with an
+# English label) and must not be deprecated.
+cts:OntologyConceptShape a sh:NodeShape ;
+    rdfs:label "Concept from the privacy ontology"@en ;
+    sh:class ct:PrivacyConcept ;
+    sh:property [
+        sh:path skos:inScheme ;
+        sh:minCount 1 ;
+        sh:in ( ctc:DataCategories ctc:Purposes ctc:Recipients ctc:RetentionPeriods ctc:UserRights ) ;
+        sh:message "Concept is not in any ClauseTrail concept scheme."@en
+    ] ;
+    sh:property [
+        sh:path owl:deprecated ;
+        sh:not [ sh:hasValue true ] ;
+        sh:message "Concept is deprecated (retired) and may not be used for new classifications."@en
+    ] .
+
+# Quality rules for the concept schemes themselves (run on the ontology in CI).
+cts:PrivacyConceptQualityShape a sh:NodeShape ;
+    sh:targetClass ct:PrivacyConcept ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 1 ;
+        sh:languageIn ( "en" ) ;
+        sh:uniqueLang true ;
+        sh:message "Each concept needs exactly one English prefLabel."@en
+    ] ;
+    sh:property [
+        sh:path skos:definition ;
+        sh:minCount 1 ;
+        sh:languageIn ( "en" )
+    ] ;
+    sh:property [
+        sh:path skos:inScheme ;
+        sh:minCount 1 ;
+        sh:maxCount 1
+    ] ;
+    sh:property [
+        sh:path skos:broader ;
+        sh:maxCount 1 ;
+        sh:class ct:PrivacyConcept
+    ] ;
+    sh:property [
+        sh:path [ sh:alternativePath ( skos:exactMatch skos:closeMatch skos:relatedMatch ) ] ;
+        sh:nodeKind sh:IRI
+    ] .
+
+# --------------------------------------------------------------- service
+
+cts:ServiceShape a sh:NodeShape ;
+    sh:targetClass ct:Service ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:path ct:serviceId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path ct:slug ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[a-z0-9][a-z0-9-]*$" ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ] ;
+    sh:property [ sh:path ct:policyUrl ; sh:minCount 1 ; sh:datatype xsd:anyURI ] .
+
+# --------------------------------------------------------- policy version
+
+cts:PolicyVersionShape a sh:NodeShape ;
+    sh:targetClass ct:PolicyVersion ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:path ct:ofService ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ct:Service ] ;
+    sh:property [ sh:path ct:versionNo ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path ct:capturedAt ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path ct:sourceUrl ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:anyURI ] ;
+    sh:property [ sh:path ct:docHash ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ] ;
+    sh:property [ sh:path ct:status ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( ct:Pending ct:Published ct:Rejected ) ] ;
+    sh:property [ sh:path prov:wasGeneratedBy ; sh:minCount 1 ; sh:class ct:CrawlRun ] ;
+    sh:property [ sh:path ct:previousVersion ; sh:maxCount 1 ; sh:class ct:PolicyVersion ] ;
+    sh:property [ sh:path ct:anchoredBy ; sh:maxCount 1 ; sh:class ct:AnchorRecord ] ;
+    sh:property [
+        sh:path [ sh:inversePath ct:inVersion ] ;
+        sh:minCount 1 ;
+        sh:message "A policy version must have at least one clause."@en
+    ] .
+
+# ----------------------------------------------------------------- clause
+
+cts:ClauseShape a sh:NodeShape ;
+    sh:targetClass ct:Clause ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:path ct:inVersion ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ct:PolicyVersion ] ;
+    sh:property [ sh:path ct:clauseId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^v[0-9]+-c[0-9]+$" ] ;
+    sh:property [ sh:path ct:position ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path ct:clauseText ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path ct:clauseHash ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ] ;
+    sh:property [ sh:path ct:spanStart ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
+    sh:property [ sh:path ct:spanEnd ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path ct:confidence ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:maxInclusive 1 ] ;
+    sh:property [ sh:path ct:reviewed ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path prov:wasGeneratedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ct:ExtractionRun ] ;
+    sh:property [ sh:path ct:reviewedBy ; sh:class ct:Operator ] ;
+    sh:property [
+        sh:path ct:classifiedAs ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:IRI ;
+        sh:node cts:OntologyConceptShape ;
+        sh:message "Clause must be classified with at least one concept from the privacy ontology."@en
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Clause id must be v<versionNo>-c<position> and its span must be non-empty."@en ;
+        sh:prefixes cts: ;
+        sh:select """
+            SELECT $this WHERE {
+                $this ct:clauseId ?id ; ct:position ?pos ; ct:inVersion ?v ;
+                      ct:spanStart ?s ; ct:spanEnd ?e .
+                ?v ct:versionNo ?n .
+                FILTER (?id != CONCAT("v", STR(?n), "-c", STR(?pos)) || ?e <= ?s)
+            }
+        """
+    ] .
+
+# ---------------------------------------------------------------- runs
+
+cts:ExtractionRunShape a sh:NodeShape ;
+    sh:targetClass ct:ExtractionRun ;
+    sh:property [ sh:path ct:modelName ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path ct:promptVersion ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path prov:startedAtTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path prov:used ; sh:minCount 1 ; sh:class ct:PolicyVersion ] .
+
+cts:CrawlRunShape a sh:NodeShape ;
+    sh:targetClass ct:CrawlRun ;
+    sh:property [ sh:path prov:startedAtTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] .
+
+cts:OperatorShape a sh:NodeShape ;
+    sh:targetClass ct:Operator ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ] .
+
+# --------------------------------------------------------- change record
+
+cts:ChangeRecordShape a sh:NodeShape ;
+    sh:targetClass ct:ChangeRecord ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:path ct:fromVersion ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ct:PolicyVersion ] ;
+    sh:property [ sh:path ct:toVersion ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ct:PolicyVersion ] ;
+    sh:property [ sh:path ct:concept ; sh:minCount 1 ; sh:maxCount 1 ; sh:class ct:PrivacyConcept ] ;
+    sh:property [ sh:path ct:changeType ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( ct:Added ct:Removed ct:Modified ) ] ;
+    sh:property [ sh:path ct:oldClause ; sh:maxCount 1 ; sh:class ct:Clause ] ;
+    sh:property [ sh:path ct:newClause ; sh:maxCount 1 ; sh:class ct:Clause ] ;
+    sh:xone (
+        [ sh:property [ sh:path ct:changeType ; sh:hasValue ct:Added ] ;
+          sh:property [ sh:path ct:newClause ; sh:minCount 1 ] ;
+          sh:property [ sh:path ct:oldClause ; sh:maxCount 0 ] ]
+        [ sh:property [ sh:path ct:changeType ; sh:hasValue ct:Removed ] ;
+          sh:property [ sh:path ct:oldClause ; sh:minCount 1 ] ;
+          sh:property [ sh:path ct:newClause ; sh:maxCount 0 ] ]
+        [ sh:property [ sh:path ct:changeType ; sh:hasValue ct:Modified ] ;
+          sh:property [ sh:path ct:oldClause ; sh:minCount 1 ] ;
+          sh:property [ sh:path ct:newClause ; sh:minCount 1 ] ]
+    ) .
+
+# ---------------------------------------------------------- anchor record
+
+cts:AnchorRecordShape a sh:NodeShape ;
+    sh:targetClass ct:AnchorRecord ;
+    sh:property [ sh:path ct:serviceId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path ct:versionNo ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path ct:docHash ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[0-9a-f]{64}$" ] ;
+    sh:property [ sh:path ct:clauseRoot ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[0-9a-f]{64}$" ] ;
+    sh:property [ sh:path ct:txHash ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^0x[0-9a-f]{64}$" ] ;
+    sh:property [ sh:path ct:blockTime ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ] ;
+    sh:property [ sh:path ct:chainId ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path ct:contractAddress ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^0x[0-9a-fA-F]{40}$" ] ;
+    sh:property [
+        sh:path [ sh:inversePath ct:anchoredBy ] ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "An anchor record belongs to exactly one policy version."@en
+    ] .
