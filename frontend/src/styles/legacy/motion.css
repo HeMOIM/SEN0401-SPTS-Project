@@ -1,3 +1,5 @@
+/* Phase-1 legacy layer: the pre-rebuild styles, kept only for Home, Answer, Verify and Review until phase 2. */
+@layer legacy {
 /*
  * Motion. Every animation sits behind prefers-reduced-motion: no-preference; with reduced motion
  * the same state changes happen instantly. One orchestrated moment per view: Answer = highlighter
@@ -137,4 +139,5 @@
   ::view-transition-new(.item-move) {
     animation: 200ms var(--ease-out) both fade-in;
   }
+}
 }

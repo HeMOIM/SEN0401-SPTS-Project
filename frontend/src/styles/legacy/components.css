@@ -1,3 +1,5 @@
+/* Phase-1 legacy layer: the pre-rebuild styles, kept only for Home, Answer, Verify and Review until phase 2. */
+@layer legacy {
 /* Components: sheets, tags, redline, highlighter, seals, notices, toasts, picker, drop zone. */
 
 .sheet {
@@ -647,4 +649,5 @@ a.cite:focus-visible {
   .progress-fill {
     transition: width 300ms var(--ease-out);
   }
+}
 }

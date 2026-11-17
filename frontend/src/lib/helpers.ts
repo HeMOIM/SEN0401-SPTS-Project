@@ -1,13 +1,20 @@
 import type { Status } from "./api";
+import { sha256Bytes } from "./sha256";
 
+const toHex = (bytes: Uint8Array) =>
+  Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+/**
+ * SHA-256 of the UTF-8 text as 64 hex characters. Uses crypto.subtle when the page is a secure
+ * context; over plain http (no crypto.subtle) it falls back to the TypeScript implementation.
+ * Every Verify hashing path (tracked copy and uploads) goes through here.
+ */
 export async function sha256(text: string): Promise<string> {
-  const digest = await globalThis.crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(text),
-  );
-  return Array.from(new Uint8Array(digest), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
+  const bytes = new TextEncoder().encode(text);
+  const subtle = globalThis.crypto?.subtle;
+  if (subtle && typeof subtle.digest === "function")
+    return toHex(new Uint8Array(await subtle.digest("SHA-256", bytes)));
+  return toHex(sha256Bytes(bytes));
 }
 export const normaliseHash = (hash: string) =>
   hash.replace(/^0x/i, "").toLowerCase();

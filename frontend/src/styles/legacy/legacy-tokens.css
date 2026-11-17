@@ -1,0 +1,124 @@
+/* Phase-1 legacy layer: the pre-rebuild styles, kept only for Home, Answer, Verify and Review until phase 2. */
+@layer legacy {
+/*
+ * Design tokens from frontend/DESIGN.md (front matter). Raw tokens keep the DESIGN.md names
+ * (--color-*, --rounded-*, --space-*); src/lib/tokens.test.ts checks they stay in sync.
+ * Components use the semantic aliases below, which switch to the dark-* tokens in dark mode.
+ */
+:root {
+  /* colors */
+  --color-primary: #172033;
+  --color-primary-hover: #24314d;
+  --color-on-primary: #ffffff;
+  --color-paper: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-ink: #172033;
+  --color-ink-muted: #5a6475;
+  --color-rule: #d9dee5;
+  --color-redline: #b3261e;
+  --color-redline-wash: #fbe9e7;
+  --color-insert: #11724b;
+  --color-insert-wash: #e3f3ea;
+  --color-highlighter: #ffe066;
+  --color-kind-data: #3b5ba9;
+  --color-kind-purpose: #8a4fb0;
+  --color-kind-recipient: #9c4f17;
+  --color-kind-retention: #2e7470;
+  --color-kind-right: #4d7a2a;
+  --color-dark-paper: #0f1420;
+  --color-dark-surface: #161c2b;
+  --color-dark-ink: #e8ecf3;
+  --color-dark-ink-muted: #9aa4b5;
+  --color-dark-rule: #2a3346;
+  --color-dark-redline: #f2817a;
+  --color-dark-insert: #5cc99a;
+
+  /* typography */
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --font-sans: "Public Sans Variable", "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --type-display: 600 2.5625rem/1.1 var(--font-serif);
+  --type-h1: 600 2.125rem/1.15 var(--font-serif);
+  --type-h2: 650 1.4375rem/1.25 var(--font-sans);
+  --type-h3: 600 1.1875rem/1.3 var(--font-sans);
+  --type-body-md: 400 1rem/1.55 var(--font-sans);
+  --type-body-sm: 400 0.875rem/1.5 var(--font-sans);
+  --type-label: 600 0.8125rem/1.3 var(--font-sans);
+  --type-clause: 400 1.0625rem/1.65 var(--font-serif);
+  --type-hash: 400 0.8125rem/1.5 var(--font-mono);
+  --tracking-display: -0.015em;
+  --tracking-h1: -0.01em;
+
+  /* shapes */
+  --rounded-tag: 4px;
+  --rounded-control: 6px;
+  --rounded-sheet: 10px;
+
+  /* spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-xxl: 64px;
+
+  /* layout and elevation */
+  --column: 1120px;
+  --gutter: 24px;
+  --control-height: 44px;
+  --header-height: 64px;
+  --shadow-float: 0 8px 24px rgba(23, 32, 51, 0.14);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-route: 180ms;
+  --duration-expand: 220ms;
+  --duration-sweep: 500ms;
+
+  /* semantic aliases: light */
+  color-scheme: light;
+  --paper: var(--color-paper);
+  --surface: var(--color-surface);
+  --ink: var(--color-ink);
+  --ink-muted: var(--color-ink-muted);
+  --rule: var(--color-rule);
+  --rule-strong: color-mix(in srgb, var(--color-ink-muted) 72%, var(--color-rule));
+  --primary: var(--color-primary);
+  --primary-hover: var(--color-primary-hover);
+  --on-primary: var(--color-on-primary);
+  --redline: var(--color-redline);
+  --redline-wash: var(--color-redline-wash);
+  --insert: var(--color-insert);
+  --insert-wash: var(--color-insert-wash);
+  --highlighter: var(--color-highlighter);
+  --highlighter-ink: var(--color-ink);
+  --seal-match: var(--color-insert);
+  --seal-mismatch: var(--color-redline);
+  --seal-glyph: var(--color-on-primary);
+  --selection: color-mix(in srgb, var(--color-ink) 6%, var(--color-surface));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: var(--color-dark-paper);
+    --surface: var(--color-dark-surface);
+    --ink: var(--color-dark-ink);
+    --ink-muted: var(--color-dark-ink-muted);
+    --rule: var(--color-dark-rule);
+    --rule-strong: color-mix(in srgb, var(--color-dark-ink-muted) 70%, var(--color-dark-rule));
+    --primary: var(--color-dark-ink);
+    --primary-hover: color-mix(in srgb, var(--color-dark-ink) 86%, var(--color-dark-paper));
+    --on-primary: var(--color-dark-paper);
+    --redline: var(--color-dark-redline);
+    --redline-wash: var(--color-dark-surface);
+    --insert: var(--color-dark-insert);
+    --insert-wash: var(--color-dark-surface);
+    --seal-match: var(--color-dark-insert);
+    --seal-mismatch: var(--color-dark-redline);
+    --seal-glyph: var(--color-dark-paper);
+    --selection: color-mix(in srgb, var(--color-dark-ink) 7%, var(--color-dark-surface));
+    --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+}
+}

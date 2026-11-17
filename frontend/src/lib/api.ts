@@ -86,6 +86,21 @@ export interface Clause {
   position: number;
   text: string;
 }
+export interface VersionClause {
+  id: string;
+  position: number;
+  text: string;
+  clauseHash: string;
+  confidence: number;
+  reviewed: boolean;
+  concepts: { id: string; label: string }[];
+  iri: string;
+}
+export interface VersionDetail extends Version {
+  id: number;
+  iri: string;
+  clauses: VersionClause[];
+}
 export interface Change {
   changeType: "added" | "removed" | "modified";
   oldClause: Clause | null;
@@ -242,6 +257,11 @@ export const api = {
   services: (q = "") => request<ServiceSummary[]>(`/services?q=${enc(q)}`),
   recent: () => request<Recent[]>("/services/recent"),
   service: (slug: string) => request<Service>(`/services/${enc(slug)}`),
+  /** Every captured version of the app, in all states (the trail's dashed rows). */
+  versions: (slug: string) => request<Version[]>(`/services/${enc(slug)}/versions`),
+  /** One published version with its ordered clauses. */
+  version: (slug: string, no: number) =>
+    request<VersionDetail>(`/services/${enc(slug)}/versions/${no}`),
   compare: (slug: string, from: number, to: number) =>
     request<Comparison>(`/services/${enc(slug)}/compare?from=${from}&to=${to}`),
   ask: (service: string, question: string, since?: string) =>

@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { sha256Bytes } from "./sha256";
 import {
   documentName,
   firstDifference,
@@ -22,6 +24,41 @@ describe("sha256", () => {
   it("preserves Unicode and whitespace", async () => {
     expect(await sha256("é")).not.toBe(await sha256("e"));
     expect(await sha256("abc\n")).not.toBe(await sha256("abc"));
+  });
+});
+
+describe("sha256 without crypto.subtle (plain http, insecure context)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex");
+  const node = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
+  // 1000 characters mixing ASCII, accents, CJK, emoji (surrogate pairs) and newlines.
+  const alphabet = [..."aé中🙂\n Ωß"];
+  const unicode = Array.from({ length: 1000 }, (_, i) => alphabet[i % alphabet.length]).join("");
+
+  it("hashes '' and 'abc' to the standard digests", () => {
+    const encode = (text: string) => new TextEncoder().encode(text);
+    expect(hex(sha256Bytes(encode("")))).toBe(
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    );
+    expect(hex(sha256Bytes(encode("abc")))).toBe(
+      "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    );
+  });
+
+  it("matches node:crypto on a 1000-character Unicode string and around block boundaries", () => {
+    expect([...unicode]).toHaveLength(1000);
+    expect(hex(sha256Bytes(new TextEncoder().encode(unicode)))).toBe(node(unicode));
+    for (const length of [55, 56, 63, 64, 65, 119, 120, 128])
+      expect(hex(sha256Bytes(new TextEncoder().encode("x".repeat(length))))).toBe(node("x".repeat(length)));
+  });
+
+  it("is what the helper uses when crypto.subtle is missing", async () => {
+    vi.stubGlobal("crypto", {});
+    expect(globalThis.crypto.subtle).toBeUndefined();
+    expect(await sha256(unicode)).toBe(node(unicode));
+    expect(await sha256("abc")).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
   });
 });
 describe("citations", () => {

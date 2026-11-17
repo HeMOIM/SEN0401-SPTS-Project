@@ -1,3 +1,5 @@
+/* Phase-1 legacy layer: the pre-rebuild styles, kept only for Home, Answer, Verify and Review until phase 2. */
+@layer legacy {
 /* Page layouts: Explore (Home), Inspect (Service, Answer), Command (Verify), Operate (Review). */
 
 /* ---------- Explore ---------- */
@@ -1185,4 +1187,5 @@
   .filter-toggle {
     min-height: 44px;
   }
+}
 }

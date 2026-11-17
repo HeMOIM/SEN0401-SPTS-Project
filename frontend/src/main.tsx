@@ -1,36 +1,92 @@
-import React, { useEffect, useRef } from "react";
+// Must stay the first import: it fixes the cascade layer order (reset, legacy) for every stylesheet.
+import "./styles/layers.css";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import "@fontsource-variable/public-sans/wght.css";
-import "@fontsource-variable/source-serif-4/opsz.css";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
+import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { ComboBox, I18nProvider, Input, Label, ListBox, ListBoxItem, Popover } from "react-aria-components";
+import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
+import "./styles/legacy/legacy-tokens.css";
+import "./styles/legacy/base.css";
+import "./styles/legacy/components.css";
+import "./styles/legacy/pages.css";
+import "./styles/legacy/motion.css";
+import "./styles/legacy/bridge.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
-import "./styles/components.css";
-import "./styles/pages.css";
-import "./styles/motion.css";
-import { api } from "./lib/api";
+import "./styles/ui.css";
+import "./styles/service.css";
+import "./styles/answer.css";
+import { api, type ServiceSummary } from "./lib/api";
 import { isSlashShortcut } from "./lib/keyboard";
 import { ErrorNotice, Page, useLoad } from "./components/ui";
-import { ToastProvider } from "./components/Toasts";
+import { ToastProvider } from "./components/ui/Toast";
+import { ButtonLink } from "./components/ui/Button";
 import Home from "./pages/Home";
 import Service from "./pages/Service";
 import Answer from "./pages/Answer";
 import Verify from "./pages/Verify";
 import Review from "./pages/Review";
 
+// The control gallery exists only in development builds; production builds drop the import.
+const Gallery = import.meta.env.DEV ? lazy(() => import("./pages/Gallery")) : null;
+
 function NotFound() {
   return (
     <Page title="Page not found">
-      <div className="page-head">
-        <h1>Page not found</h1>
-        <p className="lede">This address does not match a ClauseTrail page.</p>
+      <div className="frame svc">
+        <h1 className="svc-title">Page not found</h1>
+        <p className="svc-empty-line">This address does not match a ClauseTrail page.</p>
+        <ButtonLink to="/">Find an app</ButtonLink>
       </div>
-      <Link className="btn btn-secondary" to="/">
-        Search tracked apps
-      </Link>
     </Page>
+  );
+}
+
+/** Top-bar app search: a combobox over the tracked apps; choosing one opens its page. */
+function AppSearch() {
+  const navigate = useNavigate();
+  const [apps, setApps] = useState<ServiceSummary[]>([]);
+  const [text, setText] = useState("");
+  useEffect(() => {
+    let live = true;
+    api
+      .services()
+      .then((list) => live && setApps(list))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+  return (
+    <ComboBox
+      className="topbar-search ui-combobox"
+      defaultItems={apps}
+      inputValue={text}
+      onInputChange={setText}
+      menuTrigger="input"
+      onSelectionChange={(key) => {
+        if (key == null) return;
+        setText("");
+        navigate(`/service/${encodeURIComponent(String(key))}`);
+      }}
+    >
+      <Label className="sr-only">Find an app</Label>
+      <Input className="ui-input ui-input--compact" placeholder="Find an app" />
+      <Popover className="ui-popover ui-select-popover" offset={4} placement="bottom start">
+        <ListBox
+          className="ui-listbox"
+          renderEmptyState={() => <p className="ui-listbox-empty">No tracked app matches.</p>}
+        >
+          {(app: ServiceSummary) => (
+            <ListBoxItem id={app.slug} textValue={app.name} className="ui-option">
+              <span className="ui-option-label">{app.name}</span>
+              <span className="ui-option-meta">{app.category}</span>
+            </ListBoxItem>
+          )}
+        </ListBox>
+      </Popover>
+    </ComboBox>
   );
 }
 
@@ -63,39 +119,33 @@ function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const exploring = location.pathname === "/" || location.pathname.startsWith("/service/");
+  // Phase 1: pages on the new system own their frame; the others keep the legacy column until phase 2.
+  const rebuilt =
+    /^\/service\/[^/]+(\/answer)?\/?$/.test(location.pathname) || (import.meta.env.DEV && location.pathname === "/_ui");
   return (
     <ToastProvider>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="site-header">
-        <div className="site-header-inner">
-          <Link to="/" className="wordmark" translate="no">
+      <header className="topbar">
+        <div className="frame topbar-inner">
+          <Link to="/" className="topbar-wordmark" translate="no">
             ClauseTrail
           </Link>
-          <nav aria-label="Main" className="site-nav">
+          <AppSearch />
+          <nav aria-label="Main" className="topbar-nav">
             <ul>
               <li>
-                <NavLink to="/" end className={exploring ? "is-current" : undefined}>
-                  Home
-                </NavLink>
+                <NavLink to="/verify">Verify</NavLink>
               </li>
               <li>
-                <NavLink to="/verify" className={({ isActive }) => (isActive ? "is-current" : "")}>
-                  Verify
-                </NavLink>
-              </li>
-              <li>
-                <NavLink to="/review" className={({ isActive }) => (isActive ? "is-current" : "")}>
-                  Review
-                </NavLink>
+                <NavLink to="/review">Review</NavLink>
               </li>
             </ul>
           </nav>
         </div>
       </header>
-      <main id="main" ref={main} tabIndex={-1}>
+      <main id="main" ref={main} tabIndex={-1} className={rebuilt ? "main-rebuilt" : undefined}>
         {config.error && (
           <ErrorNotice
             message={`ClauseTrail could not load its settings (${config.error}). Check that the API is running, then reload the page.`}
@@ -107,16 +157,28 @@ function App() {
           <Route path="/service/:slug/answer" element={<Answer />} />
           <Route path="/verify" element={<Verify config={config.data} />} />
           <Route path="/review" element={<Review />} />
+          {Gallery && (
+            <Route
+              path="/_ui"
+              element={
+                <Suspense fallback={null}>
+                  <Gallery />
+                </Suspense>
+              }
+            />
+          )}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       {/* The Answer page carries the disclaimer as its own banner, so the footer stays quiet there. */}
       {!location.pathname.endsWith("/answer") && (
-        <footer className="site-footer">
-          <p className="site-footer-inner">
-            {config.data?.disclaimer ||
-              "ClauseTrail reports what published terms say and how they changed. It is not legal advice."}
-          </p>
+        <footer className="site-foot">
+          <div className="frame">
+            <p>
+              {config.data?.disclaimer ||
+                "ClauseTrail reports what published terms say and how they changed. It is not legal advice."}
+            </p>
+          </div>
         </footer>
       )}
     </ToastProvider>
@@ -125,8 +187,10 @@ function App() {
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <App />
-    </BrowserRouter>
+    <I18nProvider locale="en-GB">
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <App />
+      </BrowserRouter>
+    </I18nProvider>
   </React.StrictMode>,
 );

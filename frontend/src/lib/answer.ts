@@ -1,0 +1,72 @@
+/**
+ * Answer page model: quotes numbered in the order the answer first cites them, one number per
+ * quoted change; the map marks each quoted clause (the new clause, the old one when removed, and
+ * both sides of a changed clause) with its number.
+ */
+import type { Answer, Change } from "./api";
+import { changeIds } from "./evidence";
+import { formatDate, published, splitCitations } from "./helpers";
+import { splitDocuments, type TrailVersion } from "./trail";
+
+export interface Quote {
+  number: number;
+  change: Change;
+}
+
+export function numberQuotes(answer: Pick<Answer, "sentences" | "changes">) {
+  const indexOf = new Map<string, number>();
+  answer.changes.forEach((change, i) =>
+    changeIds(change).forEach((id) => indexOf.has(id) || indexOf.set(id, i)),
+  );
+  const order: number[] = [];
+  const take = (index: number | undefined) => index !== undefined && !order.includes(index) && order.push(index);
+  for (const sentence of answer.sentences) {
+    for (const part of splitCitations(sentence.text)) if (part.type === "citation") take(indexOf.get(part.id));
+    for (const id of sentence.citations) take(indexOf.get(id));
+  }
+  answer.changes.forEach((_, i) => take(i));
+  const quotes: Quote[] = order.map((index, k) => ({ number: k + 1, change: answer.changes[index] }));
+  /** Citation id (either clause id or the citation string) -> quote number. */
+  const numberOf = new Map<string, number>();
+  for (const quote of quotes)
+    for (const id of changeIds(quote.change)) if (!numberOf.has(id)) numberOf.set(id, quote.number);
+  /** Clause id -> numbers drawn on the map. */
+  const marks = new Map<string, number[]>();
+  const mark = (id: string | undefined, n: number) => {
+    if (!id) return;
+    marks.set(id, [...(marks.get(id) ?? []), n]);
+  };
+  for (const quote of quotes) {
+    mark(quote.change.newClause?.id, quote.number);
+    mark(quote.change.oldClause?.id, quote.number);
+  }
+  return { quotes, numberOf, marks };
+}
+
+/** "cookies and trackers or location" from the concepts the question matched. */
+export function conceptWords(concepts: readonly { label: string }[]): string {
+  const words = concepts.map((c) => c.label.charAt(0).toLowerCase() + c.label.slice(1));
+  if (words.length <= 1) return words.join("");
+  return `${words.slice(0, -1).join(", ")} or ${words[words.length - 1]}`;
+}
+
+/**
+ * When no document of the app has two published versions yet, the documents that have one (with
+ * that version); otherwise null. Answers report changes between published versions, so this is
+ * the honest "no change to report yet" case rather than "no supported change found".
+ */
+export function singlePublished<V extends TrailVersion>(policyUrls: readonly string[], versions: readonly V[]) {
+  const docs = splitDocuments(
+    policyUrls,
+    versions.filter((v) => published(v.status)),
+  ).filter((doc) => doc.versions.length > 0);
+  if (!docs.length || docs.some((doc) => doc.versions.length >= 2)) return null;
+  return docs.map((doc) => ({ name: doc.name, version: doc.versions[0] }));
+}
+
+/** "WhatsApp has one published version of its terms of service (published 17 Nov 2026)". */
+export function singlePublishedWords(app: string, docs: readonly { name: string; version: TrailVersion }[]): string {
+  const part = (doc: { name: string; version: TrailVersion }) =>
+    `its ${doc.name.toLowerCase()} (published ${formatDate(doc.version.capturedAt)})`;
+  return `${app} has one published version of ${docs.map(part).join(" and one of ")}`;
+}

@@ -1,121 +1,187 @@
 /*
- * Design tokens from frontend/DESIGN.md (front matter). Raw tokens keep the DESIGN.md names
- * (--color-*, --rounded-*, --space-*); src/lib/tokens.test.ts checks they stay in sync.
- * Components use the semantic aliases below, which switch to the dark-* tokens in dark mode.
+ * Design tokens from frontend/DESIGN.md (front matter), "Clause trail".
+ * Raw tokens keep the DESIGN.md names (--color-*, --rounded-*, --space-*, --type-*, component sizes);
+ * src/lib/tokens.test.ts checks every one against DESIGN.md. Components use the semantic names below
+ * (--page, --ink, --accent ...), which follow the used colour scheme through light-dark(): the user's
+ * prefers-color-scheme by default, or an explicit `color-scheme` on <html>.
  */
+@layer legacy;
+
 :root {
   /* colors */
-  --color-primary: #172033;
-  --color-primary-hover: #24314d;
+  --color-primary: #16191c;
+  --color-primary-hover: #2b3036;
   --color-on-primary: #ffffff;
-  --color-paper: #f6f7f9;
-  --color-surface: #ffffff;
-  --color-ink: #172033;
-  --color-ink-muted: #5a6475;
-  --color-rule: #d9dee5;
-  --color-redline: #b3261e;
-  --color-redline-wash: #fbe9e7;
-  --color-insert: #11724b;
-  --color-insert-wash: #e3f3ea;
-  --color-highlighter: #ffe066;
-  --color-kind-data: #3b5ba9;
-  --color-kind-purpose: #8a4fb0;
-  --color-kind-recipient: #9c4f17;
-  --color-kind-retention: #2e7470;
-  --color-kind-right: #4d7a2a;
-  --color-dark-paper: #0f1420;
-  --color-dark-surface: #161c2b;
-  --color-dark-ink: #e8ecf3;
-  --color-dark-ink-muted: #9aa4b5;
-  --color-dark-rule: #2a3346;
-  --color-dark-redline: #f2817a;
-  --color-dark-insert: #5cc99a;
+  --color-page: #ffffff;
+  --color-band: #f0f2ef;
+  --color-shade: #e3e6e2;
+  --color-hairline: #d5d9dd;
+  --color-ink: #16191c;
+  --color-muted: #5b6166;
+  --color-tick: #7a8185;
+  --color-accent: #b93c0b;
+  --color-accent-tint: #fbe6dc;
+  --color-on-accent: #ffffff;
+  --color-dark-page: #121417;
+  --color-dark-band: #1b1f23;
+  --color-dark-hairline: #30363d;
+  --color-dark-ink: #e7eaed;
+  --color-dark-muted: #a3aab2;
+  --color-dark-tick: #7e868f;
+  --color-dark-accent: #f07a4a;
+  --color-dark-accent-tint: #3a2219;
 
   /* typography */
-  --font-serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
-  --font-sans: "Public Sans Variable", "Public Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-  --type-display: 600 2.5625rem/1.1 var(--font-serif);
-  --type-h1: 600 2.125rem/1.15 var(--font-serif);
-  --type-h2: 650 1.4375rem/1.25 var(--font-sans);
-  --type-h3: 600 1.1875rem/1.3 var(--font-sans);
-  --type-body-md: 400 1rem/1.55 var(--font-sans);
-  --type-body-sm: 400 0.875rem/1.5 var(--font-sans);
-  --type-label: 600 0.8125rem/1.3 var(--font-sans);
-  --type-clause: 400 1.0625rem/1.65 var(--font-serif);
-  --type-hash: 400 0.8125rem/1.5 var(--font-mono);
-  --tracking-display: -0.015em;
-  --tracking-h1: -0.01em;
+  --font-next: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", ui-sans-serif, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --type-display-family: var(--font-next);
+  --type-display-size: 2rem;
+  --type-display-weight: 700;
+  --type-display-line: 1.19;
+  --type-verdict-family: var(--font-next);
+  --type-verdict-size: 3rem;
+  --type-verdict-weight: 700;
+  --type-verdict-line: 1.08;
+  --type-h1-answer-family: var(--font-next);
+  --type-h1-answer-size: 1.875rem;
+  --type-h1-answer-weight: 700;
+  --type-h1-answer-line: 1.2;
+  --type-h2-family: var(--font-next);
+  --type-h2-size: 1.1875rem;
+  --type-h2-weight: 700;
+  --type-h2-line: 1.37;
+  --type-h3-family: var(--font-next);
+  --type-h3-size: 1rem;
+  --type-h3-weight: 700;
+  --type-h3-line: 1.5;
+  --type-body-family: var(--font-next);
+  --type-body-size: 1.0625rem;
+  --type-body-weight: 400;
+  --type-body-line: 1.53;
+  --type-clause-family: var(--font-next);
+  --type-clause-size: 1.0625rem;
+  --type-clause-weight: 400;
+  --type-clause-line: 1.59;
+  --type-label-family: var(--font-next);
+  --type-label-size: 0.875rem;
+  --type-label-weight: 600;
+  --type-label-line: 1.43;
+  --type-data-family: var(--font-mono);
+  --type-data-size: 0.8125rem;
+  --type-data-weight: 400;
+  --type-data-line: 1.54;
+  --type-hash-group-family: var(--font-mono);
+  --type-hash-group-size: 1.125rem;
+  --type-hash-group-weight: 600;
+  --type-hash-group-line: 1.44;
+  /* shorthands */
+  --type-display: var(--type-display-weight) var(--type-display-size) / var(--type-display-line) var(--type-display-family);
+  --type-verdict: var(--type-verdict-weight) var(--type-verdict-size) / var(--type-verdict-line) var(--type-verdict-family);
+  --type-h1-answer: var(--type-h1-answer-weight) var(--type-h1-answer-size) / var(--type-h1-answer-line) var(--type-h1-answer-family);
+  --type-h2: var(--type-h2-weight) var(--type-h2-size) / var(--type-h2-line) var(--type-h2-family);
+  --type-h3: var(--type-h3-weight) var(--type-h3-size) / var(--type-h3-line) var(--type-h3-family);
+  --type-body: var(--type-body-weight) var(--type-body-size) / var(--type-body-line) var(--type-body-family);
+  --type-clause: var(--type-clause-weight) var(--type-clause-size) / var(--type-clause-line) var(--type-clause-family);
+  --type-label: var(--type-label-weight) var(--type-label-size) / var(--type-label-line) var(--type-label-family);
+  --type-data: var(--type-data-weight) var(--type-data-size) / var(--type-data-line) var(--type-data-family);
+  --type-hash-group: var(--type-hash-group-weight) var(--type-hash-group-size) / var(--type-hash-group-line) var(--type-hash-group-family);
+  /* 14/20 regular: legend, row words, hints (the label size without the weight) */
+  --type-small: 400 var(--type-label-size) / var(--type-label-line) var(--font-next);
 
-  /* shapes */
-  --rounded-tag: 4px;
-  --rounded-control: 6px;
-  --rounded-sheet: 10px;
+  /* rounded */
+  --rounded-control: 2px;
+  --rounded-popover: 4px;
 
   /* spacing */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
-  --space-xl: 40px;
-  --space-xxl: 64px;
+  --space-xxl: 32px;
+  --space-xl: 48px;
 
-  /* layout and elevation */
-  --column: 1120px;
-  --gutter: 24px;
-  --control-height: 44px;
-  --header-height: 64px;
-  --shadow-float: 0 8px 24px rgba(23, 32, 51, 0.14);
+  /* component sizes */
+  --height-button: 44px;
+  --height-field: 48px;
+  --size-checkbox: 18px;
+  --height-tick: 16px;
+  --height-tick-changed: 40px;
+  --width-tick: 2px;
+  --width-tick-changed: 3px;
+  --stroke-control: 1.5px;
+  /* fields at rest: 1.5px tick-grey border (>= 3:1 on page), ink when focused */
+  --width-field-border: 1.5px;
+  --color-field-border: var(--color-tick);
+  --padding-button: 12px 20px;
+  --padding-trail: 8px 12px;
+  --padding-quote: 12px 16px;
+  --padding-popover: 4px;
+
+  /* layout */
+  --content-max: 1344px;
+  --margin-page: 48px;
+  --height-topbar: 56px;
 
   /* motion */
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --duration-route: 180ms;
-  --duration-expand: 220ms;
-  --duration-sweep: 500ms;
+  --duration-tick: 160ms;
+  --stagger-tick: 40ms;
+  --duration-state: 160ms;
 
-  /* semantic aliases: light */
-  color-scheme: light;
-  --paper: var(--color-paper);
-  --surface: var(--color-surface);
-  --ink: var(--color-ink);
-  --ink-muted: var(--color-ink-muted);
-  --rule: var(--color-rule);
-  --rule-strong: color-mix(in srgb, var(--color-ink-muted) 72%, var(--color-rule));
-  --primary: var(--color-primary);
-  --primary-hover: var(--color-primary-hover);
-  --on-primary: var(--color-on-primary);
-  --redline: var(--color-redline);
-  --redline-wash: var(--color-redline-wash);
-  --insert: var(--color-insert);
-  --insert-wash: var(--color-insert-wash);
-  --highlighter: var(--color-highlighter);
-  --highlighter-ink: var(--color-ink);
-  --seal-match: var(--color-insert);
-  --seal-mismatch: var(--color-redline);
-  --seal-glyph: var(--color-on-primary);
-  --selection: color-mix(in srgb, var(--color-ink) 6%, var(--color-surface));
+  /* semantic colours (light, dark) */
+  color-scheme: light dark;
+  --page: light-dark(var(--color-page), var(--color-dark-page));
+  --band: light-dark(var(--color-band), var(--color-dark-band));
+  --shade: light-dark(var(--color-shade), color-mix(in srgb, var(--color-dark-ink) 12%, var(--color-dark-band)));
+  --hairline: light-dark(var(--color-hairline), var(--color-dark-hairline));
+  --ink: light-dark(var(--color-ink), var(--color-dark-ink));
+  --muted: light-dark(var(--color-muted), var(--color-dark-muted));
+  --tick: light-dark(var(--color-tick), var(--color-dark-tick));
+  --field-border: light-dark(var(--color-field-border), var(--color-dark-tick));
+  --accent: light-dark(var(--color-accent), var(--color-dark-accent));
+  --accent-tint: light-dark(var(--color-accent-tint), var(--color-dark-accent-tint));
+  --on-accent: light-dark(var(--color-on-accent), var(--color-dark-page));
+  --primary: light-dark(var(--color-primary), var(--color-dark-ink));
+  --primary-hover: light-dark(var(--color-primary-hover), color-mix(in srgb, var(--color-dark-ink) 84%, var(--color-dark-page)));
+  --on-primary: light-dark(var(--color-on-primary), var(--color-dark-page));
+  --shadow-float: 0 8px 24px light-dark(rgba(22, 25, 28, 0.14), rgba(0, 0, 0, 0.5));
 }
 
-@media (prefers-color-scheme: dark) {
+/* Browsers without light-dark(): the same pairs through the media query. */
+@supports not (color: light-dark(#000, #fff)) {
   :root {
-    color-scheme: dark;
-    --paper: var(--color-dark-paper);
-    --surface: var(--color-dark-surface);
-    --ink: var(--color-dark-ink);
-    --ink-muted: var(--color-dark-ink-muted);
-    --rule: var(--color-dark-rule);
-    --rule-strong: color-mix(in srgb, var(--color-dark-ink-muted) 70%, var(--color-dark-rule));
-    --primary: var(--color-dark-ink);
-    --primary-hover: color-mix(in srgb, var(--color-dark-ink) 86%, var(--color-dark-paper));
-    --on-primary: var(--color-dark-paper);
-    --redline: var(--color-dark-redline);
-    --redline-wash: var(--color-dark-surface);
-    --insert: var(--color-dark-insert);
-    --insert-wash: var(--color-dark-surface);
-    --seal-match: var(--color-dark-insert);
-    --seal-mismatch: var(--color-dark-redline);
-    --seal-glyph: var(--color-dark-paper);
-    --selection: color-mix(in srgb, var(--color-dark-ink) 7%, var(--color-dark-surface));
-    --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --page: var(--color-page);
+    --band: var(--color-band);
+    --shade: var(--color-shade);
+    --hairline: var(--color-hairline);
+    --ink: var(--color-ink);
+    --muted: var(--color-muted);
+    --tick: var(--color-tick);
+    --field-border: var(--color-field-border);
+    --accent: var(--color-accent);
+    --accent-tint: var(--color-accent-tint);
+    --on-accent: var(--color-on-accent);
+    --primary: var(--color-primary);
+    --primary-hover: var(--color-primary-hover);
+    --on-primary: var(--color-on-primary);
+    --shadow-float: 0 8px 24px rgba(22, 25, 28, 0.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: var(--color-dark-page);
+      --band: var(--color-dark-band);
+      --shade: color-mix(in srgb, var(--color-dark-ink) 12%, var(--color-dark-band));
+      --hairline: var(--color-dark-hairline);
+      --ink: var(--color-dark-ink);
+      --muted: var(--color-dark-muted);
+      --tick: var(--color-dark-tick);
+      --field-border: var(--color-dark-tick);
+      --accent: var(--color-dark-accent);
+      --accent-tint: var(--color-dark-accent-tint);
+      --on-accent: var(--color-dark-page);
+      --primary: var(--color-dark-ink);
+      --primary-hover: color-mix(in srgb, var(--color-dark-ink) 84%, var(--color-dark-page));
+      --on-primary: var(--color-dark-page);
+      --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
   }
 }

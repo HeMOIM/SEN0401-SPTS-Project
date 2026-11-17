@@ -1,0 +1,138 @@
+/* /_ui gallery layout (development builds only). */
+.gal {
+  padding-top: 24px;
+  padding-bottom: var(--space-xl);
+}
+
+.gal-head {
+  margin-bottom: var(--space-lg);
+}
+
+.gal-lede {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.gal-section {
+  padding: var(--space-lg) 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.gal-title {
+  margin-bottom: var(--space-md);
+  font: var(--type-h2);
+}
+
+.gal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-lg) var(--space-lg);
+  align-items: start;
+}
+
+.gal-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-md) var(--space-lg);
+  align-items: start;
+}
+
+.gal-spec {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gal-spec--wide {
+  grid-column: span 2;
+}
+
+.gal-spec-body {
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.gal-row .gal-spec-body {
+  align-items: flex-start;
+}
+
+.gal-state {
+  font: var(--type-data);
+  color: var(--muted);
+}
+
+.gal-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.gal-stack-tight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.gal-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.gal-open {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 300px;
+}
+
+.gal-popover {
+  max-height: none;
+}
+
+.gal-popover--calendar {
+  align-self: flex-start;
+}
+
+.gal-tabpanel {
+  padding-top: 16px;
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.gal-small {
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.gal-strips {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--rounded-control);
+  background: var(--band);
+}
+
+.gal-glyphs {
+  display: inline-flex;
+  gap: 18px;
+}
+
+@media (max-width: 720px) {
+  .gal-spec--wide {
+    grid-column: 1 / -1;
+  }
+  .gal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

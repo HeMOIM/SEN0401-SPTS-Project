@@ -1,0 +1,6 @@
+/*
+ * Cascade layer order, declared before any other stylesheet: the control reset is lowest, the
+ * legacy pages' styles (Home, Verify, Review until phase 2) beat it, and the unlayered new system
+ * (tokens, base, ui, page styles) beats both.
+ */
+@layer reset, legacy;
