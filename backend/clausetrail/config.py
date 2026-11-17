@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import os
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -46,6 +47,8 @@ class Settings(BaseSettings):
     llm_fallback_base_url: str = ""
     llm_fallback_api_key: str = ""
     llm_fallback_model: str = ""
+    # e.g. "low" for reasoning models such as gpt-oss on Groq; empty = not sent
+    llm_reasoning_effort: str = ""
     confidence_threshold: float = 0.75
     qa_llm_timeout_s: float = 3.5
 
@@ -71,4 +74,6 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    if os.environ.get("CLAUSETRAIL_IGNORE_DOTENV"):  # tests: environment variables only, never the real .env
+        return Settings(_env_file=None)
     return Settings()

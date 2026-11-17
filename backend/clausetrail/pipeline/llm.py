@@ -25,10 +25,20 @@ from ..models import LLMCache
 log = logging.getLogger(__name__)
 
 PROMPT_VERSION = "v1"
+MAX_RATE_LIMIT_WAIT_S = 65.0  # longest per-minute rate-limit pause the pipeline sits through
 
 
 class LLMError(Exception):
     pass
+
+
+def _retry_after(resp: httpx.Response, attempt: int) -> float:
+    """Seconds to wait before retrying: the provider's retry-after header, else a short backoff."""
+    try:
+        wait = float(resp.headers.get("retry-after", ""))
+    except ValueError:
+        wait = 2.0 * (attempt + 1)
+    return max(wait, 0.5)
 
 
 def load_prompt(name: str) -> str:
@@ -93,19 +103,31 @@ class OpenAICompatibleLLM:
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "response_format": {"type": "json_object"},
         }
+        if self.settings.llm_reasoning_effort:  # reasoning models (e.g. gpt-oss): fewer hidden tokens per call
+            body["reasoning_effort"] = self.settings.llm_reasoning_effort
+        # background pipeline calls wait out per-minute rate limits; interactive calls (Q&A) cannot
+        patient = timeout >= 30
+        max_attempts = 8 if patient else 3
         with self._client(base_url, api_key, timeout) as client:
-            for attempt in range(3):
+            for attempt in range(max_attempts):
                 try:
                     resp = client.post("/chat/completions", json=body)
                 except httpx.TimeoutException as exc:
                     raise LLMError(f"{model}: timed out after {timeout}s") from exc
                 except httpx.HTTPError as exc:
                     raise LLMError(f"{model}: {exc}") from exc
-                if resp.status_code == 400 and "response_format" in resp.text and "response_format" in body:
-                    body.pop("response_format")
+                if resp.status_code == 400 and "response_format" in body and (
+                    "response_format" in resp.text or "json_validate_failed" in resp.text
+                ):
+                    body.pop("response_format")  # parse_json copes with plain or fenced JSON
                     continue
-                if resp.status_code in (429, 500, 502, 503) and attempt < 2:
-                    time.sleep(2 * (attempt + 1))
+                if resp.status_code in (429, 500, 502, 503) and attempt < max_attempts - 1:
+                    wait = _retry_after(resp, attempt)
+                    if wait > MAX_RATE_LIMIT_WAIT_S:  # e.g. a daily token limit: give up now, retry next run
+                        raise LLMError(f"{model}: rate limited, provider asks to retry after {wait:.0f}s")
+                    if not patient and wait > 2:
+                        break
+                    time.sleep(wait)
                     continue
                 if resp.status_code >= 400:
                     raise LLMError(f"{model}: HTTP {resp.status_code}: {resp.text[:300]}")

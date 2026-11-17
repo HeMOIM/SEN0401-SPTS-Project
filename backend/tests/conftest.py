@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import pytest
+
+os.environ["CLAUSETRAIL_IGNORE_DOTENV"] = "1"  # keep the real .env (keys, Sepolia address) out of the tests
 
 BACKEND = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND))
