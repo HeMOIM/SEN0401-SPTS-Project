@@ -1,4 +1,4 @@
-import { useState, type ReactElement, type ReactNode } from "react";
+import { useRef, useState, type ReactElement, type ReactNode } from "react";
 import { Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
 import { Button } from "./Button";
 import { TextArea } from "./TextField";
@@ -98,6 +98,7 @@ export function FormDialog({
 }) {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
+  const field = useRef<HTMLTextAreaElement>(null);
   return (
     <DialogTrigger onOpenChange={(open) => open && (setText(""), setError(""))}>
       {trigger}
@@ -111,6 +112,7 @@ export function FormDialog({
                   event.preventDefault();
                   if (!text.trim()) {
                     setError(`Write the ${fieldLabel.toLowerCase()} first.`);
+                    field.current?.focus();
                     return;
                   }
                   onSubmit(text.trim());
@@ -142,6 +144,7 @@ export function FormDialog({
                     isRequired
                     autoFocus
                     rows={3}
+                    textAreaRef={field}
                   />
                 </DialogBody>
               </form>

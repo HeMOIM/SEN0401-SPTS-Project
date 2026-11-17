@@ -82,6 +82,7 @@ export function Strip({
   numbers,
   lit,
   interaction,
+  endCap,
 }: {
   clauses: TrailClause[];
   /** Characters of the document's longest published version: one scale per document. */
@@ -93,6 +94,8 @@ export function Strip({
   /** Citation number lit by a hovered or focused citation. */
   lit?: number | null;
   interaction?: StripInteraction;
+  /** Verify: a 2px ink cap at the document's end (the whole text is what was fingerprinted). */
+  endCap?: boolean;
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const scale = charScale(width, Math.max(longestChars, 1));
@@ -108,6 +111,9 @@ export function Strip({
       {width > 0 && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
           <rect className="tr-base" x={0} y={height - 1} width={Math.max(0, end)} height={1} />
+          {endCap && end > 0 && (
+            <rect className="tr-endcap" x={Math.max(0, Math.min(end, width) - 2)} y={0} width={2} height={height} />
+          )}
           {ticks.map((tick, i) => {
             const quoted = numbers ? [...new Set(tick.ids.flatMap((id) => numbers.get(id) ?? []))] : [];
             const isLifted = Boolean(lifted && tick.ids.some((id) => lifted.has(id)));

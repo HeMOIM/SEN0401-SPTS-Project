@@ -951,6 +951,14 @@ a.ui-button--quiet:hover {
   margin-top: var(--space-sm);
 }
 
+/* Phones: the confirming action on top, full width; Cancel under it. */
+@media (max-width: 480px) {
+  .ui-dialog-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
+
 /* ---------------------------------------------------------------- toast */
 
 .ui-toasts {
@@ -1039,7 +1047,7 @@ a.ui-button--quiet:hover {
   border-radius: var(--rounded-control);
 }
 
-.ui-disclosure-trigger:is([data-hovered], .is-hover) span {
+.ui-disclosure-trigger:is([data-hovered], .is-hover) > span {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1239,4 +1247,151 @@ a.ui-button--quiet:hover {
   .ui-disclosure-trigger {
     min-height: 44px;
   }
+}
+
+/* ---------------------------------------------------------------- combobox (text field + suggestions) */
+
+.ui-combo {
+  position: relative;
+  display: flex;
+}
+
+.ui-combo .ui-input {
+  padding-right: 48px;
+}
+
+.ui-combo-button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
+  border-radius: var(--rounded-control);
+  color: var(--ink);
+}
+
+.ui-combo-button[data-hovered] {
+  background: var(--band);
+}
+
+.ui-combo-button[data-focus-visible] {
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+}
+
+.ui-combo-button svg {
+  transition: transform 120ms linear;
+}
+
+[data-open] > .ui-combo .ui-combo-button svg {
+  transform: rotate(180deg);
+}
+
+/* ---------------------------------------------------------------- concept picker (popover) */
+
+.ui-picker-popover {
+  width: min(400px, calc(100vw - 32px));
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+}
+
+.ui-picker {
+  padding: var(--space-md);
+  outline: none;
+}
+
+.ui-picker-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.ui-picker-title {
+  font: var(--type-h3);
+}
+
+.ui-picker-filter .ui-label {
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.ui-picker-list {
+  max-height: min(280px, 40vh);
+  overflow: auto;
+  margin-inline: calc(-1 * var(--space-sm));
+  padding: var(--space-xs);
+  border-block: 1px solid var(--hairline);
+}
+
+.ui-picker-section + .ui-picker-section {
+  margin-top: var(--space-xs);
+}
+
+.ui-picker-group {
+  padding: var(--space-sm) var(--space-sm) var(--space-xs);
+  font: var(--type-label);
+  color: var(--muted);
+}
+
+/* The drawn box carries the selection; the row only shows where the keyboard is. */
+.ui-picker-option[data-selected] {
+  background: none;
+}
+
+.ui-picker-option:is([data-focused], [data-hovered]) {
+  background: var(--band);
+}
+
+.ui-picker-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-checkbox);
+  height: var(--size-checkbox);
+  border: var(--stroke-control) solid var(--ink);
+  border-radius: var(--rounded-control);
+  background: var(--page);
+  color: var(--on-primary);
+}
+
+.ui-picker-option[data-selected] .ui-picker-box {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.ui-picker-option[data-disabled] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.ui-picker-option[data-disabled] .ui-picker-box {
+  border: 1px solid var(--hairline);
+  background: var(--band);
+}
+
+.ui-picker-count {
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.ui-picker-picked {
+  font: var(--type-small);
+}
+
+.ui-picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+/* Review: a decision moves the boundary between the two segments (none under reduced motion). */
+.ui-two-seg-decided,
+.ui-two-seg-pending {
+  transition: flex-grow var(--duration-state) linear;
 }

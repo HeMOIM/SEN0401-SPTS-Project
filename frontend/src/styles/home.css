@@ -1,0 +1,244 @@
+/*
+ * Home (Explore): the "Find an app" field first, then one list of every tracked app, latest change
+ * first. Rows share the Service page's left lines: L1 content left (name), L2 strip start; the
+ * search field ends on the strip-end line. Each published app shows its newest published
+ * version's strip on its own scale; unpublished apps say their state on a dashed baseline.
+ */
+
+.home {
+  --col-meta: 200px;
+  --col-side: 300px;
+  --col-gap: var(--space-lg);
+  padding-top: var(--space-xxl);
+  padding-bottom: var(--space-xl);
+}
+
+@media (max-width: 1100px) {
+  .home {
+    --col-meta: 160px;
+    --col-side: 240px;
+    --col-gap: var(--space-md);
+  }
+}
+
+/* ---------------------------------------------------------------- search */
+
+.home-search {
+  position: relative;
+  max-width: calc(100% - var(--col-side) - var(--col-gap));
+}
+
+.home-search-field .ui-input {
+  height: 56px;
+  padding-right: 56px;
+}
+
+/* The "/" shortcut, drawn inside the field's right end. */
+.home-kbd {
+  position: absolute;
+  right: var(--space-md);
+  bottom: var(--space-md);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--rounded-control);
+  font: 600 0.8125rem/1 var(--font-mono);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.home-status {
+  margin-top: var(--space-sm);
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.home-error {
+  margin-top: var(--space-md);
+}
+
+/* ---------------------------------------------------------------- list */
+
+.home-list {
+  margin-top: var(--space-md);
+  border-top: 1px solid var(--hairline);
+}
+
+.home-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--col-meta) minmax(0, 1fr) var(--col-side);
+  grid-template-areas: "id strip side";
+  column-gap: var(--col-gap);
+  align-items: center;
+  min-height: 72px;
+  padding-block: var(--space-xs);
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* Hover: a band behind the whole row, bleeding 16px into the margins so text stays on its lines. */
+.home-list:not(.home-list--skeleton) .home-row:hover {
+  background: var(--band);
+  box-shadow:
+    calc(-1 * var(--space-md)) 0 0 0 var(--band),
+    var(--space-md) 0 0 0 var(--band);
+}
+
+.home-row:has(.home-name:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.home-id {
+  grid-area: id;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.home-name {
+  font: 600 1.0625rem/1.41 var(--font-next);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The whole row opens the app; the name stays the link's text. */
+.home-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.home-name:focus-visible {
+  outline: none;
+}
+
+.home-row:hover .home-name {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+.home-category {
+  font: var(--type-small);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-strip {
+  grid-area: strip;
+  min-width: 0;
+}
+
+.home-loading {
+  height: 40px;
+}
+
+/* Not published yet: the words sit on a dashed baseline where a strip's solid baseline would be. */
+.home-waiting {
+  display: flex;
+  align-items: flex-end;
+  height: 40px;
+  padding-bottom: var(--space-xs);
+  border-bottom: 1px dashed var(--tick);
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.home-row:is([data-kind="none"], [data-kind="unknown"]) .home-waiting {
+  border-bottom-color: transparent;
+}
+
+.home-under {
+  margin-top: var(--space-xs);
+  font: var(--type-small);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font: var(--type-small);
+}
+
+.home-recent {
+  font-weight: 600;
+}
+
+.home-docs {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+/* ---------------------------------------------------------------- phones: rows <= 96px */
+
+@media (max-width: 720px) {
+  .home {
+    padding-top: var(--space-md);
+  }
+  .home-search {
+    max-width: none;
+  }
+  .home-kbd {
+    display: none;
+  }
+  .home-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "id"
+      "strip"
+      "side";
+    row-gap: var(--space-xs);
+    min-height: 0;
+    padding-block: 2px;
+  }
+  .home-id {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-sm);
+    line-height: 24px;
+  }
+  .home-name {
+    flex: none;
+    max-width: 70%;
+  }
+  .home-under {
+    display: none;
+  }
+  /* Compact rows: the words alone say "not published"; no dashed baseline next to the hairlines. */
+  .home-row:not([data-kind="published"]) .home-waiting {
+    height: 24px;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .home-side {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 20px;
+  }
+  .home-side > span + span::before {
+    content: " · ";
+  }
+}

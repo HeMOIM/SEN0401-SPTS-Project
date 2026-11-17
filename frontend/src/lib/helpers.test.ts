@@ -110,6 +110,8 @@ describe("document names", () => {
     expect(documentName("https://www.spotify.com/us/legal/end-user-agreement/")).toBe("Terms of service");
     expect(documentName("https://www.youtube.com/static?template=terms&hl=en")).toBe("Terms of service");
     expect(documentName("https://x.example/legal/cookies")).toBe("cookies");
+    expect(documentName("https://privacycenter.instagram.com/policy")).toBe("Privacy policy");
+    expect(documentName("https://help.instagram.com/581066165581870")).toBe("help.instagram.com");
     expect(shortUrl("https://www.chatterbox.example/privacy/")).toBe(
       "chatterbox.example/privacy",
     );

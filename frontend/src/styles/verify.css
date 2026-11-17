@@ -1,0 +1,302 @@
+/*
+ * Verify (Command): one instrument column (max 760px) on the content-left line, the result under
+ * it in the same column: the version's strip with an end-cap, the two fingerprints as 8 groups
+ * compared left to right, the 48px verdict, then the record as a key-value list.
+ */
+
+.vfy {
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-xl);
+}
+
+.vfy-title {
+  font: var(--type-display);
+}
+
+.vfy-form,
+.vfy-result,
+.vfy-foot {
+  max-width: 760px;
+}
+
+.vfy-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  margin-top: var(--space-lg);
+}
+
+.vfy-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.vfy-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.vfy-submit-hint {
+  flex: 1 1 280px;
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.vfy-mono {
+  font: var(--type-data);
+  overflow-wrap: anywhere;
+}
+
+.vfy-busy {
+  margin-top: calc(-1 * var(--space-md));
+}
+
+.vfy-stage {
+  margin-top: var(--space-xs);
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.vfy-foot {
+  margin-top: var(--space-xxl);
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- result */
+
+.vfy-result {
+  margin-top: var(--space-xl);
+}
+
+.vfy-doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-md);
+  font: var(--type-small);
+}
+
+.vfy-doc-name {
+  font: var(--type-label);
+}
+
+.vfy-vno {
+  font: var(--type-data);
+  color: var(--muted);
+}
+
+.vfy-doc-size {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+/* The strip sits on a band like the trail, bleeding 12px so it starts on the content-left line. */
+.vfy-doc-strip {
+  margin-top: var(--space-xs);
+  margin-inline: -12px;
+  padding: var(--padding-trail);
+  border-radius: var(--rounded-control);
+  background: var(--band);
+}
+
+.tr-endcap {
+  fill: var(--ink);
+}
+
+.vfy-hashes {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-lg);
+}
+
+.vfy-hash-label {
+  font: var(--type-label);
+}
+
+.vfy-hash-label ~ .vfy-hash-label {
+  margin-top: var(--space-md);
+}
+
+.vfy-hash-from {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.vfy-hash {
+  display: grid;
+  grid-template-columns: repeat(8, max-content);
+  /* 8 groups of 18px mono, tracked in by 0.45px, plus 7 gaps of 8px: about 757px, inside the 760px column. */
+  column-gap: var(--space-sm);
+  letter-spacing: -0.025em;
+  margin-top: var(--space-xs);
+  font: var(--type-hash-group);
+}
+
+.vfy-group {
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 6px;
+}
+
+/* Compared groups resolve left to right, 40ms apart: equal = ink underline, unequal = accent text. */
+.vfy-hashes[data-compared] .vfy-group {
+  animation: vfy-resolve var(--duration-state) linear both;
+  animation-delay: calc(var(--g) * var(--stagger-tick));
+}
+
+.vfy-group[data-same="true"] {
+  text-decoration-color: var(--ink);
+}
+
+.vfy-group[data-same="false"] {
+  color: var(--accent);
+}
+
+@keyframes vfy-resolve {
+  from {
+    color: var(--tick);
+    text-decoration-color: transparent;
+  }
+}
+
+.vfy-hash-none {
+  margin-top: var(--space-xs);
+  color: var(--muted);
+}
+
+/* The verdict lands after the last group (8 x 40ms + 160ms); at once when nothing was compared. */
+.vfy-verdict {
+  margin-top: var(--space-lg);
+  animation: vfy-land var(--duration-state) linear both;
+  animation-delay: calc(8 * var(--stagger-tick) + var(--duration-state));
+}
+
+.vfy-outcome:is([data-kind="unanchored"], [data-kind="unreachable"]) .vfy-verdict {
+  animation-delay: 0ms;
+}
+
+@keyframes vfy-land {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.vfy-word {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  font: var(--type-verdict);
+  color: var(--ink);
+}
+
+.vfy-verdict[data-kind="mismatch"] .vfy-word {
+  color: var(--accent);
+}
+
+.vfy-verdict[data-kind="unanchored"] .vfy-word {
+  color: var(--muted);
+}
+
+.vfy-square {
+  flex: none;
+}
+
+.vfy-ne {
+  width: 28px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.vfy-verdict-line {
+  margin-top: var(--space-sm);
+  max-width: 64ch;
+}
+
+.vfy-unreachable {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font: var(--type-h2);
+}
+
+.vfy-verdict[data-kind="unreachable"] .ui-button {
+  margin-top: var(--space-md);
+}
+
+.vfy-facts {
+  margin-top: var(--space-xxl);
+  border-top: 1px solid var(--hairline);
+}
+
+.vfy-facts > div {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  column-gap: var(--space-md);
+  align-items: baseline;
+  padding-block: var(--space-sm);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.vfy-facts dt {
+  font: var(--type-label);
+}
+
+.vfy-facts dd {
+  min-width: 0;
+}
+
+.vfy-none {
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.vfy-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.vfy-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 24px;
+  font: var(--type-label);
+}
+
+.vfy-ext.vfy-mono {
+  font: var(--type-data);
+}
+
+.ui-copy {
+  font: var(--type-label);
+}
+
+/* ---------------------------------------------------------------- phones */
+
+@media (max-width: 720px) {
+  .vfy {
+    padding-top: var(--space-md);
+  }
+  .vfy-pick {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+  .vfy-hash {
+    grid-template-columns: repeat(4, max-content);
+    font-size: 1rem;
+  }
+  .vfy-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-xs);
+  }
+  .vfy-ext {
+    min-height: 44px;
+  }
+}

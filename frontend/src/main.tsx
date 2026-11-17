@@ -1,4 +1,4 @@
-// Must stay the first import: it fixes the cascade layer order (reset, legacy) for every stylesheet.
+// Must stay the first import: it declares the reset cascade layer before any other stylesheet.
 import "./styles/layers.css";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
@@ -6,20 +6,18 @@ import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate }
 import { ComboBox, I18nProvider, Input, Label, ListBox, ListBoxItem, Popover } from "react-aria-components";
 import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
-import "./styles/legacy/legacy-tokens.css";
-import "./styles/legacy/base.css";
-import "./styles/legacy/components.css";
-import "./styles/legacy/pages.css";
-import "./styles/legacy/motion.css";
-import "./styles/legacy/bridge.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/ui.css";
 import "./styles/service.css";
 import "./styles/answer.css";
+import "./styles/home.css";
+import "./styles/verify.css";
+import "./styles/review.css";
 import { api, type ServiceSummary } from "./lib/api";
 import { isSlashShortcut } from "./lib/keyboard";
-import { ErrorNotice, Page, useLoad } from "./components/ui";
+import { useLoad, useTitle } from "./components/ui/load";
+import { ErrorLine } from "./components/ui/Marks";
 import { ToastProvider } from "./components/ui/Toast";
 import { ButtonLink } from "./components/ui/Button";
 import Home from "./pages/Home";
@@ -32,14 +30,13 @@ import Review from "./pages/Review";
 const Gallery = import.meta.env.DEV ? lazy(() => import("./pages/Gallery")) : null;
 
 function NotFound() {
+  useTitle("Page not found");
   return (
-    <Page title="Page not found">
-      <div className="frame svc">
-        <h1 className="svc-title">Page not found</h1>
-        <p className="svc-empty-line">This address does not match a ClauseTrail page.</p>
-        <ButtonLink to="/">Find an app</ButtonLink>
-      </div>
-    </Page>
+    <div className="frame svc">
+      <h1 className="svc-title">Page not found</h1>
+      <p className="svc-empty-line">This address does not match a ClauseTrail page.</p>
+      <ButtonLink to="/">Find an app</ButtonLink>
+    </div>
   );
 }
 
@@ -119,9 +116,8 @@ function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Phase 1: pages on the new system own their frame; the others keep the legacy column until phase 2.
-  const rebuilt =
-    /^\/service\/[^/]+(\/answer)?\/?$/.test(location.pathname) || (import.meta.env.DEV && location.pathname === "/_ui");
+  // Home's own search is the page's main control, so the top bar does not repeat it there.
+  const home = location.pathname === "/";
   return (
     <ToastProvider>
       <a className="skip-link" href="#main">
@@ -132,7 +128,7 @@ function App() {
           <Link to="/" className="topbar-wordmark" translate="no">
             ClauseTrail
           </Link>
-          <AppSearch />
+          {!home && <AppSearch />}
           <nav aria-label="Main" className="topbar-nav">
             <ul>
               <li>
@@ -145,11 +141,14 @@ function App() {
           </nav>
         </div>
       </header>
-      <main id="main" ref={main} tabIndex={-1} className={rebuilt ? "main-rebuilt" : undefined}>
+      <main id="main" ref={main} tabIndex={-1}>
         {config.error && (
-          <ErrorNotice
-            message={`ClauseTrail could not load its settings (${config.error}). Check that the API is running, then reload the page.`}
-          />
+          <div className="frame">
+            <ErrorLine
+              className="main-error"
+              message={`ClauseTrail could not load its settings (${config.error}). Check that the API is running, then reload the page.`}
+            />
+          </div>
         )}
         <Routes>
           <Route path="/" element={<Home />} />

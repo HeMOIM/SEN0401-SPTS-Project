@@ -1,0 +1,364 @@
+/*
+ * Review (Operate): one queue column (max 960px). Sections are h2 with counts; rows are separated
+ * by hairlines on the open page (no card boxes). The selected clause (J/K) gets a 3px ink bar on
+ * its left and a band behind it; both sit 16px into the left margin so its text stays on the line.
+ */
+
+.rvw {
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-xl);
+}
+
+.rvw > * {
+  max-width: 960px;
+}
+
+.rvw-title {
+  font: var(--type-display);
+}
+
+.rvw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-lg);
+}
+
+.rvw-operator {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  font: var(--type-small);
+}
+
+.rvw-operator .ui-button--quiet {
+  font: var(--type-label);
+}
+
+/* ---------------------------------------------------------------- sign-in */
+
+.rvw-signin {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  max-width: 640px;
+  margin-top: var(--space-lg);
+}
+
+.rvw-token {
+  flex: 1;
+}
+
+/* Label (20px) + gap (8px) above the field: the button sits level with the 48px input. */
+.rvw-signin-submit {
+  min-height: var(--height-field);
+  margin-top: 28px;
+}
+
+.rvw-skeleton {
+  max-width: 640px;
+  margin-top: var(--space-lg);
+}
+
+/* ---------------------------------------------------------------- sections */
+
+.rvw-section {
+  margin-top: var(--space-xl);
+}
+
+.rvw-h2 {
+  font: var(--type-h2);
+  outline-offset: 4px;
+}
+
+.rvw-count {
+  margin-left: var(--space-xs);
+  font: var(--type-data);
+  color: var(--muted);
+}
+
+.rvw-h3 {
+  font: var(--type-h3);
+}
+
+.rvw-meta {
+  margin-top: var(--space-xs);
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.rvw-text {
+  margin-top: var(--space-sm);
+}
+
+.rvw-empty {
+  margin-top: var(--space-sm);
+  color: var(--muted);
+}
+
+.rvw-list {
+  margin-top: var(--space-md);
+  border-top: 1px solid var(--hairline);
+}
+
+.rvw-item,
+.rvw-clause {
+  position: relative;
+  padding-block: var(--space-md);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.rvw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.rvw-item .ui-error,
+.rvw-clause .ui-error {
+  margin-top: var(--space-sm);
+}
+
+/* ---------------------------------------------------------------- shortcut keys */
+
+.rvw-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.rvw-keys-gap {
+  width: var(--space-md);
+}
+
+.rvw-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--field-border);
+  border-radius: var(--rounded-control);
+  background: var(--page);
+  font: 600 0.8125rem/1 var(--font-mono);
+  color: var(--ink);
+}
+
+.ui-button[data-disabled] .rvw-kbd {
+  border-color: var(--hairline);
+  color: var(--muted);
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .rvw-kbd,
+  .rvw-keys {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- clause queue */
+
+.rvw-clauses {
+  position: relative;
+  z-index: 0;
+}
+
+.rvw-clause {
+  outline: none;
+}
+
+.rvw-clause::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 calc(-1 * var(--space-md));
+  z-index: -1;
+  pointer-events: none;
+}
+
+.rvw-clause[data-selected]::before {
+  background: var(--band);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.rvw-clause:focus-visible::before {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.rvw-clause-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-sm);
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.rvw-clause-app {
+  font: var(--type-label);
+  color: var(--ink);
+}
+
+.rvw-mono {
+  font: var(--type-data);
+}
+
+.rvw-clause-text {
+  margin-top: var(--space-xs);
+  max-width: 72ch;
+  font: var(--type-clause);
+}
+
+.rvw-clause-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  margin-top: var(--space-sm);
+  font: var(--type-small);
+}
+
+.rvw-fact-label {
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- versions */
+
+.rvw-version .ui-two-seg {
+  margin-top: var(--space-md);
+}
+
+.rvw-ready {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  font: var(--type-h3);
+}
+
+.rvw-reason {
+  margin-top: var(--space-sm);
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.rvw-report-disclosure {
+  margin-top: var(--space-sm);
+}
+
+/* inline-block: the trigger's underline stays on "Show report", not on the run note. */
+.rvw-report-run {
+  display: inline-block;
+  margin-left: var(--space-xs);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.rvw-report {
+  max-height: 320px;
+  margin: var(--space-sm) 0 0;
+  padding: var(--padding-quote);
+  overflow: auto;
+  border-radius: var(--rounded-control);
+  background: var(--band);
+  font: var(--type-data);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rvw-anchor {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+/* ---------------------------------------------------------------- tracked apps */
+
+.rvw-app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-md);
+}
+
+.rvw-app .rvw-actions {
+  margin-top: 0;
+}
+
+.rvw-app-error {
+  grid-column: 1 / -1;
+}
+
+.rvw-app-name {
+  font: 600 1.0625rem/1.41 var(--font-next);
+}
+
+.rvw-app[data-removed] .rvw-app-name {
+  color: var(--muted);
+}
+
+.rvw-forms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  margin-top: var(--space-xxl);
+}
+
+.rvw-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.rvw-form .rvw-meta {
+  margin-top: calc(-1 * var(--space-sm));
+}
+
+.rvw-form-actions {
+  display: flex;
+}
+
+.rvw-result {
+  font: var(--type-small);
+}
+
+.rvw-result:empty {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- narrow */
+
+@media (max-width: 900px) {
+  .rvw-forms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .rvw {
+    padding-top: var(--space-md);
+  }
+  .rvw-signin {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rvw-signin-submit {
+    margin-top: 0;
+  }
+  .rvw-anchor {
+    flex-direction: column;
+  }
+  .rvw-app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rvw-app .rvw-actions {
+    margin-top: var(--space-sm);
+  }
+}

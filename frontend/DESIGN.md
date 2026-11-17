@@ -250,10 +250,13 @@ progress, autofill and text selection are all styled or replaced (see Components
 - 48px page margins (16px on phones), content up to 1344px, left aligned, 8px grid.
 - Top bar 56px: wordmark, app search (280px), "Verify" and "Review" links; current page marked
   by a 3px ink underline.
-- Service: header (app name, document tabs, policy link) -> legend -> trail -> ask bar directly
-  under the trail -> compare. Trail row columns: date + vN (150) | strip (flex) | words (300) |
-  proof (170). At 375 each row stacks: date line with proof and a 44px Verify button, full-width
-  strip, words.
+- Service: header (app name, document tabs, policy link) -> one-line key -> trail (newest 5 rows,
+  3 on phones, older behind "Show N earlier versions") -> ask bar directly under the trail ->
+  change list. Trail row (72px): meta 200 (date, vN, From/To) | strip (flex, ~65% of the width)
+  | counts 200 (clause count, change counts, proof word, Verify link); a 16px gutter on the left
+  holds the From/To bracket. Three alignment lines: content left, strip start, strip end. At 390 a
+  row is <= 96px: date line with proof word and a quiet Verify text link (44px hit area), full-width
+  strip, one line of counts and categories.
 - Answer: context link, question (h1), answer sentences, quoted clauses, disclaimer; evidence map
   as a 420px sticky right column at 1440, after the quotes at 375.
 - Verify: one instrument column (max 760px) then the result. Review: one queue column (max

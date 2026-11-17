@@ -1,18 +1,183 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api } from "../lib/api";
-import { formatDate, plural } from "../lib/helpers";
+import { api, type Comparison, type VersionDetail } from "../lib/api";
+import { errorMessage, formatDate, plural } from "../lib/helpers";
+import { homeApp, matchApps, sortApps, type HomeApp } from "../lib/home";
+import { alignRow, changeCounts, changeInfo, countWords, docLength, topConcepts } from "../lib/trail";
 import { moveIndex } from "../lib/keyboard";
-import { ErrorNotice, Loading, Page, Reveal, Skeleton, Tags, useLoad } from "../components/ui";
+import { Strip } from "../components/trail/Trail";
+import { isLoaded, type Loaded } from "../components/trail/data";
+import { TextField } from "../components/ui/TextField";
+import { Button } from "../components/ui/Button";
+import { ErrorLine } from "../components/ui/Marks";
+import { TextBar } from "../components/ui/Overlay";
+import { useTitle } from "../components/ui/load";
 
-function RowsSkeleton({ rows, className }: { rows: number; className: string }) {
+interface StripData {
+  detail?: Loaded<VersionDetail>;
+  comparison?: Loaded<Comparison>;
+}
+
+/**
+ * Every tracked app with its state: GET /services, then each app's version list (all states). Then,
+ * for apps with a published version, that version's clauses and its comparison with the published
+ * version before it (comparisons one at a time: the API's SPARQL parser is not safe under
+ * concurrent cold starts).
+ */
+function useHomeData() {
+  const [state, setState] = useState<{ apps?: HomeApp[]; error?: string }>({});
+  const [strips, setStrips] = useState(new Map<string, StripData>());
+  useEffect(() => {
+    let live = true;
+    const now = Date.now();
+    api
+      .services()
+      .then(async (list) => {
+        const all = await Promise.all(list.map((s) => api.versions(s.slug).catch(() => null)));
+        if (live) setState({ apps: sortApps(list.map((s, i) => homeApp(s, all[i], now))) });
+      })
+      .catch((error: unknown) => live && setState({ error: errorMessage(error) }));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!state.apps) return;
+    let live = true;
+    const put = (slug: string, patch: StripData) =>
+      live && setStrips((map) => new Map(map).set(slug, { ...map.get(slug), ...patch }));
+    const fail = (error: unknown) => new Error(errorMessage(error));
+    let queue: Promise<unknown> = Promise.resolve();
+    for (const app of state.apps) {
+      const strip = app.strip;
+      if (!strip) continue;
+      api.version(app.slug, strip.versionNo).then(
+        (detail) => put(app.slug, { detail }),
+        (error: unknown) => put(app.slug, { detail: fail(error) }),
+      );
+      const from = strip.previousVersionNo;
+      if (from != null)
+        queue = queue.then(() =>
+          api.compare(app.slug, from, strip.versionNo).then(
+            (comparison) => put(app.slug, { comparison }),
+            (error: unknown) => put(app.slug, { comparison: fail(error) }),
+          ),
+        );
+    }
+    return () => {
+      live = false;
+    };
+  }, [state.apps]);
+
+  return { ...state, strips };
+}
+
+/** What the row's strip says in words: counts and categories of the change, or what the version covers. */
+function stripWords(app: HomeApp, data: StripData | undefined) {
+  const detail = data?.detail;
+  if (!app.strip || !isLoaded(detail)) return { under: "", said: "" };
+  const size = plural(detail.clauses.length, "clause");
+  if (app.strip.previousVersionNo == null) {
+    const covers = topConcepts(detail.clauses);
+    const under = covers.length ? `Covers: ${covers.join(", ")}` : "First published version";
+    return { under, said: `${size}, first published version. ${under}.` };
+  }
+  const comparison = data?.comparison;
+  if (comparison instanceof Error) return { under: "Changes could not load", said: `${size}.` };
+  if (!comparison) return { under: "", said: `${size}.` };
+  const counts = countWords(changeCounts(comparison.changes)) || "No clause changed";
+  const categories = [...new Set(comparison.categories.map((c) => c.label))].join(", ");
+  const under = categories ? `${counts} · ${categories}` : counts;
+  return { under, said: `${size}, ${counts} since version ${app.strip.previousVersionNo}${categories ? `: ${categories}` : ""}.` };
+}
+
+function AppRow({ app, data, index }: { app: HomeApp; data?: StripData; index: number }) {
+  const saidId = `home-said-${app.slug}`;
+  const detail = data?.detail;
+  const comparison = data?.comparison;
+  const waitingForChanges = app.strip?.previousVersionNo != null && comparison === undefined;
+  const clauses = useMemo(
+    () =>
+      isLoaded(detail)
+        ? alignRow(detail.clauses, isLoaded(comparison) ? changeInfo(comparison.changes) : new Map())
+        : undefined,
+    [detail, comparison],
+  );
+  const { under, said } = stripWords(app, data);
+  const when = app.date ? formatDate(app.date) : "";
+  const docsSaid = app.docs.length ? ` ${app.docs.join(". ")}.` : "";
+  const summary =
+    app.kind === "published"
+      ? `${app.category}. ${app.recent ? "Changed recently, " : `${app.verb} `}${when}.${docsSaid} Newest published version, ${app.strip?.docName.toLowerCase()}: ${said || "loading."}`
+      : `${app.category}. ${app.statusWords}${when ? `, captured ${when}` : ""}.${docsSaid}`;
   return (
-    <ul className={className}>
-      {Array.from({ length: rows }, (_, i) => (
-        <li key={i} className="skeleton-row">
-          <Skeleton width="22%" />
-          <Skeleton width="38%" />
-          <Skeleton width="18%" />
+    <li className="home-row" data-kind={app.kind}>
+      <p className="home-id">
+        <Link className="home-name" to={`/service/${encodeURIComponent(app.slug)}`} aria-describedby={saidId} translate="no">
+          {app.name}
+        </Link>
+        <span className="home-category" aria-hidden="true">
+          {app.category}
+        </span>
+      </p>
+      <div className="home-strip" aria-hidden="true">
+        {app.kind === "published" ? (
+          clauses && !waitingForChanges ? (
+            <Strip clauses={clauses} longestChars={docLength(clauses)} rowIndex={Math.min(index, 6)} />
+          ) : (
+            <div className="tr-loading home-loading">
+              <span>{detail instanceof Error ? "Clauses could not load" : "Reading clauses…"}</span>
+            </div>
+          )
+        ) : (
+          <p className="home-waiting">{app.statusWords}</p>
+        )}
+        {under && <p className="home-under">{under}</p>}
+      </div>
+      <p className="home-side" aria-hidden="true">
+        {when && (
+          <span className="home-when">
+            {app.recent ? (
+              <>
+                <strong className="home-recent">Changed recently</strong> · {when}
+              </>
+            ) : app.statusWords?.startsWith("Captured") ? (
+              when
+            ) : (
+              `${app.verb} ${when}`
+            )}
+          </span>
+        )}
+        {app.docs.map((line) => (
+          <span className="home-docs" key={line}>
+            {line}
+          </span>
+        ))}
+      </p>
+      <p className="sr-only" id={saidId}>
+        {summary}
+      </p>
+    </li>
+  );
+}
+
+function HomeSkeleton() {
+  return (
+    <ul className="home-list home-list--skeleton" aria-hidden="true">
+      {Array.from({ length: 6 }, (_, i) => (
+        <li className="home-row" key={i}>
+          <div className="home-id">
+            <TextBar width="120px" />
+            <TextBar width="80px" />
+          </div>
+          <div className="home-strip">
+            <div className="tr-loading home-loading" />
+          </div>
+          <div className="home-side">
+            <TextBar width="60%" />
+            <TextBar width="80%" />
+          </div>
         </li>
       ))}
     </ul>
@@ -20,197 +185,109 @@ function RowsSkeleton({ rows, className }: { rows: number; className: string }) 
 }
 
 export default function Home() {
+  useTitle();
   const navigate = useNavigate();
-  const [query, setQuery] = useState(""),
-    [debounced, setDebounced] = useState("");
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDebounced(query.trim()), 180);
-    return () => window.clearTimeout(timer);
-  }, [query]);
-  const services = useLoad(() => api.services(debounced), [debounced]);
-  const recent = useLoad(api.recent, []);
+  const { apps, error, strips } = useHomeData();
+  const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const shown = useMemo(() => (apps ? matchApps(apps, query) : []), [apps, query]);
+  const q = query.trim();
 
-  const results = services.data ?? [];
-  const settling = query.trim() !== debounced || services.loading;
-  const status = settling
-    ? "Searching…"
-    : services.error
+  const status = !apps
+    ? error
       ? ""
-      : debounced
-        ? `${plural(results.length, "app")} ${results.length === 1 ? "matches" : "match"} “${debounced}”`
-        : `${plural(results.length, "app")} tracked`;
+      : "Loading the tracked apps…"
+    : q
+      ? shown.length
+        ? `${shown.length} of ${plural(apps.length, "app")} ${shown.length === 1 ? "matches" : "match"} “${q}”`
+        : `No tracked app matches “${q}”.`
+      : `${plural(apps.length, "tracked app")}, latest change first`;
 
-  const links = () => Array.from(listRef.current?.querySelectorAll<HTMLAnchorElement>("a") ?? []);
-  const focusResult = (index: number) =>
-    index < 0 ? inputRef.current?.focus() : links()[index]?.focus();
+  const links = () => Array.from(listRef.current?.querySelectorAll<HTMLAnchorElement>("a.home-name") ?? []);
+  const focusAt = (index: number) => (index < 0 ? inputRef.current?.focus() : links()[index]?.focus());
 
-  function onInputKey(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "ArrowDown" && results.length) {
+  function onInputKey(event: KeyboardEvent) {
+    if (event.key === "ArrowDown" && shown.length) {
       event.preventDefault();
-      focusResult(0);
-    } else if (event.key === "Enter" && results[0] && !settling) {
+      focusAt(0);
+    } else if (event.key === "Enter" && q && shown[0]) {
       event.preventDefault();
-      navigate(`/service/${results[0].slug}`);
+      navigate(`/service/${encodeURIComponent(shown[0].slug)}`);
     }
   }
   function onListKey(event: KeyboardEvent<HTMLUListElement>) {
     const all = links();
     const index = all.indexOf(document.activeElement as HTMLAnchorElement);
+    if (index < 0) return;
     const moves: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
     if (event.key in moves) {
       event.preventDefault();
-      focusResult(moveIndex(index, moves[event.key], all.length, -1));
+      focusAt(moveIndex(index, moves[event.key], all.length, -1));
     } else if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
-      focusResult(event.key === "Home" ? 0 : all.length - 1);
+      focusAt(event.key === "Home" ? 0 : all.length - 1);
     } else if (event.key === "Escape") {
       event.preventDefault();
-      focusResult(-1);
+      focusAt(-1);
     }
   }
 
   return (
-    <Page>
-      <section className="explore" aria-labelledby="search-title">
-        <h1 id="search-title" className="display">
-          Search tracked apps
-        </h1>
-        <div className="search-field">
-          <label htmlFor="app-search" className="sr-only">
-            Search apps by name or category
-          </label>
-          <input
-            ref={inputRef}
-            id="app-search"
-            name="q"
-            type="search"
-            className="search-input"
-            placeholder="Search apps or categories"
-            autoComplete="off"
-            spellCheck={false}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={onInputKey}
-            aria-controls="search-results"
-            aria-describedby="search-status search-help"
-            data-slash-focus
-          />
-          <kbd className="search-kbd" aria-hidden="true" title="Press / to search">
-            /
-          </kbd>
-        </div>
-        <div className="search-meta">
-          <p id="search-status" className="search-status" role="status">
-            {status}
-          </p>
-          <p id="search-help" className="search-help">
-            <kbd>↓</kbd> moves into the results, <kbd>Enter</kbd> opens one
-          </p>
-        </div>
-        <ErrorNotice
-          message={
-            services.error &&
-            `The app list could not load (${services.error}). Check your connection and search again.`
-          }
+    <div className="frame home">
+      <h1 className="sr-only">ClauseTrail: tracked apps</h1>
+      <div className="home-search">
+        <TextField
+          className="home-search-field"
+          label="Find an app"
+          placeholder="Name or category, e.g. messaging"
+          value={query}
+          onChange={setQuery}
+          onKeyDown={onInputKey}
+          inputRef={inputRef}
+          autoComplete="off"
+          spellCheck="false"
+          name="q"
+          aria-controls="home-list"
+          aria-describedby="home-status home-keys"
+          slashFocus
         />
-        {services.loading && !services.data ? (
-          <Loading label="Loading apps…">
-            <RowsSkeleton rows={3} className="results" />
-          </Loading>
-        ) : (
-          !services.error && (
-            <ul
-              id="search-results"
-              ref={listRef}
-              className="results"
-              aria-label="Matching apps"
-              aria-busy={settling}
-              onKeyDown={onListKey}
-            >
-              {results.map((service) => (
-                <li key={service.slug}>
-                  <Link className="app-row" to={`/service/${service.slug}`}>
-                    <span className="result-name">{service.name}</span>
-                    <span className="result-category">{service.category}</span>
-                    <span className="result-versions tabular">
-                      {plural(service.versionCount, "version")}
-                    </span>
-                    <span className="result-date">
-                      Latest capture{" "}
-                      <time className="tabular" dateTime={service.latestVersion?.capturedAt}>
-                        {formatDate(service.latestVersion?.capturedAt)}
-                      </time>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )
-        )}
-        {!settling && !services.error && results.length === 0 && (
-          <div className="empty">
-            <p>No tracked app matches “{debounced}”. Try a category such as messaging or video.</p>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
-                setQuery("");
-                inputRef.current?.focus();
-              }}
-            >
-              Clear the search
-            </button>
-          </div>
-        )}
-      </section>
-
-      <section className="changelog" aria-labelledby="recent-title">
-        <h2 id="recent-title">Recently changed</h2>
-        <ErrorNotice
-          message={
-            recent.error &&
-            `Recent changes could not load (${recent.error}). Reload the page to try again.`
-          }
-        />
-        {recent.loading && !recent.data ? (
-          <Loading label="Loading recent changes…">
-            <RowsSkeleton rows={3} className="changelog-list" />
-          </Loading>
-        ) : (
-          recent.data && (
-            <Reveal>
-              <ol className="changelog-list">
-                {recent.data.map((item) => (
-                  <li className="changelog-row" key={`${item.slug}-${item.version.versionNo}`}>
-                    <time className="changelog-date tabular" dateTime={item.version.capturedAt}>
-                      {formatDate(item.version.capturedAt)}
-                    </time>
-                    <p className="changelog-title">
-                      <Link to={`/service/${item.slug}`} className="changelog-app">
-                        {item.name}
-                      </Link>{" "}
-                      <span className="changelog-version">version {item.version.versionNo}</span>
-                    </p>
-                    {item.version.changedCategories?.length ? (
-                      <Tags
-                        items={item.version.changedCategories}
-                        label={`Categories changed in ${item.name} version ${item.version.versionNo}`}
-                      />
-                    ) : (
-                      <p className="muted small">First capture, nothing to compare yet</p>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </Reveal>
-          )
-        )}
-        {recent.data?.length === 0 && (
-          <p className="empty">No changes recorded yet. Changes appear here after a second capture of an app.</p>
-        )}
-      </section>
-    </Page>
+        <kbd className="home-kbd" aria-hidden="true">
+          /
+        </kbd>
+      </div>
+      <p className="home-status" id="home-status" role="status">
+        {status}
+      </p>
+      <p className="sr-only" id="home-keys">
+        Down arrow moves into the list, Enter opens the first match.
+      </p>
+      <ErrorLine
+        className="home-error"
+        message={error && `The app list could not load (${error}). Check your connection, then reload the page.`}
+      />
+      {!apps && !error && <HomeSkeleton />}
+      {apps && shown.length > 0 && (
+        <ul id="home-list" ref={listRef} className="home-list" aria-label="Tracked apps, latest change first" onKeyDown={onListKey}>
+          {shown.map((app, i) => (
+            <AppRow key={app.slug} app={app} data={strips.get(app.slug)} index={i} />
+          ))}
+        </ul>
+      )}
+      {apps && q && shown.length === 0 && (
+        <div className="home-empty">
+          <p>Try a category such as messaging or video.</p>
+          <Button
+            variant="secondary"
+            onPress={() => {
+              setQuery("");
+              inputRef.current?.focus();
+            }}
+          >
+            Clear the search
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }

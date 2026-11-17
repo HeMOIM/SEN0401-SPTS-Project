@@ -74,6 +74,17 @@ export function ErrorMark() {
   );
 }
 
+/** An error line: the "!" square plus the message in ink, announced when it appears. */
+export function ErrorLine({ message, id, className }: { message?: string; id?: string; className?: string }) {
+  if (!message) return null;
+  return (
+    <p className={className ? `ui-error ${className}` : "ui-error"} role="alert" id={id}>
+      <ErrorMark />
+      <span>{message}</span>
+    </p>
+  );
+}
+
 /** One word-level run: added = accent tint + 2px ink underline, removed = struck and muted; both named for screen readers. */
 function Run({ type, text }: { type: "equal" | "added" | "removed"; text: string }) {
   if (type === "added")

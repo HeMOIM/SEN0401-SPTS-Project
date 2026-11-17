@@ -5,7 +5,6 @@
  * (--page, --ink, --accent ...), which follow the used colour scheme through light-dark(): the user's
  * prefers-color-scheme by default, or an explicit `color-scheme` on <html>.
  */
-@layer legacy;
 
 :root {
   /* colors */

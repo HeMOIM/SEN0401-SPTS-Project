@@ -1,14 +1,5 @@
-import {
-  startTransition,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  ViewTransition,
-  type FormEvent,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { startTransition, useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Button as AriaButton, ComboBox, Input, Label, ListBox, ListBoxItem, Popover, Text } from "react-aria-components";
 import {
   api,
   type Concept,
@@ -16,13 +7,21 @@ import {
   type Queue,
   type ReviewClause,
   type ReviewVersion,
+  type TrackedService,
 } from "../lib/api";
-import { errorMessage, formatDate, plural, shortUrl } from "../lib/helpers";
+import { documentName, errorMessage, formatDate, plural, shortUrl } from "../lib/helpers";
 import { isEditableTarget, moveIndex, queueCommand } from "../lib/keyboard";
-import { ErrorNotice, Loading, Page, Skeleton, Spinner, Tags } from "../components/ui";
-import { ConceptPicker } from "../components/ConceptPicker";
-import { DropZone } from "../components/DropZone";
-import { useToast } from "../components/Toasts";
+import { Button } from "../components/ui/Button";
+import { TextArea, TextField } from "../components/ui/TextField";
+import { Select } from "../components/ui/Select";
+import { FileDrop } from "../components/ui/DropZone";
+import { ConfirmDialog, FormDialog } from "../components/ui/Dialog";
+import { Disclosure, TextBar, TwoSegmentProgress } from "../components/ui/Overlay";
+import { ConceptPicker } from "../components/ui/ConceptPicker";
+import { useToast } from "../components/ui/Toast";
+import { ErrorLine, ErrorMark } from "../components/ui/Marks";
+import { Check, Chevron } from "../components/ui/icons";
+import { useTitle } from "../components/ui/load";
 
 const TOKEN_KEY = "clausetrail-token";
 
@@ -40,292 +39,10 @@ type Run = <T>(
   failure: (detail: string) => string,
 ) => Promise<boolean>;
 
-function Kbd({ children }: { children: string }) {
-  return <kbd aria-hidden="true">{children}</kbd>;
-}
-
-function ShortcutHints() {
-  return (
-    <p className="shortcuts" id="queue-shortcuts">
-      <span className="sr-only">
-        Keyboard shortcuts when a clause has focus: J or down arrow for the next clause, K or up arrow
-        for the previous one, A to approve, R to reject, C to correct its concepts.
-      </span>
-      <span aria-hidden="true" className="shortcut">
-        <Kbd>J</Kbd>
-        <Kbd>K</Kbd> or <Kbd>↓</Kbd>
-        <Kbd>↑</Kbd> move
-      </span>
-      <span aria-hidden="true" className="shortcut">
-        <Kbd>A</Kbd> approve
-      </span>
-      <span aria-hidden="true" className="shortcut">
-        <Kbd>R</Kbd> reject
-      </span>
-      <span aria-hidden="true" className="shortcut">
-        <Kbd>C</Kbd> correct
-      </span>
-    </p>
-  );
-}
-
-function FlaggedClause({
-  clause,
-  selected,
-  correcting,
-  concepts,
-  busy,
-  error,
-  register,
-  onSelect,
-  onApprove,
-  onReject,
-  onCorrectToggle,
-  onCorrectSave,
-}: {
-  clause: ReviewClause;
-  selected: boolean;
-  correcting: boolean;
-  concepts: Concept[];
-  busy: boolean;
-  error?: string;
-  register: (el: HTMLElement | null) => void;
-  onSelect: () => void;
-  onApprove: () => void;
-  onReject: () => void;
-  onCorrectToggle: (open: boolean) => void;
-  onCorrectSave: (ids: string[]) => void;
-}) {
-  const [picked, setPicked] = useState(() => clause.concepts.map((c) => c.id));
-  const labelId = `clause-${clause.id}-label`;
-  return (
-    <article
-      ref={register}
-      className="flagged"
-      tabIndex={selected ? 0 : -1}
-      data-selected={selected || undefined}
-      aria-labelledby={labelId}
-      aria-describedby="queue-shortcuts"
-      aria-current={selected || undefined}
-      aria-busy={busy || undefined}
-      onFocus={onSelect}
-    >
-      <header className="flagged-head">
-        <h4 id={labelId} className="flagged-id">
-          <span className="sr-only">Clause </span>
-          <code translate="no">{clause.clauseId}</code>
-        </h4>
-        <span className="confidence">
-          Confidence <strong className="tabular">{Math.round(clause.confidence * 100)}%</strong>
-        </span>
-      </header>
-      <p className="clause">{clause.text}</p>
-      <div className="flagged-concepts">
-        <span className="field-label">Proposed concepts</span>
-        <Tags items={clause.concepts} label="Proposed concepts" />
-      </div>
-      <div className="flagged-actions">
-        <button type="button" className="btn btn-secondary" disabled={busy} aria-keyshortcuts="A" onClick={onApprove}>
-          {busy ? <Spinner /> : null}
-          Approve <Kbd>A</Kbd>
-        </button>
-        <button type="button" className="btn btn-destructive" disabled={busy} aria-keyshortcuts="R" onClick={onReject}>
-          Reject <Kbd>R</Kbd>
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={busy}
-          aria-keyshortcuts="C"
-          aria-expanded={correcting}
-          onClick={() => onCorrectToggle(!correcting)}
-        >
-          Correct concepts <Kbd>C</Kbd>
-        </button>
-      </div>
-      {correcting && (
-        <form
-          className="correct-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (picked.length) onCorrectSave(picked);
-          }}
-        >
-          <ConceptPicker
-            concepts={concepts}
-            value={picked}
-            onChange={setPicked}
-            label={`Concepts for ${clause.clauseId}`}
-            onEscape={() => onCorrectToggle(false)}
-            autoFocus
-          />
-          <div className="form-actions">
-            <button type="submit" className="btn btn-secondary" disabled={busy || picked.length === 0}>
-              Save correction
-            </button>
-            <button type="button" className="btn-text" onClick={() => onCorrectToggle(false)}>
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
-      <ErrorNotice message={error} />
-    </article>
-  );
-}
-
-function VersionCard({
-  version,
-  hiddenCount,
-  children,
-  run,
-  token,
-  busyKey,
-  errors,
-}: {
-  version: ReviewVersion;
-  hiddenCount: number;
-  children: ReactNode;
-  run: Run;
-  token: string;
-  busyKey: string | null;
-  errors: Record<string, string>;
-}) {
-  const [reason, setReason] = useState("");
-  const [reasonError, setReasonError] = useState("");
-  const pending = Math.max(0, version.pendingClauses - hiddenCount);
-  const total = version.clauseCount;
-  const reviewed = total - pending;
-  const ready = pending === 0;
-  const name = `${version.serviceName} version ${version.versionNo}`;
-  const publishKey = `publish-${version.id}`,
-    rejectKey = `reject-version-${version.id}`;
-  const headingId = `version-${version.id}-title`;
-
-  function reject(event: FormEvent) {
-    event.preventDefault();
-    if (!reason.trim()) {
-      setReasonError("Write a reason so the tracker knows why this version was rejected.");
-      return;
-    }
-    void run(
-      rejectKey,
-      () => api.versionAction(token, version.id, "reject", reason.trim()),
-      () => `Rejected ${name}`,
-      (detail) => `${name} could not be rejected (${detail}). Reload the queue and try again.`,
-    );
-  }
-
-  return (
-    <article className="sheet version-card" data-ready={ready || undefined} aria-labelledby={headingId}>
-      <header className="version-card-head">
-        <h3 id={headingId}>{name}</h3>
-        <p className="muted small">
-          Captured <time dateTime={version.capturedAt}>{formatDate(version.capturedAt)}</time> from{" "}
-          {shortUrl(version.sourceUrl)}
-        </p>
-      </header>
-      <div className="progress">
-        <p className="progress-label">
-          <span className="tabular">
-            {reviewed} of {total}
-          </span>{" "}
-          clauses reviewed
-          {!ready && <span className="muted">, {plural(pending, "flagged clause")} left</span>}
-        </p>
-        <span className="progress-track" aria-hidden="true">
-          <span className="progress-fill" style={{ width: `${total ? (reviewed / total) * 100 : 100}%` }} />
-        </span>
-      </div>
-      {ready ? (
-        <div className="ready">
-          <h4 className="ready-title">
-            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-              <path d="M4.5 10.5l3.5 3.5 7.5-8.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
-            </svg>
-            Ready to publish
-          </h4>
-          <p>
-            Every flagged clause is reviewed. Publishing makes {name} public and queues it for anchoring on
-            Ethereum.
-          </p>
-          <button
-            id={`publish-${version.id}`}
-            type="button"
-            className="btn btn-primary"
-            disabled={busyKey === publishKey}
-            onClick={() =>
-              void run(
-                publishKey,
-                () => api.versionAction(token, version.id, "publish"),
-                () => `Published ${name}`,
-                (detail) => `${name} could not be published (${detail}). Reload the queue and try again.`,
-              )
-            }
-          >
-            {busyKey === publishKey && <Spinner />}
-            Publish {name}
-          </button>
-          <ErrorNotice message={errors[publishKey]} />
-        </div>
-      ) : (
-        <>
-          {children}
-          <p className="muted small publish-wait">
-            Publishing opens once every flagged clause is approved, rejected or corrected.
-          </p>
-        </>
-      )}
-      <details className="reject-version">
-        <summary>Reject this version instead</summary>
-        <form onSubmit={reject} noValidate className="reject-form">
-          <div className="field">
-            <label className="field-label" htmlFor={`reason-${version.id}`}>
-              Reason for rejection
-            </label>
-            <input
-              id={`reason-${version.id}`}
-              name="reason"
-              className="input"
-              maxLength={1000}
-              autoComplete="off"
-              value={reason}
-              aria-invalid={reasonError ? true : undefined}
-              onChange={(event) => {
-                setReason(event.target.value);
-                setReasonError("");
-              }}
-              placeholder="e.g. Capture is a cookie banner, not the policy…"
-            />
-          </div>
-          <ErrorNotice message={reasonError || errors[rejectKey]} />
-          <button type="submit" className="btn btn-destructive" disabled={busyKey === rejectKey}>
-            Reject {name}
-          </button>
-        </form>
-      </details>
-    </article>
-  );
-}
-
-function ReviewSkeleton() {
-  return (
-    <Loading label="Loading the review queue…">
-      <div className="operate">
-        <div className="operate-main">
-          <div className="sheet version-card">
-            <Skeleton width="40%" />
-            <Skeleton width="25%" />
-            <Skeleton className="skeleton-block" />
-            <Skeleton className="skeleton-block" />
-          </div>
-        </div>
-        <div className="operate-side">
-          <Skeleton className="skeleton-block" />
-        </div>
-      </div>
-    </Loading>
-  );
+/** "Low confidence (52%)": the word first, the number after it. */
+function confidenceWords(confidence: number): string {
+  const pct = Math.round(confidence * 100);
+  return `${pct < 40 ? "Very low" : pct < 60 ? "Low" : "Moderate"} confidence (${pct}%)`;
 }
 
 function prettyReport(report: string) {
@@ -336,7 +53,471 @@ function prettyReport(report: string) {
   }
 }
 
+const versionName = (v: Pick<ReviewVersion, "serviceName" | "versionNo">) => `${v.serviceName} version ${v.versionNo}`;
+
+/** One section heading with its count: "Clauses to check 2". */
+function SectionTitle({ id, title, count }: { id: string; title: string; count: number }) {
+  return (
+    <h2 className="rvw-h2" id={id} tabIndex={-1}>
+      {title} <span className="rvw-count">{count}</span>
+    </h2>
+  );
+}
+
+function Kbd({ children }: { children: string }) {
+  return (
+    <kbd className="rvw-kbd" aria-hidden="true">
+      {children}
+    </kbd>
+  );
+}
+
+/* ------------------------------------------------------------------ clause queue */
+
+function ClauseRow({
+  clause,
+  version,
+  selected,
+  picking,
+  concepts,
+  busy,
+  error,
+  register,
+  onSelect,
+  onDecide,
+  onPicking,
+}: {
+  clause: ReviewClause;
+  version?: ReviewVersion;
+  selected: boolean;
+  picking: boolean;
+  concepts: Concept[];
+  busy: boolean;
+  error?: string;
+  register: (el: HTMLElement | null) => void;
+  onSelect: () => void;
+  onDecide: (action: "approve" | "reject" | "correct", concepts?: string[]) => void;
+  onPicking: (open: boolean) => void;
+}) {
+  const labelId = `rvw-clause-${clause.id}`;
+  const proposed = clause.concepts.map((c) => c.label);
+  return (
+    <li
+      ref={register}
+      className="rvw-clause"
+      tabIndex={selected ? 0 : -1}
+      data-selected={selected || undefined}
+      aria-labelledby={labelId}
+      aria-describedby="rvw-keys-said"
+      aria-current={selected || undefined}
+      aria-busy={busy || undefined}
+      onFocus={(event) => event.target === event.currentTarget && onSelect()}
+      onPointerDown={onSelect}
+    >
+      <p className="rvw-clause-meta" id={labelId}>
+        <span className="rvw-clause-app">{clause.serviceName}</span>
+        {version && (
+          <>
+            <span aria-hidden="true">·</span>
+            <time dateTime={version.capturedAt}>{formatDate(version.capturedAt)}</time>
+          </>
+        )}
+        <span aria-hidden="true">·</span>
+        <span className="rvw-mono">v{clause.versionNo}</span>
+        <span aria-hidden="true">·</span>
+        <code className="rvw-mono" translate="no">
+          <span className="sr-only">clause </span>
+          {clause.clauseId}
+        </code>
+      </p>
+      <p className="rvw-clause-text">{clause.text}</p>
+      <p className="rvw-clause-facts">
+        <span>
+          <span className="rvw-fact-label">Proposed concepts: </span>
+          {proposed.length ? proposed.join(", ") : "none"}
+        </span>
+        <span>{confidenceWords(clause.confidence)}</span>
+      </p>
+      <div className="rvw-actions">
+        <Button variant="secondary" isDisabled={busy} aria-keyshortcuts="A" onPress={() => onDecide("approve")}>
+          Approve <Kbd>A</Kbd>
+        </Button>
+        <Button variant="secondary" isDisabled={busy} aria-keyshortcuts="R" onPress={() => onDecide("reject")}>
+          Reject <Kbd>R</Kbd>
+        </Button>
+        <ConceptPicker
+          isOpen={picking}
+          onOpenChange={onPicking}
+          concepts={concepts}
+          initial={clause.concepts.map((c) => c.id)}
+          title={`Concepts for ${clause.clauseId}`}
+          onSave={(ids) => onDecide("correct", ids)}
+          trigger={
+            <Button variant="secondary" isDisabled={busy} aria-keyshortcuts="C">
+              Correct <Kbd>C</Kbd>
+            </Button>
+          }
+        />
+      </div>
+      <ErrorLine message={error} />
+    </li>
+  );
+}
+
+/* ------------------------------------------------------------------ versions */
+
+function VersionRow({
+  version,
+  pending,
+  run,
+  token,
+  busyKey,
+  errors,
+}: {
+  version: ReviewVersion;
+  pending: number;
+  run: Run;
+  token: string;
+  busyKey: string | null;
+  errors: Record<string, string>;
+}) {
+  const name = versionName(version);
+  const ready = pending === 0;
+  const publishKey = `publish-${version.id}`;
+  const rejectKey = `reject-version-${version.id}`;
+  const reasonId = `rvw-publish-reason-${version.id}`;
+  return (
+    <li className="rvw-item rvw-version" data-ready={ready || undefined}>
+      <h3 className="rvw-h3">{name}</h3>
+      <p className="rvw-meta">
+        {documentName(version.sourceUrl)} · captured <time dateTime={version.capturedAt}>{formatDate(version.capturedAt)}</time> ·{" "}
+        <span translate="no">{shortUrl(version.sourceUrl)}</span>
+      </p>
+      <TwoSegmentProgress decided={version.clauseCount - pending} total={version.clauseCount} label={`Decisions for ${name}`} />
+      {ready && (
+        <p className="rvw-ready">
+          <Check size={20} />
+          Ready to publish
+        </p>
+      )}
+      <div className="rvw-actions">
+        <Button
+          id={`publish-${version.id}`}
+          variant="primary"
+          isDisabled={!ready}
+          aria-describedby={ready ? undefined : reasonId}
+          isLoading={busyKey === publishKey}
+          loadingLabel="Publishing…"
+          onPress={() =>
+            void run(
+              publishKey,
+              () => api.versionAction(token, version.id, "publish"),
+              () => `Published ${name}`,
+              (detail) => `${name} could not be published (${detail}). Reload the queue and try again.`,
+            )
+          }
+        >
+          Publish {name}
+        </Button>
+        <FormDialog
+          title={`Reject ${name}?`}
+          fieldLabel="Reason"
+          submitLabel={`Reject ${name}`}
+          onSubmit={(reason) =>
+            void run(
+              rejectKey,
+              () => api.versionAction(token, version.id, "reject", reason),
+              () => `Rejected ${name}`,
+              (detail) => `${name} could not be rejected (${detail}). Reload the queue and try again.`,
+            )
+          }
+          trigger={
+            <Button variant="secondary" isLoading={busyKey === rejectKey} loadingLabel="Rejecting…">
+              Reject version
+            </Button>
+          }
+        >
+          <p>It stays unpublished. The reason is kept with the version for the tracker.</p>
+        </FormDialog>
+      </div>
+      {!ready && (
+        <p className="rvw-reason" id={reasonId}>
+          Publishing opens when every clause has a decision.
+        </p>
+      )}
+      <ErrorLine message={errors[publishKey] || errors[rejectKey]} />
+    </li>
+  );
+}
+
+/* ------------------------------------------------------------------ tracked apps */
+
+function TrackedRow({
+  service,
+  run,
+  token,
+  busyKey,
+  errors,
+}: {
+  service: TrackedService;
+  run: Run;
+  token: string;
+  busyKey: string | null;
+  errors: Record<string, string>;
+}) {
+  const crawlKey = `crawl-${service.slug}`;
+  const removeKey = `remove-${service.slug}`;
+  return (
+    <li className="rvw-item rvw-app" data-removed={!service.active || undefined}>
+      <div className="rvw-app-text">
+        <p className="rvw-app-name" translate="no">
+          {service.name}
+        </p>
+        <p className="rvw-meta">
+          {service.category} · {plural(service.policyUrls.length, "policy link")}
+          {service.active ? "" : " · Removed, not captured"}
+        </p>
+      </div>
+      {service.active && (
+        <div className="rvw-actions rvw-app-actions">
+          <Button
+            variant="secondary"
+            isLoading={busyKey === crawlKey}
+            loadingLabel="Queuing…"
+            onPress={() =>
+              void run(
+                crawlKey,
+                () => api.crawl(token, service.slug),
+                () => `Re-crawl of ${service.name} queued`,
+                (detail) => `The re-crawl of ${service.name} could not start (${detail}). Try again.`,
+              )
+            }
+          >
+            Re-crawl<span className="sr-only"> {service.name}</span>
+          </Button>
+          <ConfirmDialog
+            title={`Stop tracking ${service.name}?`}
+            confirmLabel={`Stop tracking ${service.name}`}
+            onConfirm={() =>
+              void run(
+                removeKey,
+                () => api.removeService(token, service.slug),
+                () => `Stopped tracking ${service.name}`,
+                (detail) => `${service.name} could not be removed (${detail}). Try again.`,
+              )
+            }
+            trigger={
+              <Button variant="secondary" isLoading={busyKey === removeKey} loadingLabel="Removing…">
+                Remove<span className="sr-only"> {service.name}</span>
+              </Button>
+            }
+          >
+            <p>
+              {service.name} leaves the app list and is no longer captured. Versions already stored are kept.
+            </p>
+          </ConfirmDialog>
+        </div>
+      )}
+      <ErrorLine className="rvw-app-error" message={errors[crawlKey] || errors[removeKey]} />
+    </li>
+  );
+}
+
+function AddApp({ data, run, token, error }: { data: ReviewData; run: Run; token: string; error?: string }) {
+  const [name, setName] = useState("");
+  const [urls, setUrls] = useState("");
+  const [missing, setMissing] = useState("");
+  return (
+    <form
+      className="rvw-form"
+      noValidate
+      aria-labelledby="rvw-add-title"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!name.trim()) {
+          setMissing("Type the app’s name, or choose it from the agreed list.");
+          return;
+        }
+        setMissing("");
+        const policyUrls = urls
+          .split("\n")
+          .map((url) => url.trim())
+          .filter(Boolean);
+        void run(
+          "add",
+          () => api.addService(token, name.trim(), policyUrls),
+          (added) => `Added ${added.name}`,
+          (detail) => `Not added: ${detail}. Only apps on the agreed list, with links on their own domain, can be added.`,
+        ).then((ok) => {
+          if (ok) {
+            setName("");
+            setUrls("");
+          }
+        });
+      }}
+    >
+      <h3 className="rvw-h3" id="rvw-add-title">
+        Add an app
+      </h3>
+      <ComboBox
+        className="ui-field rvw-combo"
+        allowsCustomValue
+        menuTrigger="focus"
+        inputValue={name}
+        onInputChange={(value) => {
+          setName(value);
+          setMissing("");
+        }}
+        defaultItems={data.services.agreed}
+        isInvalid={Boolean(missing || error)}
+      >
+        <Label className="ui-label">App</Label>
+        <div className="ui-combo">
+          <Input className="ui-input" placeholder="A name from the agreed list" autoComplete="off" />
+          <AriaButton className="ui-combo-button" aria-label="Show the agreed list">
+            <Chevron />
+          </AriaButton>
+        </div>
+        <Text slot="description" className="ui-hint">
+          Only apps on the agreed list can be added.
+        </Text>
+        <Popover className="ui-popover ui-select-popover" offset={4} placement="bottom start">
+          <ListBox className="ui-listbox" renderEmptyState={() => <p className="ui-listbox-empty">Not on the agreed list.</p>}>
+            {(item: OperatorServices["agreed"][number]) => (
+              <ListBoxItem id={item.slug} textValue={item.name} className="ui-option">
+                <span className="ui-option-label">{item.name}</span>
+                {item.tracked && <span className="ui-option-meta">tracked</span>}
+              </ListBoxItem>
+            )}
+          </ListBox>
+        </Popover>
+      </ComboBox>
+      <TextArea
+        label="Policy links (optional, one per line)"
+        value={urls}
+        onChange={setUrls}
+        rows={2}
+        placeholder="https://example.com/privacy"
+        spellCheck="false"
+        autoComplete="off"
+      />
+      <ErrorLine message={missing || error} />
+      <div className="rvw-form-actions">
+        <Button type="submit" variant="primary">
+          Add app
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function SnapshotUpload({
+  data,
+  run,
+  token,
+  error,
+}: {
+  data: ReviewData;
+  run: Run;
+  token: string;
+  error?: string;
+}) {
+  const [slug, setSlug] = useState<string | null>(null);
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [problem, setProblem] = useState("");
+  const [result, setResult] = useState("");
+  const [key, setKey] = useState(0);
+  const active = data.services.tracked.filter((s) => s.active);
+  return (
+    <form
+      key={key}
+      className="rvw-form"
+      noValidate
+      aria-labelledby="rvw-snapshot-title"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const missing = !slug
+          ? "Choose the app this snapshot belongs to."
+          : !/^https?:\/\/\S+$/i.test(sourceUrl.trim())
+            ? "Enter the address the snapshot came from, starting with https://."
+            : !file
+              ? "Drop or choose the saved .txt or .html file."
+              : "";
+        setProblem(missing);
+        if (missing || !slug || !file) return;
+        const label = active.find((s) => s.slug === slug)?.name ?? slug;
+        let words = "";
+        void run(
+          "snapshot",
+          () => api.snapshot(token, slug, sourceUrl.trim(), file),
+          (created) =>
+            (words = created.created
+              ? `Uploaded the snapshot as ${label} version ${created.versionNo}. It waits for processing.`
+              : `The snapshot matches the latest ${label} version, so no new version was created.`),
+          (detail) => `The snapshot could not be uploaded (${detail}). Check the file and the address, then try again.`,
+        ).then((ok) => {
+          if (!ok) return;
+          setSlug(null);
+          setSourceUrl("");
+          setFile(null);
+          setKey((k) => k + 1);
+          setResult(words);
+        });
+      }}
+    >
+      <h3 className="rvw-h3" id="rvw-snapshot-title">
+        Upload a snapshot
+      </h3>
+      <p className="rvw-meta">For sites that block the crawler: the policy page as you saved it.</p>
+      <Select
+        label="App"
+        placeholder="Choose an app"
+        options={active.map((s) => ({ id: s.slug, label: s.name }))}
+        value={slug}
+        onChange={(value) => {
+          setSlug(value);
+          setResult("");
+        }}
+      />
+      <TextField
+        label="Source address"
+        type="url"
+        inputMode="url"
+        value={sourceUrl}
+        onChange={(value) => {
+          setSourceUrl(value);
+          setResult("");
+        }}
+        placeholder="https://example.com/privacy"
+        autoComplete="off"
+        spellCheck="false"
+      />
+      <FileDrop
+        label="Snapshot file"
+        file={file}
+        onFile={(picked) => {
+          setFile(picked);
+          setResult("");
+        }}
+      />
+      <ErrorLine message={problem || error} />
+      <div className="rvw-form-actions">
+        <Button type="submit" variant="primary">
+          Upload snapshot
+        </Button>
+      </div>
+      <p className="rvw-result" aria-live="polite">
+        {result}
+      </p>
+    </form>
+  );
+}
+
+/* ------------------------------------------------------------------ page */
+
 export default function ReviewPage() {
+  useTitle("Review");
   const notify = useToast();
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || "");
   const [draft, setDraft] = useState("");
@@ -346,16 +527,8 @@ export default function ReviewPage() {
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState(0);
-  const [correcting, setCorrecting] = useState<number | null>(null);
+  const [picking, setPicking] = useState<number | null>(null);
   const [hidden, setHidden] = useState<Set<number>>(new Set());
-  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
-  const [name, setName] = useState(""),
-    [urls, setUrls] = useState(""),
-    [snapshotService, setSnapshotService] = useState(""),
-    [sourceUrl, setSourceUrl] = useState(""),
-    [file, setFile] = useState<File | null>(null),
-    [fileError, setFileError] = useState(""),
-    [snapshotKey, setSnapshotKey] = useState(0);
   const clauseEls = useRef(new Map<number, HTMLElement>());
   const generation = useRef(0);
   const focusAfter = useRef<{ clauseId: number; index: number; versionId: number } | null>(null);
@@ -409,7 +582,7 @@ export default function ReviewPage() {
     return ok;
   };
 
-  // Clauses in queue order: grouped under their version, then any without a version card.
+  // Clauses in queue order: those of versions in review first (in version order), then the rest.
   const queue = data?.queue;
   const versionIds = new Set(queue?.inReview.map((v) => v.id));
   const visible = (queue?.lowConfidence ?? []).filter((c) => !hidden.has(c.id));
@@ -427,9 +600,9 @@ export default function ReviewPage() {
     focusAfter.current = null;
     const sameVersion = flat.some((c) => c.versionId === target.versionId);
     const publish = document.getElementById(`publish-${target.versionId}`);
-    if (!sameVersion && publish) publish.focus();
+    if (!sameVersion && publish && !publish.hasAttribute("disabled")) publish.focus();
     else if (flat.length) clauseEls.current.get(flat[Math.min(target.index, flat.length - 1)].id)?.focus();
-    else document.getElementById("queue-title")?.focus();
+    else document.getElementById("rvw-clauses-title")?.focus();
   });
 
   function decide(clause: ReviewClause, action: "approve" | "reject" | "correct", concepts?: string[]) {
@@ -437,7 +610,7 @@ export default function ReviewPage() {
     const present = { approve: "approved", reject: "rejected", correct: "corrected" }[action];
     focusAfter.current = { clauseId: clause.id, index: flat.indexOf(clause), versionId: clause.versionId };
     startTransition(() => setHidden((current) => new Set(current).add(clause.id)));
-    if (action === "correct") setCorrecting(null);
+    setPicking(null);
     void run(
       `clause-${clause.id}`,
       () => api.clauseAction(token, clause.id, action, concepts),
@@ -449,7 +622,7 @@ export default function ReviewPage() {
   }
 
   function onQueueKey(event: KeyboardEvent<HTMLElement>) {
-    if (isEditableTarget(event.target) || !(event.target as Element).closest(".flagged")) return;
+    if (isEditableTarget(event.target) || !(event.target as Element).closest(".rvw-clause")) return;
     const command = queueCommand(event);
     if (!command || !flat.length) return;
     event.preventDefault();
@@ -461,7 +634,7 @@ export default function ReviewPage() {
     }
     const clause = flat[index];
     if (busyKey) return;
-    if (command === "correct") setCorrecting(clause.id);
+    if (command === "correct") setPicking(clause.id);
     else decide(clause, command);
   }
 
@@ -483,482 +656,251 @@ export default function ReviewPage() {
     setToken("");
     setErrors({});
     setLoadError("");
+    notify("Signed out");
   }
 
-  const signedIn = Boolean(token && data);
-  const renderClause = (clause: ReviewClause) => {
-    const i = flat.indexOf(clause);
-    const key = `clause-${clause.id}`;
+  if (!token || (!data && loadError))
     return (
-      <ViewTransition key={clause.id} exit="item-exit" update="item-move" default="none">
-        <li>
-          <FlaggedClause
-            clause={clause}
-            selected={i === index}
-            correcting={correcting === clause.id}
-            concepts={data?.concepts ?? []}
-            busy={busyKey === key}
-            error={errors[key]}
-            register={(el) => {
-              if (el) clauseEls.current.set(clause.id, el);
-              else clauseEls.current.delete(clause.id);
-            }}
-            onSelect={() => setSelected(i)}
-            onApprove={() => decide(clause, "approve")}
-            onReject={() => decide(clause, "reject")}
-            onCorrectToggle={(open) => {
-              setCorrecting(open ? clause.id : null);
-              if (!open) requestAnimationFrame(() => clauseEls.current.get(clause.id)?.focus());
-            }}
-            onCorrectSave={(ids) => decide(clause, "correct", ids)}
-          />
-        </li>
-      </ViewTransition>
-    );
-  };
-
-  return (
-    <Page title="Review">
-      <header className="page-head review-head">
-        <h1>Review queue</h1>
-        {signedIn && data && (
-          <p className="operator">
-            Signed in as <strong>{data.me.name}</strong>
-            <button type="button" className="btn btn-secondary btn-small" onClick={signOut}>
-              Sign out
-            </button>
-          </p>
-        )}
-      </header>
-
-      {!token || (!data && loadError) ? (
-        <form className="sheet sign-in" onSubmit={signIn} noValidate>
-          <h2>Sign in as an operator</h2>
-          <p className="muted">
-            Operators review uncertain clauses, publish versions and manage tracked apps. Ask the tracker
-            admin for a token if you do not have one.
-          </p>
-          <div className="field">
-            <label className="field-label" htmlFor="token">
-              Operator token
-            </label>
-            <input
-              ref={tokenRef}
-              id="token"
-              name="token"
-              type="password"
-              className="input"
-              autoComplete="off"
-              spellCheck={false}
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder="ct_…"
-            />
-          </div>
-          <ErrorNotice
-            message={
-              loadError &&
-              (token
-                ? `That token was not accepted (${loadError}). Check it and sign in again.`
-                : loadError)
+      <div className="frame rvw">
+        <h1 className="rvw-title">Review</h1>
+        <form className="rvw-signin" onSubmit={signIn} noValidate>
+          <TextField
+            className="rvw-token"
+            label="Operator token"
+            type="password"
+            value={draft}
+            onChange={setDraft}
+            inputRef={tokenRef}
+            autoComplete="off"
+            spellCheck="false"
+            name="token"
+            hint="Operators check uncertain clauses, publish versions and manage tracked apps. Ask the tracker admin for a token."
+            error={
+              loadError
+                ? token
+                  ? `That token was not accepted (${loadError}). Check it and sign in again.`
+                  : loadError
+                : undefined
             }
           />
-          <button type="submit" className="btn btn-primary">
+          <Button type="submit" variant="primary" className="rvw-signin-submit">
             Sign in
-          </button>
+          </Button>
         </form>
-      ) : !data ? (
-        <ReviewSkeleton />
-      ) : (
-        <div className="operate" aria-busy={loading || undefined}>
-          <div className="operate-main">
-            <section className="queue" aria-labelledby="queue-title" onKeyDown={onQueueKey}>
-              <div className="queue-head">
-                <h2 id="queue-title" tabIndex={-1}>
-                  Versions in review
-                </h2>
-                {flat.length > 0 && <ShortcutHints />}
-              </div>
-              <ErrorNotice
-                message={loadError && `The queue could not refresh (${loadError}). Reload the page to try again.`}
-              />
-              {data.queue.inReview.length === 0 && flat.length === 0 ? (
-                <p className="empty">
-                  Nothing to review. New captures with low-confidence clauses appear here after the clause
-                  pipeline runs.
-                </p>
-              ) : (
-                <div className="version-list">
-                  {data.queue.inReview.map((version) => {
-                    const clauses = flat.filter((c) => c.versionId === version.id);
-                    return (
-                      <ViewTransition key={version.id} exit="item-exit" update="item-move" default="none">
-                        <VersionCard
-                          version={version}
-                          hiddenCount={
-                            data.queue.lowConfidence.filter(
-                              (c) => c.versionId === version.id && hidden.has(c.id),
-                            ).length
-                          }
-                          run={run}
-                          token={token}
-                          busyKey={busyKey}
-                          errors={errors}
-                        >
-                          {clauses.length > 0 && (
-                            <ul className="flagged-list" aria-label={`Flagged clauses in ${version.serviceName} version ${version.versionNo}`}>
-                              {clauses.map(renderClause)}
-                            </ul>
-                          )}
-                        </VersionCard>
-                      </ViewTransition>
-                    );
-                  })}
-                  {flat.some((c) => !versionIds.has(c.versionId)) && (
-                    <div className="sheet version-card">
-                      <h3>Other flagged clauses</h3>
-                      <ul className="flagged-list">
-                        {flat.filter((c) => !versionIds.has(c.versionId)).map(renderClause)}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              )}
-            </section>
+      </div>
+    );
 
-            <section aria-labelledby="pending-title" className="operate-section">
-              <h2 id="pending-title">Anchor pending</h2>
-              {data.queue.anchorPending.length === 0 ? (
-                <p className="empty">Every published version is anchored or on its way.</p>
-              ) : (
-                <ul className="stack">
-                  {data.queue.anchorPending.map((version) => {
-                    const key = `anchor-${version.id}`;
-                    const label = `${version.serviceName} version ${version.versionNo}`;
-                    return (
-                      <li className="sheet row-card" key={version.id}>
-                        <div>
-                          <h3>{label}</h3>
-                          <ErrorNotice
-                            message={
-                              version.anchorError
-                                ? `Last attempt failed: ${version.anchorError}`
-                                : undefined
-                            }
-                          />
-                          {!version.anchorError && <p className="muted">Waiting for the anchoring worker.</p>}
-                          <ErrorNotice message={errors[key]} />
-                        </div>
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          disabled={busyKey === key}
-                          onClick={() =>
-                            void run(
-                              key,
-                              () => api.versionAction(token, version.id, "retry-anchor"),
-                              () => `Retrying the anchor for ${label}`,
-                              (detail) => `The retry could not start (${detail}). Try again in a minute.`,
-                            )
-                          }
-                        >
-                          {busyKey === key && <Spinner />}
-                          Retry anchoring
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-
-            <section aria-labelledby="rejected-title" className="operate-section">
-              <h2 id="rejected-title">Rejected versions</h2>
-              {data.queue.rejected.length === 0 ? (
-                <p className="empty">No rejected versions.</p>
-              ) : (
-                <ul className="stack">
-                  {data.queue.rejected.map((version) => (
-                    <li className="sheet rejected" key={version.id}>
-                      <h3>
-                        {version.serviceName} version {version.versionNo}
-                      </h3>
-                      <p>
-                        <span className="muted">Reason: </span>
-                        {version.rejectionReason || "No reason recorded."}
-                      </p>
-                      {version.lastRun && (
-                        <details>
-                          <summary>
-                            Last run report (attempt {version.lastRun.attempt}, {version.lastRun.outcome})
-                          </summary>
-                          <pre>{prettyReport(version.lastRun.report)}</pre>
-                        </details>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
-
-          <div className="operate-side">
-            <section aria-labelledby="services-title" className="operate-section">
-              <h2 id="services-title">Tracked services</h2>
-              <ul className="service-rows">
-                {data.services.tracked.map((service) => {
-                  const crawlKey = `crawl-${service.slug}`,
-                    removeKey = `remove-${service.slug}`;
-                  return (
-                    <li className="service-row" key={service.slug}>
-                      <div className="service-row-text">
-                        <h3 translate="no">{service.name}</h3>
-                        <p className="muted small">
-                          {service.active ? "Tracking" : "Removed"}, {plural(service.policyUrls.length, "policy URL")}
-                        </p>
-                      </div>
-                      {service.active && (
-                        <div className="service-row-actions">
-                          {confirmRemove === service.slug ? (
-                            <>
-                              <button
-                                type="button"
-                                className="btn btn-destructive btn-small"
-                                disabled={busyKey === removeKey}
-                                onClick={() => {
-                                  setConfirmRemove(null);
-                                  void run(
-                                    removeKey,
-                                    () => api.removeService(token, service.slug),
-                                    () => `Stopped tracking ${service.name}`,
-                                    (detail) => `${service.name} could not be removed (${detail}). Try again.`,
-                                  );
-                                }}
-                              >
-                                Stop tracking {service.name}
-                              </button>
-                              <button type="button" className="btn-text" onClick={() => setConfirmRemove(null)}>
-                                Keep it
-                              </button>
-                            </>
-                          ) : (
-                            <>
-                              <button
-                                type="button"
-                                className="btn btn-secondary btn-small"
-                                disabled={busyKey === crawlKey}
-                                onClick={() =>
-                                  void run(
-                                    crawlKey,
-                                    () => api.crawl(token, service.slug),
-                                    () => `Re-crawl of ${service.name} queued`,
-                                    (detail) => `The re-crawl could not start (${detail}). Try again.`,
-                                  )
-                                }
-                              >
-                                Re-crawl now
-                              </button>
-                              <button
-                                type="button"
-                                className="btn btn-destructive btn-small"
-                                onClick={() => setConfirmRemove(service.slug)}
-                              >
-                                Remove
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      )}
-                      <ErrorNotice message={errors[crawlKey] || errors[removeKey]} />
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-
-            <section aria-labelledby="add-title" className="sheet operate-form">
-              <h2 id="add-title">Add a service</h2>
-              <form
-                noValidate
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (!name.trim()) {
-                    setErrors((current) => ({ ...current, add: "Choose a service from the agreed list or type its name." }));
-                    return;
-                  }
-                  void run(
-                    "add",
-                    () =>
-                      api.addService(
-                        token,
-                        name.trim(),
-                        urls
-                          .split("\n")
-                          .map((url) => url.trim())
-                          .filter(Boolean),
-                      ),
-                    (added) => `Added ${added.name}`,
-                    (detail) => `${detail}. Only services on the agreed list, with URLs on their own domain, can be added.`,
-                  ).then((ok) => {
-                    if (ok) {
-                      setName("");
-                      setUrls("");
-                    }
-                  });
-                }}
-              >
-                <div className="field">
-                  <label className="field-label" htmlFor="agreed">
-                    Agreed list
-                  </label>
-                  <select
-                    id="agreed"
-                    name="agreed"
-                    className="input"
-                    value={data.services.agreed.some((s) => s.slug === name) ? name : ""}
-                    onChange={(event) => setName(event.target.value)}
-                  >
-                    <option value="">Choose a service, or type one below</option>
-                    {data.services.agreed.map((service) => (
-                      <option value={service.slug} key={service.slug}>
-                        {service.name}
-                        {service.tracked ? " (tracked)" : ""}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="field">
-                  <label className="field-label" htmlFor="service-name">
-                    Service name
-                  </label>
-                  <input
-                    id="service-name"
-                    name="service"
-                    className="input"
-                    autoComplete="off"
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                  />
-                </div>
-                <div className="field">
-                  <label className="field-label" htmlFor="policy-urls">
-                    Policy URLs <span className="optional">(optional, one per line)</span>
-                  </label>
-                  <textarea
-                    id="policy-urls"
-                    name="policyUrls"
-                    className="input"
-                    rows={3}
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={urls}
-                    onChange={(event) => setUrls(event.target.value)}
-                    placeholder="https://example.com/privacy…"
-                  />
-                </div>
-                <ErrorNotice message={errors.add} />
-                <button type="submit" className="btn btn-secondary" disabled={busyKey === "add"}>
-                  {busyKey === "add" && <Spinner />}
-                  Add service
-                </button>
-              </form>
-            </section>
-
-            <section aria-labelledby="snapshot-title" className="sheet operate-form">
-              <h2 id="snapshot-title">Upload a snapshot</h2>
-              <p className="muted small">For sites that block the crawler: upload the policy as you saved it.</p>
-              <form
-                noValidate
-                key={snapshotKey}
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  const problem = !snapshotService
-                    ? "Choose the service this snapshot belongs to."
-                    : !/^https?:\/\/\S+$/i.test(sourceUrl.trim())
-                      ? "Enter the page address the snapshot came from, starting with https://."
-                      : !file
-                        ? "Choose or drop the saved .txt or .html file."
-                        : "";
-                  if (problem) {
-                    setErrors((current) => ({ ...current, snapshot: problem }));
-                    return;
-                  }
-                  const label = data.services.tracked.find((s) => s.slug === snapshotService)?.name ?? snapshotService;
-                  void run(
-                    "snapshot",
-                    () => api.snapshot(token, snapshotService, sourceUrl.trim(), file as File),
-                    (created) =>
-                      created.created
-                        ? `Uploaded the snapshot as ${label} version ${created.versionNo}`
-                        : `The snapshot matches the latest ${label} version, so no new version was created`,
-                    (detail) => `The snapshot could not be uploaded (${detail}). Check the file and URL, then try again.`,
-                  ).then((ok) => {
-                    if (ok) {
-                      setFile(null);
-                      setSourceUrl("");
-                      setSnapshotKey((k) => k + 1);
-                    }
-                  });
-                }}
-              >
-                <div className="field">
-                  <label className="field-label" htmlFor="snapshot-service">
-                    Service
-                  </label>
-                  <select
-                    id="snapshot-service"
-                    name="snapshotService"
-                    className="input"
-                    value={snapshotService}
-                    onChange={(event) => setSnapshotService(event.target.value)}
-                  >
-                    <option value="">Choose a service</option>
-                    {data.services.tracked
-                      .filter((s) => s.active)
-                      .map((service) => (
-                        <option key={service.slug} value={service.slug}>
-                          {service.name}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-                <div className="field">
-                  <label className="field-label" htmlFor="source-url">
-                    Source URL
-                  </label>
-                  <input
-                    id="source-url"
-                    name="sourceUrl"
-                    type="url"
-                    inputMode="url"
-                    className="input"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={sourceUrl}
-                    onChange={(event) => setSourceUrl(event.target.value)}
-                    placeholder="https://example.com/privacy…"
-                  />
-                </div>
-                <DropZone
-                  name="snapshot"
-                  label="Snapshot file"
-                  file={file}
-                  invalid={Boolean(fileError)}
-                  onFile={(picked, problem) => {
-                    setFile(picked);
-                    setFileError(problem ?? "");
-                  }}
-                />
-                <ErrorNotice message={fileError || errors.snapshot} />
-                <button type="submit" className="btn btn-secondary" disabled={busyKey === "snapshot"}>
-                  {busyKey === "snapshot" && <Spinner />}
-                  Upload snapshot
-                </button>
-              </form>
-            </section>
-          </div>
+  if (!data)
+    return (
+      <div className="frame rvw" aria-busy="true">
+        <p className="sr-only" role="status">
+          Loading the review queue…
+        </p>
+        <h1 className="rvw-title">Review</h1>
+        <div className="rvw-skeleton" aria-hidden="true">
+          <TextBar width="220px" />
+          <TextBar className="ui-textbar--title" width="240px" />
+          <TextBar width="100%" />
+          <TextBar width="88%" />
+          <TextBar width="40%" />
         </div>
-      )}
-    </Page>
+      </div>
+    );
+
+  const inReview = data.queue.inReview;
+  const pendingOf = (version: ReviewVersion) =>
+    Math.max(
+      0,
+      version.pendingClauses -
+        data.queue.lowConfidence.filter((c) => c.versionId === version.id && hidden.has(c.id)).length,
+    );
+
+  return (
+    <div className="frame rvw" aria-busy={loading || undefined}>
+      <header className="rvw-head">
+        <h1 className="rvw-title">Review</h1>
+        <p className="rvw-operator">
+          Signed in as <strong>{data.me.name}</strong>
+          <span aria-hidden="true">·</span>
+          <Button variant="quiet" onPress={signOut}>
+            Sign out
+          </Button>
+        </p>
+      </header>
+      <ErrorLine message={loadError && `The queue could not refresh (${loadError}). Reload the page to try again.`} />
+
+      <section className="rvw-section" aria-labelledby="rvw-clauses-title" onKeyDown={onQueueKey}>
+        <SectionTitle id="rvw-clauses-title" title="Clauses to check" count={flat.length} />
+        {flat.length > 0 ? (
+          <>
+            <p className="rvw-keys" aria-hidden="true">
+              <Kbd>J</Kbd>
+              <Kbd>K</Kbd> next and previous clause
+              <span className="rvw-keys-gap" />
+              <Kbd>A</Kbd> approve
+              <span className="rvw-keys-gap" />
+              <Kbd>R</Kbd> reject
+              <span className="rvw-keys-gap" />
+              <Kbd>C</Kbd> correct
+            </p>
+            <p className="sr-only" id="rvw-keys-said">
+              Keys while a clause has focus: J or down arrow for the next clause, K or up arrow for the previous one, A to
+              approve, R to reject, C to correct its concepts.
+            </p>
+            <ol className="rvw-list rvw-clauses">
+              {flat.map((clause, i) => {
+                const key = `clause-${clause.id}`;
+                return (
+                  <ClauseRow
+                    key={clause.id}
+                    clause={clause}
+                    version={inReview.find((v) => v.id === clause.versionId)}
+                    selected={i === index}
+                    picking={picking === clause.id}
+                    concepts={data.concepts}
+                    busy={busyKey === key}
+                    error={errors[key]}
+                    register={(el) => {
+                      if (el) clauseEls.current.set(clause.id, el);
+                      else clauseEls.current.delete(clause.id);
+                    }}
+                    onSelect={() => setSelected(i)}
+                    onDecide={(action, ids) => decide(clause, action, ids)}
+                    onPicking={(open) => {
+                      setSelected(i);
+                      setPicking(open ? clause.id : null);
+                    }}
+                  />
+                );
+              })}
+            </ol>
+          </>
+        ) : (
+          <p className="rvw-empty">No clause needs a decision. New captures with uncertain clauses appear here.</p>
+        )}
+      </section>
+
+      <section className="rvw-section" aria-labelledby="rvw-versions-title">
+        <SectionTitle id="rvw-versions-title" title="Versions in review" count={inReview.length} />
+        {inReview.length ? (
+          <ol className="rvw-list">
+            {inReview.map((version) => (
+              <VersionRow
+                key={version.id}
+                version={version}
+                pending={pendingOf(version)}
+                run={run}
+                token={token}
+                busyKey={busyKey}
+                errors={errors}
+              />
+            ))}
+          </ol>
+        ) : (
+          <p className="rvw-empty">No version is waiting for review.</p>
+        )}
+      </section>
+
+      <section className="rvw-section" aria-labelledby="rvw-rejected-title">
+        <SectionTitle id="rvw-rejected-title" title="Rejected versions" count={data.queue.rejected.length} />
+        {data.queue.rejected.length ? (
+          <ol className="rvw-list">
+            {data.queue.rejected.map((version) => (
+              <li className="rvw-item" key={version.id}>
+                <h3 className="rvw-h3">{versionName(version)}</h3>
+                <p className="rvw-meta">
+                  {documentName(version.sourceUrl)} · captured{" "}
+                  <time dateTime={version.capturedAt}>{formatDate(version.capturedAt)}</time>
+                </p>
+                <p className="rvw-text">
+                  <span className="rvw-fact-label">Reason: </span>
+                  {version.rejectionReason || "No reason recorded."}
+                </p>
+                {version.lastRun && (
+                  <Disclosure
+                    className="rvw-report-disclosure"
+                    title={
+                      <>
+                        Show report
+                        <span className="rvw-report-run">
+                          {/* The leading space keeps the button's name "Show report attempt 1, …"; it
+                              collapses at the start of the inline-block, so the margin sets the gap. */}
+                          {" "}
+                          attempt {version.lastRun.attempt}, {version.lastRun.outcome}
+                        </span>
+                      </>
+                    }
+                  >
+                    <pre className="rvw-report" tabIndex={0} aria-label={`Run report for ${versionName(version)}`}>
+                      {prettyReport(version.lastRun.report)}
+                    </pre>
+                  </Disclosure>
+                )}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="rvw-empty">No rejected versions.</p>
+        )}
+      </section>
+
+      <section className="rvw-section" aria-labelledby="rvw-anchor-title">
+        <SectionTitle id="rvw-anchor-title" title="Anchor pending" count={data.queue.anchorPending.length} />
+        {data.queue.anchorPending.length ? (
+          <ol className="rvw-list">
+            {data.queue.anchorPending.map((version) => {
+              const key = `anchor-${version.id}`;
+              const name = versionName(version);
+              return (
+                <li className="rvw-item rvw-anchor" key={version.id}>
+                  <div>
+                    <h3 className="rvw-h3">{name}</h3>
+                    {version.anchorError ? (
+                      <p className="ui-error">
+                        <ErrorMark />
+                        <span>Last attempt failed: {version.anchorError}</span>
+                      </p>
+                    ) : (
+                      <p className="rvw-meta">Waiting for the anchoring worker.</p>
+                    )}
+                    <ErrorLine message={errors[key]} />
+                  </div>
+                  <Button
+                    variant="secondary"
+                    isLoading={busyKey === key}
+                    loadingLabel="Retrying…"
+                    onPress={() =>
+                      void run(
+                        key,
+                        () => api.versionAction(token, version.id, "retry-anchor"),
+                        () => `Retrying the anchor for ${name}`,
+                        (detail) => `The retry could not start (${detail}). Try again in a minute.`,
+                      )
+                    }
+                  >
+                    Retry anchor<span className="sr-only"> for {name}</span>
+                  </Button>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <p className="rvw-empty">Every published version is anchored or on its way.</p>
+        )}
+      </section>
+
+      <section className="rvw-section" aria-labelledby="rvw-apps-title">
+        <SectionTitle id="rvw-apps-title" title="Tracked apps" count={data.services.tracked.filter((s) => s.active).length} />
+        <ul className="rvw-list">
+          {data.services.tracked.map((service) => (
+            <TrackedRow key={service.slug} service={service} run={run} token={token} busyKey={busyKey} errors={errors} />
+          ))}
+        </ul>
+        <div className="rvw-forms">
+          <AddApp data={data} run={run} token={token} error={errors.add} />
+          <SnapshotUpload data={data} run={run} token={token} error={errors.snapshot} />
+        </div>
+      </section>
+    </div>
   );
 }

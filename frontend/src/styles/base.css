@@ -78,8 +78,8 @@ li {
 
 /*
  * Native controls: inherit the type, drop every browser look. Each control is drawn in ui.css.
- * This reset lives in the lowest layer (order declared in layers.css: reset, legacy), so the
- * legacy pages' .btn / .input styles still beat it and every unlayered component style beats both.
+ * This reset lives in the lowest cascade layer (declared in layers.css), so every unlayered
+ * component style beats it.
  */
 @layer reset {
   button,
@@ -191,21 +191,29 @@ textarea:-webkit-autofill {
   outline-offset: 2px;
 }
 
+/* Quiet links: a thin tick-grey underline at rest, ink and 2px on hover. */
 a {
   color: inherit;
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
+  text-decoration-color: var(--tick);
   text-underline-offset: 3px;
 }
 
 a:hover {
+  text-decoration-color: currentColor;
   text-decoration-thickness: 2px;
+}
+
+h1 {
+  letter-spacing: -0.01em;
 }
 
 code,
 kbd,
 samp {
   font: var(--type-data);
+  overflow-wrap: anywhere;
 }
 
 .mono {
@@ -311,13 +319,11 @@ samp {
 
 main {
   flex: 1;
+  width: 100%;
 }
 
-main.main-rebuilt {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
+.main-error {
+  margin-top: var(--space-md);
 }
 
 main:focus {

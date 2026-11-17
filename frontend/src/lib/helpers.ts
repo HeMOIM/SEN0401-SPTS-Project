@@ -87,17 +87,23 @@ const STATUS_LABELS: Record<Status, string> = {
 };
 export const statusLabel = (status: Status) =>
   STATUS_LABELS[status] ?? status.replaceAll("_", " ");
-/** "Privacy policy", "Terms" or the last path segment of a policy URL. */
+/**
+ * "Privacy policy", "Terms of service", or the last path segment of a policy URL; an opaque
+ * segment (a number or an id, e.g. help.instagram.com/581066165581870) reads as its host instead.
+ */
 export function documentName(source: string): string {
   try {
     const url = new URL(source);
-    const name = url.pathname.split("/").filter(Boolean).pop() || url.hostname;
+    const host = url.hostname.replace(/^www\./, "");
+    const name = url.pathname.split("/").filter(Boolean).pop() || host;
     const where = `${url.pathname}${url.search}`; // e.g. youtube.com/static?template=terms
-    return /privacy/i.test(where)
+    return /privacy/i.test(where) || /privacy/i.test(url.hostname)
       ? "Privacy policy"
       : /terms|\btos\b|user-agreement|eula/i.test(where)
         ? "Terms of service"
-        : name;
+        : /[a-z]{3}/i.test(name) && name.length <= 32
+          ? name
+          : host;
   } catch {
     return source;
   }
