@@ -19,9 +19,27 @@ concept ids from ontology/concepts.ttl), annotator, notes`. Per-category counts 
 `labelled_clauses.stats.txt`.
 
 **Status of the labels:** the gold labels were drafted with AI assistance and are marked
-`annotator=ai-draft`. They must be checked by hand (change the annotator to your name when a row is
-confirmed or corrected) before the F1 result is reported as the objective; `evaluate.py` prints a
-reminder while draft rows remain.
+`annotator=ai-draft`. They must be checked by hand before the F1 result is reported as the
+objective; `evaluate.py` prints a reminder while draft rows remain. To check them in a spreadsheet:
+
+```bash
+python eval/label_review.py export --predictions eval/results/predictions_gpt-oss-120b.json
+#   -> eval/review/labels_review.csv (rows where the model and the draft disagree come first)
+#   -> eval/review/concepts_reference.csv (every concept id with its meaning)
+# open labels_review.csv, fix `final_concepts` where needed, type your name in `reviewer`, save as CSV
+python eval/label_review.py import eval/review/labels_review.csv
+python eval/evaluate.py --out eval/results/f1_<model>.json        # re-measure
+```
+
+## Results so far
+
+| Date | Model | Gold labels | Macro F1 | Micro F1 | Exact match |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-17 | `openai/gpt-oss-120b` on Groq, reasoning effort low, prompt v1 | 175 AI-draft (not yet hand-checked) | **0.704** | 0.699 | 32.6% |
+
+Precision is higher than recall in most categories: the model gives fewer concepts per clause than
+the draft labels. The ≥ 0.75 objective is **not met yet** and cannot be claimed until the labels
+are hand-checked. Full report: `eval/results/f1_gpt-oss-120b.json`.
 
 `evaluate.py` sends the clauses to the configured LLM (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`)
 with the production classification prompt, maps gold and predicted concepts to their top-level

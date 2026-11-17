@@ -1,0 +1,664 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "promptVersion": "v1",
+ "predictions": {
+  "whatsapp-01": [
+   "PhoneNumber",
+   "Name"
+  ],
+  "whatsapp-02": [
+   "MessageContent",
+   "FixedPeriod"
+  ],
+  "whatsapp-03": [
+   "PhoneNumber",
+   "AddressBook"
+  ],
+  "whatsapp-04": [
+   "PaymentCardData",
+   "TransactionHistory"
+  ],
+  "whatsapp-05": [
+   "MessageContent",
+   "EmailAddress"
+  ],
+  "whatsapp-06": [
+   "UsageActivity"
+  ],
+  "whatsapp-07": [
+   "DeviceInformation",
+   "IPAddress",
+   "DeviceIdentifiers"
+  ],
+  "whatsapp-08": [
+   "PreciseLocation"
+  ],
+  "whatsapp-09": [
+   "ApproximateLocation"
+  ],
+  "whatsapp-10": [
+   "CookiesAndTrackers"
+  ],
+  "whatsapp-11": [
+   "UsageActivity",
+   "ServiceImprovement"
+  ],
+  "whatsapp-12": [
+   "SecurityAndFraud"
+  ],
+  "whatsapp-13": [
+   "Marketing"
+  ],
+  "whatsapp-14": [],
+  "whatsapp-15": [
+   "Name",
+   "PhoneNumber",
+   "PhotosAndVideos"
+  ],
+  "whatsapp-16": [
+   "ServiceProviders"
+  ],
+  "whatsapp-17": [
+   "ServiceProviders"
+  ],
+  "whatsapp-18": [
+   "Affiliates"
+  ],
+  "whatsapp-19": [
+   "BusinessTransferRecipients"
+  ],
+  "whatsapp-20": [
+   "RightToDataPortability"
+  ],
+  "whatsapp-21": [
+   "AsLongAsNecessary"
+  ],
+  "whatsapp-22": [
+   "RightToRectification"
+  ],
+  "whatsapp-23": [
+   "RightToErasure"
+  ],
+  "whatsapp-24": [
+   "DeletionAndAnonymisation"
+  ],
+  "whatsapp-25": [
+   "InternationalRecipients"
+  ],
+  "tiktok-01": [
+   "AccountCredentials",
+   "EmailAddress",
+   "PhoneNumber",
+   "PhotosAndVideos",
+   "Age"
+  ],
+  "tiktok-02": [
+   "MessageContent",
+   "CommunicationMetadata"
+  ],
+  "tiktok-03": [
+   "PaymentCardData",
+   "TransactionHistory"
+  ],
+  "tiktok-04": [
+   "AddressBook"
+  ],
+  "tiktok-05": [
+   "GovernmentId",
+   "Age"
+  ],
+  "tiktok-06": [
+   "UsageActivity",
+   "InteractionData",
+   "SearchHistory",
+   "Preferences"
+  ],
+  "tiktok-07": [
+   "Interests",
+   "Gender",
+   "Age"
+  ],
+  "tiktok-08": [
+   "DeviceInformation",
+   "IPAddress",
+   "DeviceIdentifiers"
+  ],
+  "tiktok-09": [
+   "ApproximateLocation",
+   "PreciseLocation"
+  ],
+  "tiktok-10": [
+   "PhotosAndVideos",
+   "FaceData"
+  ],
+  "tiktok-11": [
+   "DeviceIdentifiers",
+   "EmailAddress",
+   "PhoneNumber",
+   "CookiesAndTrackers",
+   "InteractionData"
+  ],
+  "tiktok-12": [
+   "FraudPrevention"
+  ],
+  "tiktok-13": [
+   "AIModelTraining"
+  ],
+  "tiktok-14": [
+   "AnalyticsProviders"
+  ],
+  "tiktok-15": [
+   "ThirdPartySharing"
+  ],
+  "tiktok-16": [
+   "LawEnforcement",
+   "LegalCompliance"
+  ],
+  "tiktok-17": [
+   "EmailAddress",
+   "DirectMarketing",
+   "BusinessPartners"
+  ],
+  "tiktok-18": [
+   "RightOfAccess",
+   "RightToErasure",
+   "RightToRectification",
+   "RightToBeInformed",
+   "RightToComplain"
+  ],
+  "tiktok-19": [
+   "UntilAccountDeletion",
+   "AccountCredentials"
+  ],
+  "tiktok-20": [
+   "ChildrensData"
+  ],
+  "tiktok-21": [
+   "FixedPeriod",
+   "DeletionAndAnonymisation",
+   "IndefiniteRetention",
+   "Analytics"
+  ],
+  "tiktok-22": [
+   "RightToWithdrawConsent",
+   "RightToObject",
+   "RightToRestrictProcessing",
+   "RightToDataPortability"
+  ],
+  "tiktok-23": [
+   "AutomatedDecisionRights"
+  ],
+  "tiktok-24": [
+   "RightToComplain"
+  ],
+  "tiktok-25": [
+   "RightToCompensation"
+  ],
+  "snapchat-01": [
+   "RightOfAccess",
+   "RightToErasure",
+   "RightToRectification",
+   "PrivacyControls"
+  ],
+  "snapchat-02": [
+   "PhoneNumber",
+   "EmailAddress",
+   "PrivacyControls"
+  ],
+  "snapchat-03": [
+   "PrivacyControls"
+  ],
+  "snapchat-04": [
+   "RightToObject"
+  ],
+  "snapchat-05": [
+   "Advertising",
+   "PersonalisedAdvertising",
+   "PrivacyControls"
+  ],
+  "snapchat-06": [
+   "PaymentCardData",
+   "PostalAddress",
+   "TransactionHistory",
+   "PaymentProcessing",
+   "PaymentProviders"
+  ],
+  "snapchat-07": [
+   "UserContent",
+   "PhotosAndVideos",
+   "PreciseLocation",
+   "AIModelTraining"
+  ],
+  "snapchat-08": [
+   "UsageActivity",
+   "InteractionData",
+   "UserContent"
+  ],
+  "snapchat-09": [
+   "DeviceInformation",
+   "AddressBook",
+   "PhotosAndVideos",
+   "VoiceRecordings",
+   "PreciseLocation"
+  ],
+  "snapchat-10": [
+   "FaceData",
+   "Personalisation",
+   "Recommendations"
+  ],
+  "snapchat-11": [
+   "Location",
+   "InferredProfile",
+   "Personalisation",
+   "Advertising"
+  ],
+  "snapchat-12": [],
+  "snapchat-13": [
+   "CookiesAndTrackers",
+   "PersonalisedAdvertising"
+  ],
+  "snapchat-14": [
+   "MessageContent",
+   "AIModelTraining"
+  ],
+  "snapchat-15": [
+   "CommunicationMetadata",
+   "ServiceImprovement"
+  ],
+  "snapchat-16": [
+   "InteractionData",
+   "ResearchAndDevelopment"
+  ],
+  "snapchat-17": [
+   "Age",
+   "SecurityAndFraud"
+  ],
+  "snapchat-18": [
+   "LawEnforcement",
+   "LegalCompliance"
+  ],
+  "snapchat-19": [
+   "OtherUsers"
+  ],
+  "snapchat-20": [
+   "ServiceProviders"
+  ],
+  "snapchat-21": [
+   "DeviceAndTechnical",
+   "FraudPrevention"
+  ],
+  "snapchat-22": [
+   "InternationalRecipients"
+  ],
+  "snapchat-23": [
+   "AsLongAsNecessary"
+  ],
+  "snapchat-24": [
+   "DeletionAndAnonymisation"
+  ],
+  "snapchat-25": [
+   "RightToErasure"
+  ],
+  "x-01": [
+   "AccountCredentials"
+  ],
+  "x-02": [
+   "PaymentCardData"
+  ],
+  "x-03": [
+   "Biometric",
+   "SecurityAndFraud"
+  ],
+  "x-04": [
+   "CommunicationMetadata",
+   "MessageContent"
+  ],
+  "x-05": [
+   "ApproximateLocation",
+   "PreciseLocation",
+   "Advertising"
+  ],
+  "x-06": [
+   "InferredProfile"
+  ],
+  "x-07": [
+   "BrowsingData",
+   "Analytics"
+  ],
+  "x-08": [
+   "DeviceIdentifiers",
+   "Advertising",
+   "AdvertisingPartners"
+  ],
+  "x-09": [
+   "InferredProfile",
+   "AIModelTraining"
+  ],
+  "x-10": [
+   "Name",
+   "OtherUsers"
+  ],
+  "x-11": [
+   "ServiceProviders"
+  ],
+  "x-12": [
+   "ThirdPartySharing"
+  ],
+  "x-13": [
+   "OtherUsers"
+  ],
+  "x-14": [
+   "BusinessTransferRecipients"
+  ],
+  "x-15": [
+   "UntilAccountDeletion"
+  ],
+  "x-16": [
+   "CookiesAndTrackers",
+   "FixedPeriod"
+  ],
+  "x-17": [
+   "IndefiniteRetention"
+  ],
+  "x-18": [
+   "LegalCompliance"
+  ],
+  "x-19": [
+   "RightOfAccess",
+   "RightToRectification"
+  ],
+  "x-20": [
+   "DeletionAndAnonymisation"
+  ],
+  "x-21": [],
+  "x-22": [
+   "InternationalRecipients"
+  ],
+  "x-23": [
+   "ChildrensData"
+  ],
+  "x-24": [
+   "Health"
+  ],
+  "x-25": [
+   "RightToComplain"
+  ],
+  "spotify-01": [
+   "RightToBeInformed"
+  ],
+  "spotify-02": [
+   "RightOfAccess"
+  ],
+  "spotify-03": [
+   "RightToRectification"
+  ],
+  "spotify-04": [
+   "PrivacyControls"
+  ],
+  "spotify-05": [
+   "RightToDataPortability"
+  ],
+  "spotify-06": [
+   "AutomatedDecisionRights"
+  ],
+  "spotify-07": [
+   "RightToWithdrawConsent"
+  ],
+  "spotify-08": [
+   "PersonalisedAdvertising"
+  ],
+  "spotify-09": [
+   "ChildrensData"
+  ],
+  "spotify-10": [
+   "InferredProfile"
+  ],
+  "spotify-11": [
+   "ApproximateLocation"
+  ],
+  "spotify-12": [
+   "VoiceRecordings"
+  ],
+  "spotify-13": [
+   "GovernmentId"
+  ],
+  "spotify-14": [
+   "PreciseLocation",
+   "Personalisation"
+  ],
+  "spotify-15": [
+   "AIModelTraining"
+  ],
+  "spotify-16": [
+   "FraudPrevention"
+  ],
+  "spotify-17": [
+   "SocialConnections"
+  ],
+  "spotify-18": [
+   "AdvertisingPartners",
+   "PersonalisedAdvertising"
+  ],
+  "spotify-19": [
+   "Name",
+   "EmailAddress",
+   "ServiceProvision"
+  ],
+  "spotify-20": [
+   "BusinessTransferRecipients"
+  ],
+  "spotify-21": [
+   "LegalCompliance",
+   "Authorities"
+  ],
+  "spotify-22": [
+   "SearchHistory",
+   "DeletionAndAnonymisation"
+  ],
+  "spotify-23": [
+   "UsageActivity",
+   "ServiceImprovement",
+   "UntilAccountDeletion"
+  ],
+  "spotify-24": [
+   "LegalCompliance",
+   "LegalRetention"
+  ],
+  "spotify-25": [
+   "InternationalRecipients"
+  ],
+  "discord-01": [],
+  "discord-02": [
+   "UserContent",
+   "AIModelTraining",
+   "SecurityAndFraud"
+  ],
+  "discord-03": [
+   "AccountCredentials",
+   "ContactDetails",
+   "Demographics"
+  ],
+  "discord-04": [
+   "UserContent",
+   "DeletionAndAnonymisation"
+  ],
+  "discord-05": [
+   "PaymentCardData",
+   "Financial",
+   "GovernmentId",
+   "ServiceProviders"
+  ],
+  "discord-06": [
+   "SocialConnections",
+   "UserContent",
+   "UsageActivity"
+  ],
+  "discord-07": [
+   "DeviceInformation",
+   "DeviceIdentifiers"
+  ],
+  "discord-08": [
+   "Advertising",
+   "AdMeasurement",
+   "ThirdPartySharing"
+  ],
+  "discord-09": [
+   "InferredProfile",
+   "ThirdPartySharing"
+  ],
+  "discord-10": [
+   "UserContent",
+   "AIModelTraining",
+   "SecurityAndFraud"
+  ],
+  "discord-11": [
+   "AccountManagement",
+   "SecurityAndFraud"
+  ],
+  "discord-12": [
+   "CustomerSupport",
+   "ServiceImprovement"
+  ],
+  "discord-13": [
+   "Marketing",
+   "DirectMarketing",
+   "PrivacyControls"
+  ],
+  "discord-14": [
+   "Health",
+   "SecurityAndFraud"
+  ],
+  "discord-15": [
+   "ServiceProviders",
+   "InternationalRecipients"
+  ],
+  "discord-16": [
+   "PersonalisedAdvertising",
+   "AdvertisingPartners"
+  ],
+  "discord-17": [
+   "LegalCompliance",
+   "LawEnforcement"
+  ],
+  "discord-18": [
+   "Affiliates"
+  ],
+  "discord-19": [
+   "BusinessTransferRecipients"
+  ],
+  "discord-20": [],
+  "discord-21": [
+   "AsLongAsNecessary"
+  ],
+  "discord-22": [
+   "Personalisation",
+   "Recommendations",
+   "Advertising",
+   "PrivacyControls"
+  ],
+  "discord-23": [
+   "RightToErasure"
+  ],
+  "discord-24": [
+   "RightOfAccess"
+  ],
+  "discord-25": [
+   "InternationalRecipients"
+  ],
+  "telegram-01": [
+   "PhoneNumber",
+   "Name"
+  ],
+  "telegram-02": [
+   "Name",
+   "PhotosAndVideos"
+  ],
+  "telegram-03": [],
+  "telegram-04": [
+   "Age",
+   "ServiceProvision"
+  ],
+  "telegram-05": [
+   "EmailAddress",
+   "SecurityAndFraud"
+  ],
+  "telegram-06": [
+   "EmailAddress",
+   "UntilAccountDeletion"
+  ],
+  "telegram-07": [
+   "MessageContent",
+   "PhotosAndVideos"
+  ],
+  "telegram-08": [
+   "DeletionAndAnonymisation"
+  ],
+  "telegram-09": [
+   "TransactionHistory",
+   "AsLongAsNecessary"
+  ],
+  "telegram-10": [
+   "PhoneNumber",
+   "Name",
+   "ServiceProvision"
+  ],
+  "telegram-11": [
+   "AddressBook",
+   "RightToErasure"
+  ],
+  "telegram-12": [
+   "PreciseLocation",
+   "ServiceProvision"
+  ],
+  "telegram-13": [
+   "CookiesAndTrackers",
+   "ServiceProvision"
+  ],
+  "telegram-14": [
+   "AsLongAsNecessary"
+  ],
+  "telegram-15": [
+   "IPAddress",
+   "DeviceInformation",
+   "FixedPeriod"
+  ],
+  "telegram-16": [
+   "MessageContent",
+   "FraudPrevention"
+  ],
+  "telegram-17": [
+   "InteractionData",
+   "Recommendations"
+  ],
+  "telegram-18": [],
+  "telegram-19": [
+   "ApproximateLocation",
+   "Advertising"
+  ],
+  "telegram-20": [
+   "Preferences",
+   "ServiceProvision"
+  ],
+  "telegram-21": [
+   "PaymentCardData",
+   "DeletionAndAnonymisation"
+  ],
+  "telegram-22": [
+   "Affiliates"
+  ],
+  "telegram-23": [
+   "IPAddress",
+   "PhoneNumber",
+   "Authorities",
+   "LegalCompliance"
+  ],
+  "telegram-24": [
+   "VoiceRecordings",
+   "ServiceProviders"
+  ],
+  "telegram-25": [
+   "UntilAccountDeletion",
+   "RightToErasure"
+  ]
+ }
+}

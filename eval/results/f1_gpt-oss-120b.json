@@ -1,0 +1,416 @@
+{
+ "clauses": 175,
+ "categories": 49,
+ "macroF1": 0.704,
+ "microF1": 0.699,
+ "exactMatchRate": 0.3257,
+ "macroF1ByKind": {
+  "DataCategory": 0.7437,
+  "Purpose": 0.5704,
+  "Recipient": 0.7113,
+  "Retention": 0.6603,
+  "UserRight": 0.7701
+ },
+ "unknownPredictions": [],
+ "perCategory": {
+  "Advertising": {
+   "label": "Advertising",
+   "kind": "Purpose",
+   "support": 19,
+   "precision": 0.9091,
+   "recall": 0.5263,
+   "f1": 0.6667
+  },
+  "Affiliates": {
+   "label": "Company group and affiliates",
+   "kind": "Recipient",
+   "support": 6,
+   "precision": 1.0,
+   "recall": 0.5,
+   "f1": 0.6667
+  },
+  "Analytics": {
+   "label": "Analytics and improvement",
+   "kind": "Purpose",
+   "support": 7,
+   "precision": 0.5,
+   "recall": 0.4286,
+   "f1": 0.4615
+  },
+  "AsLongAsNecessary": {
+   "label": "As long as necessary",
+   "kind": "Retention",
+   "support": 4,
+   "precision": 0.8,
+   "recall": 1.0,
+   "f1": 0.8889
+  },
+  "Authorities": {
+   "label": "Government and law enforcement",
+   "kind": "Recipient",
+   "support": 6,
+   "precision": 1.0,
+   "recall": 0.8333,
+   "f1": 0.9091
+  },
+  "AutomatedDecisionRights": {
+   "label": "Rights on automated decisions",
+   "kind": "UserRight",
+   "support": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "Biometric": {
+   "label": "Biometric data",
+   "kind": "DataCategory",
+   "support": 4,
+   "precision": 1.0,
+   "recall": 0.75,
+   "f1": 0.8571
+  },
+  "BusinessTransferRecipients": {
+   "label": "Buyers in business transfers",
+   "kind": "Recipient",
+   "support": 4,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "ChildrensData": {
+   "label": "Children's data",
+   "kind": "DataCategory",
+   "support": 6,
+   "precision": 1.0,
+   "recall": 0.5,
+   "f1": 0.6667
+  },
+  "Communications": {
+   "label": "Messages and communications",
+   "kind": "DataCategory",
+   "support": 21,
+   "precision": 0.9091,
+   "recall": 0.4762,
+   "f1": 0.625
+  },
+  "ContactDetails": {
+   "label": "Contact details",
+   "kind": "DataCategory",
+   "support": 20,
+   "precision": 0.8125,
+   "recall": 0.65,
+   "f1": 0.7222
+  },
+  "DeletionAndAnonymisation": {
+   "label": "Deletion or anonymisation",
+   "kind": "Retention",
+   "support": 14,
+   "precision": 0.75,
+   "recall": 0.4286,
+   "f1": 0.5455
+  },
+  "Demographics": {
+   "label": "Demographics",
+   "kind": "DataCategory",
+   "support": 13,
+   "precision": 1.0,
+   "recall": 0.4615,
+   "f1": 0.6316
+  },
+  "DeviceAndTechnical": {
+   "label": "Device and technical data",
+   "kind": "DataCategory",
+   "support": 13,
+   "precision": 0.9167,
+   "recall": 0.8462,
+   "f1": 0.88
+  },
+  "Financial": {
+   "label": "Financial and payment data",
+   "kind": "DataCategory",
+   "support": 9,
+   "precision": 1.0,
+   "recall": 0.7778,
+   "f1": 0.875
+  },
+  "FixedPeriod": {
+   "label": "Fixed retention period",
+   "kind": "Retention",
+   "support": 8,
+   "precision": 1.0,
+   "recall": 0.5,
+   "f1": 0.6667
+  },
+  "Health": {
+   "label": "Health and fitness",
+   "kind": "DataCategory",
+   "support": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "Identifiers": {
+   "label": "Identifiers",
+   "kind": "DataCategory",
+   "support": 27,
+   "precision": 0.9048,
+   "recall": 0.7037,
+   "f1": 0.7917
+  },
+  "IndefiniteRetention": {
+   "label": "Indefinite retention",
+   "kind": "Retention",
+   "support": 3,
+   "precision": 1.0,
+   "recall": 0.6667,
+   "f1": 0.8
+  },
+  "InferredProfile": {
+   "label": "Interests and inferred profile",
+   "kind": "DataCategory",
+   "support": 9,
+   "precision": 0.625,
+   "recall": 0.5556,
+   "f1": 0.5882
+  },
+  "InternationalRecipients": {
+   "label": "Recipients in other countries",
+   "kind": "Recipient",
+   "support": 6,
+   "precision": 0.8333,
+   "recall": 0.8333,
+   "f1": 0.8333
+  },
+  "LegalCompliance": {
+   "label": "Legal compliance",
+   "kind": "Purpose",
+   "support": 7,
+   "precision": 0.8571,
+   "recall": 0.8571,
+   "f1": 0.8571
+  },
+  "LegalRetention": {
+   "label": "Retention required by law",
+   "kind": "Retention",
+   "support": 5,
+   "precision": 1.0,
+   "recall": 0.2,
+   "f1": 0.3333
+  },
+  "Location": {
+   "label": "Location",
+   "kind": "DataCategory",
+   "support": 11,
+   "precision": 0.9091,
+   "recall": 0.9091,
+   "f1": 0.9091
+  },
+  "Marketing": {
+   "label": "Marketing",
+   "kind": "Purpose",
+   "support": 7,
+   "precision": 1.0,
+   "recall": 0.4286,
+   "f1": 0.6
+  },
+  "OtherUsers": {
+   "label": "Other users and the public",
+   "kind": "Recipient",
+   "support": 9,
+   "precision": 0.6667,
+   "recall": 0.2222,
+   "f1": 0.3333
+  },
+  "Personalisation": {
+   "label": "Personalisation",
+   "kind": "Purpose",
+   "support": 10,
+   "precision": 1.0,
+   "recall": 0.5,
+   "f1": 0.6667
+  },
+  "PrivacyControls": {
+   "label": "Privacy settings and opt-outs",
+   "kind": "UserRight",
+   "support": 14,
+   "precision": 0.8571,
+   "recall": 0.4286,
+   "f1": 0.5714
+  },
+  "ResearchAndDevelopment": {
+   "label": "Research and development",
+   "kind": "Purpose",
+   "support": 9,
+   "precision": 0.75,
+   "recall": 0.6667,
+   "f1": 0.7059
+  },
+  "RightOfAccess": {
+   "label": "Right of access",
+   "kind": "UserRight",
+   "support": 6,
+   "precision": 1.0,
+   "recall": 0.8333,
+   "f1": 0.9091
+  },
+  "RightToBeInformed": {
+   "label": "Right to be informed",
+   "kind": "UserRight",
+   "support": 2,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "RightToCompensation": {
+   "label": "Right to compensation",
+   "kind": "UserRight",
+   "support": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "RightToComplain": {
+   "label": "Right to complain to an authority",
+   "kind": "UserRight",
+   "support": 2,
+   "precision": 0.6667,
+   "recall": 1.0,
+   "f1": 0.8
+  },
+  "RightToDataPortability": {
+   "label": "Right to data portability",
+   "kind": "UserRight",
+   "support": 5,
+   "precision": 1.0,
+   "recall": 0.6,
+   "f1": 0.75
+  },
+  "RightToErasure": {
+   "label": "Right to erasure",
+   "kind": "UserRight",
+   "support": 7,
+   "precision": 0.7143,
+   "recall": 0.7143,
+   "f1": 0.7143
+  },
+  "RightToNotifyRecipients": {
+   "label": "Notification of corrections to recipients",
+   "kind": "UserRight",
+   "support": 1,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "RightToObject": {
+   "label": "Right to object",
+   "kind": "UserRight",
+   "support": 3,
+   "precision": 1.0,
+   "recall": 0.6667,
+   "f1": 0.8
+  },
+  "RightToRectification": {
+   "label": "Right to rectification",
+   "kind": "UserRight",
+   "support": 5,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "RightToRestrictProcessing": {
+   "label": "Right to restrict processing",
+   "kind": "UserRight",
+   "support": 2,
+   "precision": 1.0,
+   "recall": 0.5,
+   "f1": 0.6667
+  },
+  "RightToWithdrawConsent": {
+   "label": "Right to withdraw consent",
+   "kind": "UserRight",
+   "support": 3,
+   "precision": 1.0,
+   "recall": 0.6667,
+   "f1": 0.8
+  },
+  "SaleOfData": {
+   "label": "Selling data",
+   "kind": "Purpose",
+   "support": 4,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "SecurityAndFraud": {
+   "label": "Security and fraud prevention",
+   "kind": "Purpose",
+   "support": 17,
+   "precision": 0.9167,
+   "recall": 0.6471,
+   "f1": 0.7586
+  },
+  "ServiceProviders": {
+   "label": "Service providers",
+   "kind": "Recipient",
+   "support": 10,
+   "precision": 0.7778,
+   "recall": 0.7,
+   "f1": 0.7368
+  },
+  "ServiceProvision": {
+   "label": "Providing the service",
+   "kind": "Purpose",
+   "support": 15,
+   "precision": 0.5556,
+   "recall": 0.3333,
+   "f1": 0.4167
+  },
+  "SocialConnections": {
+   "label": "Contacts and connections",
+   "kind": "DataCategory",
+   "support": 10,
+   "precision": 0.8333,
+   "recall": 0.5,
+   "f1": 0.625
+  },
+  "ThirdPartySharing": {
+   "label": "Third-party sharing",
+   "kind": "Recipient",
+   "support": 12,
+   "precision": 0.625,
+   "recall": 0.4167,
+   "f1": 0.5
+  },
+  "UntilAccountDeletion": {
+   "label": "Until account deletion",
+   "kind": "Retention",
+   "support": 6,
+   "precision": 0.8,
+   "recall": 0.6667,
+   "f1": 0.7273
+  },
+  "UsageActivity": {
+   "label": "Usage and activity",
+   "kind": "DataCategory",
+   "support": 10,
+   "precision": 0.6,
+   "recall": 0.6,
+   "f1": 0.6
+  },
+  "UserContent": {
+   "label": "Photos, videos and user content",
+   "kind": "DataCategory",
+   "support": 13,
+   "precision": 0.6667,
+   "recall": 0.6154,
+   "f1": 0.64
+  }
+ },
+ "target": 0.75,
+ "meetsTarget": false,
+ "model": "openai/gpt-oss-120b",
+ "evaluatedAt": "2026-11-17T15:58:37.622718+00:00",
+ "goldAnnotators": {
+  "ai-draft": 175
+ }
+}
