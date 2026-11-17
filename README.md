@@ -92,8 +92,19 @@ cd backend && python scripts/seed_demo.py --hardhat http://127.0.0.1:8545
 Merkle root of its clause hashes and the block timestamp, and emits `Anchored`. Only the registered
 anchoring key can write (`NotAuthorised` otherwise), each slot can be written once
 (`AlreadyAnchored`), and the owner can rotate the anchoring key (`setAnchorKey`). Full text and
-clauses stay off chain. Measured cost: **~93.9k gas per `anchor()`** (three storage slots; the
-proposal estimated ~70k).
+clauses stay off chain.
+
+**Deployed on Sepolia:** [`0xDF3DB91777037C5416A32B55638acb9F0bFDD930`](https://sepolia.etherscan.io/address/0xDF3DB91777037C5416A32B55638acb9F0bFDD930#code)
+(deploy tx `0x3685d624…0186ce`, block 12155046; details in `contracts/deployments/sepolia.json`).
+
+Measured gas – it differs from the proposal's ~70k estimate:
+
+| | Hardhat (local EVM) | Sepolia (live network; new storage and new accounts cost far more gas there) |
+| --- | --- | --- |
+| `anchor()` – three new storage slots | ~93.9k | ~356k (`eth_estimateGas`) |
+| deployment | 297k | 1.88M |
+
+At ~1 gwei that is about 0.00036 Sepolia ETH per anchored version; the anchoring wallet holds 0.02.
 
 The Merkle tree uses domain-separated SHA-256 (`leaf = H(0x00‖clauseHash)`,
 `node = H(0x01‖left‖right)`, odd node promoted); `GET /api/services/{slug}/versions/{n}/clauses/{pos}/proof`
