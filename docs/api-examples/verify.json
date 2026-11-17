@@ -1,0 +1,17 @@
+{
+  "id": 4,
+  "versionNo": 7,
+  "capturedAt": "2026-10-05T03:00:00Z",
+  "sourceUrl": "https://chatterbox.example/privacy",
+  "docHash": "be5a7e97f76e5406a876d68ecf071f9cd92f0398c5cc01574c96ce7747472c4d",
+  "status": "anchored",
+  "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7",
+  "anchorTx": "0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+  "anchorUrl": "https://sepolia.etherscan.io/tx/0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+  "blockTime": "2026-11-17T12:49:14Z",
+  "clauseRoot": "3c65c8fa42372112a70d50b4f0e27fe56bf593764b43a69fd3948d7094037674",
+  "serviceId": 101,
+  "serviceName": "ChatterBox",
+  "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "chainId": 31337
+}

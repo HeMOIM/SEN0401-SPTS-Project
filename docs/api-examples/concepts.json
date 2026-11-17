@@ -1,0 +1,1820 @@
+[
+  {
+    "id": "Biometric",
+    "iri": "https://w3id.org/clausetrail/concept/Biometric",
+    "label": "Biometric data",
+    "altLabels": [
+      "biometrics",
+      "fingerprint"
+    ],
+    "definition": "Data from physical or behavioural characteristics used to identify a person.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "Biometric",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "FaceData",
+    "iri": "https://w3id.org/clausetrail/concept/FaceData",
+    "label": "Face data",
+    "altLabels": [
+      "face geometry",
+      "face recognition",
+      "facial features"
+    ],
+    "definition": "Facial geometry or face templates.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Biometric",
+    "top": "Biometric",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "ChildrensData",
+    "iri": "https://w3id.org/clausetrail/concept/ChildrensData",
+    "label": "Children's data",
+    "altLabels": [
+      "children",
+      "kids",
+      "minors",
+      "under 13",
+      "under 18"
+    ],
+    "definition": "Data about children or minors using the service.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "ChildrensData",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Communications",
+    "iri": "https://w3id.org/clausetrail/concept/Communications",
+    "label": "Messages and communications",
+    "altLabels": [
+      "chats",
+      "communications",
+      "messages"
+    ],
+    "definition": "Messages and other communications sent through the service.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "Communications",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "CommunicationMetadata",
+    "iri": "https://w3id.org/clausetrail/concept/CommunicationMetadata",
+    "label": "Communication metadata",
+    "altLabels": [
+      "call logs",
+      "message timestamps",
+      "who I message"
+    ],
+    "definition": "Who communicated with whom, when and how often.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Communications",
+    "top": "Communications",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "MessageContent",
+    "iri": "https://w3id.org/clausetrail/concept/MessageContent",
+    "label": "Message content",
+    "altLabels": [
+      "chat content",
+      "content of messages",
+      "private messages"
+    ],
+    "definition": "The content of messages, chats and calls.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Communications",
+    "top": "Communications",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "VoiceRecordings",
+    "iri": "https://w3id.org/clausetrail/concept/VoiceRecordings",
+    "label": "Voice recordings",
+    "altLabels": [
+      "audio recordings",
+      "voice commands",
+      "voice messages"
+    ],
+    "definition": "Recordings of the user's voice.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Communications",
+    "top": "Communications",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "ContactDetails",
+    "iri": "https://w3id.org/clausetrail/concept/ContactDetails",
+    "label": "Contact details",
+    "altLabels": [
+      "contact info",
+      "contact information"
+    ],
+    "definition": "Information used to contact the user.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "ContactDetails",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "EmailAddress",
+    "iri": "https://w3id.org/clausetrail/concept/EmailAddress",
+    "label": "Email address",
+    "altLabels": [
+      "e-mail",
+      "email"
+    ],
+    "definition": "The user's email address.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "ContactDetails",
+    "top": "ContactDetails",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "PhoneNumber",
+    "iri": "https://w3id.org/clausetrail/concept/PhoneNumber",
+    "label": "Phone number",
+    "altLabels": [
+      "mobile number",
+      "telephone number"
+    ],
+    "definition": "The user's phone number.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "ContactDetails",
+    "top": "ContactDetails",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "PostalAddress",
+    "iri": "https://w3id.org/clausetrail/concept/PostalAddress",
+    "label": "Postal address",
+    "altLabels": [
+      "delivery address",
+      "home address",
+      "physical address"
+    ],
+    "definition": "The user's postal or delivery address.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "ContactDetails",
+    "top": "ContactDetails",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Demographics",
+    "iri": "https://w3id.org/clausetrail/concept/Demographics",
+    "label": "Demographics",
+    "altLabels": [
+      "demographic information"
+    ],
+    "definition": "Age, gender and similar demographic attributes.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "Demographics",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Age",
+    "iri": "https://w3id.org/clausetrail/concept/Age",
+    "label": "Age and date of birth",
+    "altLabels": [
+      "age",
+      "birthday",
+      "date of birth"
+    ],
+    "definition": "The user's age or date of birth.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Demographics",
+    "top": "Demographics",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Gender",
+    "iri": "https://w3id.org/clausetrail/concept/Gender",
+    "label": "Gender",
+    "altLabels": [
+      "sex"
+    ],
+    "definition": "The user's gender.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Demographics",
+    "top": "Demographics",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "DeviceAndTechnical",
+    "iri": "https://w3id.org/clausetrail/concept/DeviceAndTechnical",
+    "label": "Device and technical data",
+    "altLabels": [
+      "device data",
+      "technical data"
+    ],
+    "definition": "Information about the user's device, browser and connection.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "DeviceAndTechnical",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "BrowsingData",
+    "iri": "https://w3id.org/clausetrail/concept/BrowsingData",
+    "label": "Browsing data",
+    "altLabels": [
+      "browsing history",
+      "referrer",
+      "websites visited"
+    ],
+    "definition": "Information about websites and pages the user visits.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "DeviceAndTechnical",
+    "top": "DeviceAndTechnical",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "CookiesAndTrackers",
+    "iri": "https://w3id.org/clausetrail/concept/CookiesAndTrackers",
+    "label": "Cookies and trackers",
+    "altLabels": [
+      "SDKs",
+      "cookies",
+      "pixels",
+      "tracking technologies",
+      "web beacons"
+    ],
+    "definition": "Cookies, pixels, SDKs and similar tracking technologies.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "DeviceAndTechnical",
+    "top": "DeviceAndTechnical",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "DeviceInformation",
+    "iri": "https://w3id.org/clausetrail/concept/DeviceInformation",
+    "label": "Device information",
+    "altLabels": [
+      "app build number",
+      "battery",
+      "device model",
+      "operating system",
+      "signal strength"
+    ],
+    "definition": "Hardware and software attributes of the user's device.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "DeviceAndTechnical",
+    "top": "DeviceAndTechnical",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Financial",
+    "iri": "https://w3id.org/clausetrail/concept/Financial",
+    "label": "Financial and payment data",
+    "altLabels": [
+      "billing",
+      "financial information",
+      "payment data"
+    ],
+    "definition": "Payment and financial information.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "Financial",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "PaymentCardData",
+    "iri": "https://w3id.org/clausetrail/concept/PaymentCardData",
+    "label": "Payment card data",
+    "altLabels": [
+      "card number",
+      "credit card",
+      "debit card"
+    ],
+    "definition": "Payment card numbers and related details.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Financial",
+    "top": "Financial",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "TransactionHistory",
+    "iri": "https://w3id.org/clausetrail/concept/TransactionHistory",
+    "label": "Transaction history",
+    "altLabels": [
+      "orders",
+      "purchase history",
+      "purchases"
+    ],
+    "definition": "Records of purchases and transactions.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Financial",
+    "top": "Financial",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Health",
+    "iri": "https://w3id.org/clausetrail/concept/Health",
+    "label": "Health and fitness",
+    "altLabels": [
+      "fitness",
+      "health data",
+      "medical information"
+    ],
+    "definition": "Information about physical or mental health and fitness.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "Health",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Identifiers",
+    "iri": "https://w3id.org/clausetrail/concept/Identifiers",
+    "label": "Identifiers",
+    "altLabels": [
+      "identifying information",
+      "identity"
+    ],
+    "definition": "Data that identifies the user or their account.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "Identifiers",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "AccountCredentials",
+    "iri": "https://w3id.org/clausetrail/concept/AccountCredentials",
+    "label": "Account credentials",
+    "altLabels": [
+      "login details",
+      "password",
+      "username"
+    ],
+    "definition": "Usernames, passwords and other login information.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Identifiers",
+    "top": "Identifiers",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "DeviceIdentifiers",
+    "iri": "https://w3id.org/clausetrail/concept/DeviceIdentifiers",
+    "label": "Device identifiers",
+    "altLabels": [
+      "IDFA",
+      "advertising ID",
+      "device ID",
+      "unique identifiers"
+    ],
+    "definition": "Identifiers tied to the user's device such as advertising IDs.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Identifiers",
+    "top": "Identifiers",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "GovernmentId",
+    "iri": "https://w3id.org/clausetrail/concept/GovernmentId",
+    "label": "Government ID",
+    "altLabels": [
+      "ID card",
+      "identity document",
+      "national ID",
+      "passport"
+    ],
+    "definition": "Official identity documents and numbers.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Identifiers",
+    "top": "Identifiers",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "IPAddress",
+    "iri": "https://w3id.org/clausetrail/concept/IPAddress",
+    "label": "IP address",
+    "altLabels": [
+      "IP"
+    ],
+    "definition": "The IP address the user connects from.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Identifiers",
+    "top": "Identifiers",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Name",
+    "iri": "https://w3id.org/clausetrail/concept/Name",
+    "label": "Name",
+    "altLabels": [
+      "full name",
+      "real name"
+    ],
+    "definition": "The user's name.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Identifiers",
+    "top": "Identifiers",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "InferredProfile",
+    "iri": "https://w3id.org/clausetrail/concept/InferredProfile",
+    "label": "Interests and inferred profile",
+    "altLabels": [
+      "inferences",
+      "interests",
+      "profile"
+    ],
+    "definition": "Interests, preferences and characteristics inferred about the user.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "InferredProfile",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Interests",
+    "iri": "https://w3id.org/clausetrail/concept/Interests",
+    "label": "Interests",
+    "altLabels": [
+      "hobbies",
+      "topics I like"
+    ],
+    "definition": "Topics and things the user is interested in.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "InferredProfile",
+    "top": "InferredProfile",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Preferences",
+    "iri": "https://w3id.org/clausetrail/concept/Preferences",
+    "label": "Preferences",
+    "altLabels": [
+      "language preference",
+      "settings"
+    ],
+    "definition": "Choices and preferences the user has expressed or that were inferred.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "InferredProfile",
+    "top": "InferredProfile",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Location",
+    "iri": "https://w3id.org/clausetrail/concept/Location",
+    "label": "Location",
+    "altLabels": [
+      "geolocation",
+      "location data",
+      "where I am",
+      "whereabouts"
+    ],
+    "definition": "Information about where the user or their device is.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "Location",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "ApproximateLocation",
+    "iri": "https://w3id.org/clausetrail/concept/ApproximateLocation",
+    "label": "Approximate location",
+    "altLabels": [
+      "city-level location",
+      "coarse location",
+      "location from IP address",
+      "region"
+    ],
+    "definition": "Coarse location such as city or region, often derived from the IP address.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Location",
+    "top": "Location",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "LocationHistory",
+    "iri": "https://w3id.org/clausetrail/concept/LocationHistory",
+    "label": "Location history",
+    "altLabels": [
+      "movement history",
+      "places visited",
+      "travel history"
+    ],
+    "definition": "A record of places the user has been over time.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Location",
+    "top": "Location",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "PreciseLocation",
+    "iri": "https://w3id.org/clausetrail/concept/PreciseLocation",
+    "label": "Precise location",
+    "altLabels": [
+      "GPS coordinates",
+      "GPS location",
+      "exact location"
+    ],
+    "definition": "Location precise enough to identify a specific address or place, e.g. GPS coordinates.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "Location",
+    "top": "Location",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "SocialConnections",
+    "iri": "https://w3id.org/clausetrail/concept/SocialConnections",
+    "label": "Contacts and connections",
+    "altLabels": [
+      "connections",
+      "social graph"
+    ],
+    "definition": "Information about the people the user knows or interacts with.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "SocialConnections",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "AddressBook",
+    "iri": "https://w3id.org/clausetrail/concept/AddressBook",
+    "label": "Address book contacts",
+    "altLabels": [
+      "address book",
+      "contact list",
+      "contacts",
+      "phone contacts"
+    ],
+    "definition": "Entries of the user's device address book uploaded to or read by the service.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "SocialConnections",
+    "top": "SocialConnections",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "FriendsAndFollowers",
+    "iri": "https://w3id.org/clausetrail/concept/FriendsAndFollowers",
+    "label": "Friends and followers",
+    "altLabels": [
+      "followers",
+      "following",
+      "friends"
+    ],
+    "definition": "The user's friends, followers or accounts they follow on the service.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "SocialConnections",
+    "top": "SocialConnections",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "SpecialCategory",
+    "iri": "https://w3id.org/clausetrail/concept/SpecialCategory",
+    "label": "Special category data",
+    "altLabels": [
+      "ethnic origin",
+      "political opinions",
+      "religious beliefs",
+      "sensitive data",
+      "sexual orientation"
+    ],
+    "definition": "Data revealing ethnic origin, political opinions, religious beliefs, sexual orientation and similar sensitive characteristics.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "SpecialCategory",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "UsageActivity",
+    "iri": "https://w3id.org/clausetrail/concept/UsageActivity",
+    "label": "Usage and activity",
+    "altLabels": [
+      "activity",
+      "how I use the app",
+      "interactions",
+      "usage data"
+    ],
+    "definition": "How the user uses the service: features used, content viewed, interactions.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "UsageActivity",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "InteractionData",
+    "iri": "https://w3id.org/clausetrail/concept/InteractionData",
+    "label": "Interaction data",
+    "altLabels": [
+      "clicks",
+      "likes",
+      "listening history",
+      "views",
+      "watch history"
+    ],
+    "definition": "Likes, clicks, views and similar interactions with content.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "UsageActivity",
+    "top": "UsageActivity",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "SearchHistory",
+    "iri": "https://w3id.org/clausetrail/concept/SearchHistory",
+    "label": "Search history",
+    "altLabels": [
+      "search queries",
+      "searches"
+    ],
+    "definition": "Search queries entered in the service.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "UsageActivity",
+    "top": "UsageActivity",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "UserContent",
+    "iri": "https://w3id.org/clausetrail/concept/UserContent",
+    "label": "Photos, videos and user content",
+    "altLabels": [
+      "posts",
+      "uploads",
+      "user content"
+    ],
+    "definition": "Content the user creates or uploads.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": null,
+    "top": "UserContent",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "PhotosAndVideos",
+    "iri": "https://w3id.org/clausetrail/concept/PhotosAndVideos",
+    "label": "Photos and videos",
+    "altLabels": [
+      "camera roll",
+      "photos",
+      "pictures",
+      "videos"
+    ],
+    "definition": "Photos and videos the user takes, uploads or shares.",
+    "kind": "DataCategory",
+    "kindLabel": "Data category",
+    "scheme": "DataCategories",
+    "broader": "UserContent",
+    "top": "UserContent",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Advertising",
+    "iri": "https://w3id.org/clausetrail/concept/Advertising",
+    "label": "Advertising",
+    "altLabels": [
+      "ads",
+      "advertisements",
+      "sponsored content"
+    ],
+    "definition": "Showing advertisements.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": null,
+    "top": "Advertising",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "AdMeasurement",
+    "iri": "https://w3id.org/clausetrail/concept/AdMeasurement",
+    "label": "Ad measurement",
+    "altLabels": [
+      "ad performance",
+      "attribution",
+      "conversion tracking"
+    ],
+    "definition": "Measuring the reach and effectiveness of ads.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": "Advertising",
+    "top": "Advertising",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "PersonalisedAdvertising",
+    "iri": "https://w3id.org/clausetrail/concept/PersonalisedAdvertising",
+    "label": "Personalised advertising",
+    "altLabels": [
+      "behavioural advertising",
+      "interest-based ads",
+      "personalised ads",
+      "targeted ads"
+    ],
+    "definition": "Selecting ads based on data about the user.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": "Advertising",
+    "top": "Advertising",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Analytics",
+    "iri": "https://w3id.org/clausetrail/concept/Analytics",
+    "label": "Analytics and improvement",
+    "altLabels": [
+      "analytics",
+      "improve the service",
+      "statistics"
+    ],
+    "definition": "Analysing usage to understand and improve the service.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": null,
+    "top": "Analytics",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "ServiceImprovement",
+    "iri": "https://w3id.org/clausetrail/concept/ServiceImprovement",
+    "label": "Service improvement",
+    "altLabels": [
+      "develop new features",
+      "improve products"
+    ],
+    "definition": "Improving existing features and developing new ones.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": "Analytics",
+    "top": "Analytics",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "LegalCompliance",
+    "iri": "https://w3id.org/clausetrail/concept/LegalCompliance",
+    "label": "Legal compliance",
+    "altLabels": [
+      "comply with law",
+      "legal obligations",
+      "legal requests"
+    ],
+    "definition": "Complying with laws, regulations and legal requests.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": null,
+    "top": "LegalCompliance",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Marketing",
+    "iri": "https://w3id.org/clausetrail/concept/Marketing",
+    "label": "Marketing",
+    "altLabels": [
+      "promotional",
+      "promotions"
+    ],
+    "definition": "Promoting the company's products and services.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": null,
+    "top": "Marketing",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "DirectMarketing",
+    "iri": "https://w3id.org/clausetrail/concept/DirectMarketing",
+    "label": "Direct marketing",
+    "altLabels": [
+      "marketing emails",
+      "newsletters",
+      "promotional messages"
+    ],
+    "definition": "Sending marketing messages directly to the user.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": "Marketing",
+    "top": "Marketing",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Personalisation",
+    "iri": "https://w3id.org/clausetrail/concept/Personalisation",
+    "label": "Personalisation",
+    "altLabels": [
+      "customise",
+      "personalise",
+      "tailored experience"
+    ],
+    "definition": "Tailoring the service to the user.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": null,
+    "top": "Personalisation",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Recommendations",
+    "iri": "https://w3id.org/clausetrail/concept/Recommendations",
+    "label": "Recommendations",
+    "altLabels": [
+      "feed ranking",
+      "recommended content",
+      "suggestions"
+    ],
+    "definition": "Recommending content, products or people to the user.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": "Personalisation",
+    "top": "Personalisation",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "ResearchAndDevelopment",
+    "iri": "https://w3id.org/clausetrail/concept/ResearchAndDevelopment",
+    "label": "Research and development",
+    "altLabels": [
+      "R&D",
+      "research"
+    ],
+    "definition": "Research and development activities.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": null,
+    "top": "ResearchAndDevelopment",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "AIModelTraining",
+    "iri": "https://w3id.org/clausetrail/concept/AIModelTraining",
+    "label": "Training AI models",
+    "altLabels": [
+      "artificial intelligence",
+      "generative AI",
+      "machine learning",
+      "train AI"
+    ],
+    "definition": "Using data to train or improve artificial-intelligence and machine-learning models.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": "ResearchAndDevelopment",
+    "top": "ResearchAndDevelopment",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "SaleOfData",
+    "iri": "https://w3id.org/clausetrail/concept/SaleOfData",
+    "label": "Selling data",
+    "altLabels": [
+      "data sale",
+      "sale of personal information",
+      "sell my data"
+    ],
+    "definition": "Selling or exchanging personal data for value.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": null,
+    "top": "SaleOfData",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "SecurityAndFraud",
+    "iri": "https://w3id.org/clausetrail/concept/SecurityAndFraud",
+    "label": "Security and fraud prevention",
+    "altLabels": [
+      "abuse",
+      "integrity",
+      "safety",
+      "security"
+    ],
+    "definition": "Keeping the service and its users secure.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": null,
+    "top": "SecurityAndFraud",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "FraudPrevention",
+    "iri": "https://w3id.org/clausetrail/concept/FraudPrevention",
+    "label": "Fraud prevention",
+    "altLabels": [
+      "fake accounts",
+      "fraud",
+      "spam"
+    ],
+    "definition": "Detecting and preventing fraud, spam and abuse.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": "SecurityAndFraud",
+    "top": "SecurityAndFraud",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "ServiceProvision",
+    "iri": "https://w3id.org/clausetrail/concept/ServiceProvision",
+    "label": "Providing the service",
+    "altLabels": [
+      "operate the service",
+      "to provide the service"
+    ],
+    "definition": "Processing needed to deliver and operate the service.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": null,
+    "top": "ServiceProvision",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "AccountManagement",
+    "iri": "https://w3id.org/clausetrail/concept/AccountManagement",
+    "label": "Account management",
+    "altLabels": [
+      "account",
+      "registration",
+      "sign up"
+    ],
+    "definition": "Creating and managing the user's account.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": "ServiceProvision",
+    "top": "ServiceProvision",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "CustomerSupport",
+    "iri": "https://w3id.org/clausetrail/concept/CustomerSupport",
+    "label": "Customer support",
+    "altLabels": [
+      "help requests",
+      "support"
+    ],
+    "definition": "Answering the user's questions and support requests.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": "ServiceProvision",
+    "top": "ServiceProvision",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "PaymentProcessing",
+    "iri": "https://w3id.org/clausetrail/concept/PaymentProcessing",
+    "label": "Payment processing",
+    "altLabels": [
+      "billing",
+      "payments",
+      "subscriptions"
+    ],
+    "definition": "Processing payments and subscriptions.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": "ServiceProvision",
+    "top": "ServiceProvision",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "ServiceCommunications",
+    "iri": "https://w3id.org/clausetrail/concept/ServiceCommunications",
+    "label": "Service communications",
+    "altLabels": [
+      "notifications",
+      "service messages"
+    ],
+    "definition": "Sending the user service-related messages and notifications.",
+    "kind": "Purpose",
+    "kindLabel": "Purpose",
+    "scheme": "Purposes",
+    "broader": "ServiceProvision",
+    "top": "ServiceProvision",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Affiliates",
+    "iri": "https://w3id.org/clausetrail/concept/Affiliates",
+    "label": "Company group and affiliates",
+    "altLabels": [
+      "Meta companies",
+      "affiliates",
+      "group companies",
+      "parent company",
+      "subsidiaries"
+    ],
+    "definition": "Other companies in the same corporate group.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": null,
+    "top": "Affiliates",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "Authorities",
+    "iri": "https://w3id.org/clausetrail/concept/Authorities",
+    "label": "Government and law enforcement",
+    "altLabels": [
+      "authorities",
+      "courts",
+      "government",
+      "regulators"
+    ],
+    "definition": "Public authorities, regulators and courts.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": null,
+    "top": "Authorities",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "LawEnforcement",
+    "iri": "https://w3id.org/clausetrail/concept/LawEnforcement",
+    "label": "Law enforcement",
+    "altLabels": [
+      "law enforcement requests",
+      "police"
+    ],
+    "definition": "Police and other law-enforcement agencies.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": "Authorities",
+    "top": "Authorities",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "BusinessTransferRecipients",
+    "iri": "https://w3id.org/clausetrail/concept/BusinessTransferRecipients",
+    "label": "Buyers in business transfers",
+    "altLabels": [
+      "acquisition",
+      "buyer",
+      "merger",
+      "sale of the company"
+    ],
+    "definition": "Buyers or successors in a merger, acquisition or sale of assets.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": null,
+    "top": "BusinessTransferRecipients",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "InternationalRecipients",
+    "iri": "https://w3id.org/clausetrail/concept/InternationalRecipients",
+    "label": "Recipients in other countries",
+    "altLabels": [
+      "abroad",
+      "cross-border",
+      "international transfers",
+      "transfer outside"
+    ],
+    "definition": "Recipients located in another country than the user.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": null,
+    "top": "InternationalRecipients",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "OtherUsers",
+    "iri": "https://w3id.org/clausetrail/concept/OtherUsers",
+    "label": "Other users and the public",
+    "altLabels": [
+      "everyone",
+      "other users",
+      "public",
+      "publicly visible"
+    ],
+    "definition": "Other users of the service or the general public.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": null,
+    "top": "OtherUsers",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "ServiceProviders",
+    "iri": "https://w3id.org/clausetrail/concept/ServiceProviders",
+    "label": "Service providers",
+    "altLabels": [
+      "contractors",
+      "processors",
+      "suppliers",
+      "vendors"
+    ],
+    "definition": "Companies that process data on the service's behalf.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": null,
+    "top": "ServiceProviders",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "AnalyticsProviders",
+    "iri": "https://w3id.org/clausetrail/concept/AnalyticsProviders",
+    "label": "Analytics providers",
+    "altLabels": [
+      "analytics companies",
+      "measurement partners"
+    ],
+    "definition": "Companies that provide analytics and measurement.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": "ServiceProviders",
+    "top": "ServiceProviders",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "PaymentProviders",
+    "iri": "https://w3id.org/clausetrail/concept/PaymentProviders",
+    "label": "Payment providers",
+    "altLabels": [
+      "banks",
+      "payment processors"
+    ],
+    "definition": "Companies that process payments for the service.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": "ServiceProviders",
+    "top": "ServiceProviders",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "ThirdPartySharing",
+    "iri": "https://w3id.org/clausetrail/concept/ThirdPartySharing",
+    "label": "Third-party sharing",
+    "altLabels": [
+      "disclose to third parties",
+      "share with others",
+      "shared with partners",
+      "third parties"
+    ],
+    "definition": "Disclosure to companies outside the service's own company group.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": null,
+    "top": "ThirdPartySharing",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "AdvertisingPartners",
+    "iri": "https://w3id.org/clausetrail/concept/AdvertisingPartners",
+    "label": "Advertising partners",
+    "altLabels": [
+      "ad networks",
+      "ad partners",
+      "advertisers"
+    ],
+    "definition": "Advertisers and advertising networks.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": "ThirdPartySharing",
+    "top": "ThirdPartySharing",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "BusinessPartners",
+    "iri": "https://w3id.org/clausetrail/concept/BusinessPartners",
+    "label": "Business partners",
+    "altLabels": [
+      "integrations",
+      "partners",
+      "third-party apps"
+    ],
+    "definition": "Partners and integrated third-party apps.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": "ThirdPartySharing",
+    "top": "ThirdPartySharing",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "DataBrokers",
+    "iri": "https://w3id.org/clausetrail/concept/DataBrokers",
+    "label": "Data brokers",
+    "altLabels": [
+      "data buyers",
+      "data resellers"
+    ],
+    "definition": "Companies that buy, aggregate or resell personal data.",
+    "kind": "Recipient",
+    "kindLabel": "Recipient",
+    "scheme": "Recipients",
+    "broader": "ThirdPartySharing",
+    "top": "ThirdPartySharing",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "AsLongAsNecessary",
+    "iri": "https://w3id.org/clausetrail/concept/AsLongAsNecessary",
+    "label": "As long as necessary",
+    "altLabels": [
+      "as long as needed",
+      "for as long as necessary"
+    ],
+    "definition": "Data is kept for as long as needed for the stated purposes, without a fixed period.",
+    "kind": "Retention",
+    "kindLabel": "Retention",
+    "scheme": "RetentionPeriods",
+    "broader": null,
+    "top": "AsLongAsNecessary",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "DeletionAndAnonymisation",
+    "iri": "https://w3id.org/clausetrail/concept/DeletionAndAnonymisation",
+    "label": "Deletion or anonymisation",
+    "altLabels": [
+      "aggregated",
+      "anonymised",
+      "de-identified",
+      "deleted"
+    ],
+    "definition": "How and when data is deleted, anonymised or aggregated.",
+    "kind": "Retention",
+    "kindLabel": "Retention",
+    "scheme": "RetentionPeriods",
+    "broader": null,
+    "top": "DeletionAndAnonymisation",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "FixedPeriod",
+    "iri": "https://w3id.org/clausetrail/concept/FixedPeriod",
+    "label": "Fixed retention period",
+    "altLabels": [
+      "days",
+      "months",
+      "retention period",
+      "years"
+    ],
+    "definition": "Data is kept for a stated period such as 90 days or 3 years.",
+    "kind": "Retention",
+    "kindLabel": "Retention",
+    "scheme": "RetentionPeriods",
+    "broader": null,
+    "top": "FixedPeriod",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "IndefiniteRetention",
+    "iri": "https://w3id.org/clausetrail/concept/IndefiniteRetention",
+    "label": "Indefinite retention",
+    "altLabels": [
+      "forever",
+      "indefinitely",
+      "permanently"
+    ],
+    "definition": "Data may be kept without any end.",
+    "kind": "Retention",
+    "kindLabel": "Retention",
+    "scheme": "RetentionPeriods",
+    "broader": null,
+    "top": "IndefiniteRetention",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "LegalRetention",
+    "iri": "https://w3id.org/clausetrail/concept/LegalRetention",
+    "label": "Retention required by law",
+    "altLabels": [
+      "legal retention",
+      "required by law to keep"
+    ],
+    "definition": "Data is kept because a law requires it.",
+    "kind": "Retention",
+    "kindLabel": "Retention",
+    "scheme": "RetentionPeriods",
+    "broader": null,
+    "top": "LegalRetention",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "UntilAccountDeletion",
+    "iri": "https://w3id.org/clausetrail/concept/UntilAccountDeletion",
+    "label": "Until account deletion",
+    "altLabels": [
+      "until I delete my account",
+      "while my account is active"
+    ],
+    "definition": "Data is kept while the account exists and deleted after the account is closed.",
+    "kind": "Retention",
+    "kindLabel": "Retention",
+    "scheme": "RetentionPeriods",
+    "broader": null,
+    "top": "UntilAccountDeletion",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "AutomatedDecisionRights",
+    "iri": "https://w3id.org/clausetrail/concept/AutomatedDecisionRights",
+    "label": "Rights on automated decisions",
+    "altLabels": [
+      "automated decision",
+      "human review",
+      "profiling decisions"
+    ],
+    "definition": "The user can object to or contest decisions made solely by automated means.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "AutomatedDecisionRights",
+    "deprecated": false,
+    "kvkk": "KVKK Art. 11(1)(g)",
+    "gdpr": "GDPR Art. 22"
+  },
+  {
+    "id": "PrivacyControls",
+    "iri": "https://w3id.org/clausetrail/concept/PrivacyControls",
+    "label": "Privacy settings and opt-outs",
+    "altLabels": [
+      "choices",
+      "opt out",
+      "privacy controls",
+      "settings",
+      "turn off"
+    ],
+    "definition": "Settings and opt-outs the service offers, such as turning off location or ad personalisation.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "PrivacyControls",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": null
+  },
+  {
+    "id": "RightOfAccess",
+    "iri": "https://w3id.org/clausetrail/concept/RightOfAccess",
+    "label": "Right of access",
+    "altLabels": [
+      "access my data",
+      "copy of my data",
+      "download my data"
+    ],
+    "definition": "The user can learn whether their data is processed and obtain a copy.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "RightOfAccess",
+    "deprecated": false,
+    "kvkk": "KVKK Art. 11(1)(a), 11(1)(b)",
+    "gdpr": "GDPR Art. 15"
+  },
+  {
+    "id": "RightToBeInformed",
+    "iri": "https://w3id.org/clausetrail/concept/RightToBeInformed",
+    "label": "Right to be informed",
+    "altLabels": [
+      "know the purpose",
+      "know who receives my data"
+    ],
+    "definition": "The user can learn the purposes of processing and the recipients of their data.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "RightToBeInformed",
+    "deprecated": false,
+    "kvkk": "KVKK Art. 11(1)(c), 11(1)(\u00e7)",
+    "gdpr": "GDPR Art. 13-14"
+  },
+  {
+    "id": "RightToCompensation",
+    "iri": "https://w3id.org/clausetrail/concept/RightToCompensation",
+    "label": "Right to compensation",
+    "altLabels": [
+      "compensation",
+      "damages"
+    ],
+    "definition": "The user can claim compensation for damage caused by unlawful processing.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "RightToCompensation",
+    "deprecated": false,
+    "kvkk": "KVKK Art. 11(1)(\u011f)",
+    "gdpr": "GDPR Art. 82"
+  },
+  {
+    "id": "RightToComplain",
+    "iri": "https://w3id.org/clausetrail/concept/RightToComplain",
+    "label": "Right to complain to an authority",
+    "altLabels": [
+      "KVKK Board",
+      "complaint",
+      "data protection authority"
+    ],
+    "definition": "The user can complain to a data protection authority.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "RightToComplain",
+    "deprecated": false,
+    "kvkk": "KVKK Art. 14",
+    "gdpr": "GDPR Art. 77"
+  },
+  {
+    "id": "RightToDataPortability",
+    "iri": "https://w3id.org/clausetrail/concept/RightToDataPortability",
+    "label": "Right to data portability",
+    "altLabels": [
+      "export my data",
+      "portability",
+      "transfer my data"
+    ],
+    "definition": "The user can receive their data in a portable format or have it moved to another service.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "RightToDataPortability",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": "GDPR Art. 20"
+  },
+  {
+    "id": "RightToErasure",
+    "iri": "https://w3id.org/clausetrail/concept/RightToErasure",
+    "label": "Right to erasure",
+    "altLabels": [
+      "delete my data",
+      "deletion request",
+      "right to be forgotten"
+    ],
+    "definition": "The user can have their data deleted.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "RightToErasure",
+    "deprecated": false,
+    "kvkk": "KVKK Art. 11(1)(e)",
+    "gdpr": "GDPR Art. 17"
+  },
+  {
+    "id": "RightToNotifyRecipients",
+    "iri": "https://w3id.org/clausetrail/concept/RightToNotifyRecipients",
+    "label": "Notification of corrections to recipients",
+    "altLabels": [
+      "inform third parties of deletion"
+    ],
+    "definition": "Corrections or deletions are passed on to the parties the data was shared with.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "RightToNotifyRecipients",
+    "deprecated": false,
+    "kvkk": "KVKK Art. 11(1)(f)",
+    "gdpr": "GDPR Art. 19"
+  },
+  {
+    "id": "RightToObject",
+    "iri": "https://w3id.org/clausetrail/concept/RightToObject",
+    "label": "Right to object",
+    "altLabels": [
+      "object",
+      "opt out of processing"
+    ],
+    "definition": "The user can object to processing, for example for marketing.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "RightToObject",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": "GDPR Art. 21"
+  },
+  {
+    "id": "RightToRectification",
+    "iri": "https://w3id.org/clausetrail/concept/RightToRectification",
+    "label": "Right to rectification",
+    "altLabels": [
+      "correct my data",
+      "update my data"
+    ],
+    "definition": "The user can have inaccurate data corrected.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "RightToRectification",
+    "deprecated": false,
+    "kvkk": "KVKK Art. 11(1)(d)",
+    "gdpr": "GDPR Art. 16"
+  },
+  {
+    "id": "RightToRestrictProcessing",
+    "iri": "https://w3id.org/clausetrail/concept/RightToRestrictProcessing",
+    "label": "Right to restrict processing",
+    "altLabels": [
+      "limit processing",
+      "restrict use"
+    ],
+    "definition": "The user can have processing of their data limited.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "RightToRestrictProcessing",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": "GDPR Art. 18"
+  },
+  {
+    "id": "RightToWithdrawConsent",
+    "iri": "https://w3id.org/clausetrail/concept/RightToWithdrawConsent",
+    "label": "Right to withdraw consent",
+    "altLabels": [
+      "revoke consent",
+      "withdraw consent"
+    ],
+    "definition": "The user can withdraw consent they gave earlier.",
+    "kind": "UserRight",
+    "kindLabel": "User right",
+    "scheme": "UserRights",
+    "broader": null,
+    "top": "RightToWithdrawConsent",
+    "deprecated": false,
+    "kvkk": null,
+    "gdpr": "GDPR Art. 7(3)"
+  }
+]

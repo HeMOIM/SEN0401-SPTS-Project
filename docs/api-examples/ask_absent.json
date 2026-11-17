@@ -1,0 +1,41 @@
+{
+  "questionId": 2,
+  "service": "quickbite",
+  "question": "Did they start reading my contacts?",
+  "answer": "No supported change found",
+  "supported": false,
+  "sentences": [],
+  "changes": [],
+  "versions": [
+    {
+      "versionNo": 1,
+      "sourceUrl": "https://quickbite.example/privacy",
+      "capturedAt": "2026-01-01T03:00:00Z",
+      "docHash": "c2f8c77e136ed0ecd0498ee17b2344bd0865e56741f17fdfb99b28eeba48f390",
+      "status": "anchored",
+      "anchorTx": "0x4615d4868246031f3a78a187d9d1accc76b01187ff7b1df8b61b3844273fd8c0",
+      "anchorUrl": "https://sepolia.etherscan.io/tx/0x4615d4868246031f3a78a187d9d1accc76b01187ff7b1df8b61b3844273fd8c0",
+      "blockTime": "2026-11-17T12:49:15Z"
+    },
+    {
+      "versionNo": 2,
+      "sourceUrl": "https://quickbite.example/privacy",
+      "capturedAt": "2026-02-01T03:00:00Z",
+      "docHash": "69bc2246d785b55d2ab06e3f834af0dbfdca7298dcef23f37cb31b3e85713b17",
+      "status": "anchored",
+      "anchorTx": "0xbc2841d558479b330325797dad146fcf63ba43bb6d5655269e1aece027d376e5",
+      "anchorUrl": "https://sepolia.etherscan.io/tx/0xbc2841d558479b330325797dad146fcf63ba43bb6d5655269e1aece027d376e5",
+      "blockTime": "2026-11-17T12:49:16Z"
+    }
+  ],
+  "matchedConcepts": [
+    {
+      "id": "AddressBook",
+      "label": "Address book contacts"
+    }
+  ],
+  "generatedBy": "none",
+  "latencyMs": 118,
+  "disclaimer": "ClauseTrail reports what a service's published terms say and how they changed. It is not legal advice and does not say whether any practice is lawful.",
+  "serviceName": "QuickBite"
+}

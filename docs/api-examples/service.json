@@ -1,0 +1,126 @@
+{
+  "slug": "chatterbox",
+  "name": "ChatterBox",
+  "category": "Messaging",
+  "active": true,
+  "serviceId": 101,
+  "policyUrls": [
+    "https://chatterbox.example/privacy",
+    "https://chatterbox.example/terms"
+  ],
+  "iri": "https://w3id.org/clausetrail/id/service/chatterbox",
+  "timeline": [
+    {
+      "id": 1,
+      "versionNo": 4,
+      "capturedAt": "2026-05-02T03:00:00Z",
+      "sourceUrl": "https://chatterbox.example/privacy",
+      "docHash": "699940a4bb69424434a0e3604f4355ae7c58eb0a1609f31d61aa05f728590306",
+      "status": "anchored",
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/4",
+      "anchorTx": "0x33ec6835f8cd8602c77cd75a3a4e68280cb2b5f72c572ce968014b4a52a31023",
+      "anchorUrl": "https://sepolia.etherscan.io/tx/0x33ec6835f8cd8602c77cd75a3a4e68280cb2b5f72c572ce968014b4a52a31023",
+      "blockTime": "2026-11-17T12:49:11Z",
+      "clauseRoot": "50819722a2721a90e1da4e0743355f9ee1424bf6254e8740400c925fd613610e",
+      "previousVersionNo": null,
+      "changedCategories": [],
+      "changeCount": 0
+    },
+    {
+      "id": 2,
+      "versionNo": 5,
+      "capturedAt": "2026-06-14T03:00:00Z",
+      "sourceUrl": "https://chatterbox.example/privacy",
+      "docHash": "0523cb39c028b8170cfa67dfcec0dbd470f0f47acfcaa4daedc0b26843b778dc",
+      "status": "anchored",
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/5",
+      "anchorTx": "0x16088059a4c6ae5818b8042c30aae4617e88d6c63cef24fed089293631da0337",
+      "anchorUrl": "https://sepolia.etherscan.io/tx/0x16088059a4c6ae5818b8042c30aae4617e88d6c63cef24fed089293631da0337",
+      "blockTime": "2026-11-17T12:49:12Z",
+      "clauseRoot": "7bedb0680eff491c34a23a9e6ffa0adaf7fba87b1750e922fc2391dfcbdff18c",
+      "previousVersionNo": 4,
+      "changedCategories": [
+        {
+          "id": "Communications",
+          "label": "Messages and communications",
+          "kind": "DataCategory"
+        },
+        {
+          "id": "FixedPeriod",
+          "label": "Fixed retention period",
+          "kind": "Retention"
+        }
+      ],
+      "changeCount": 1
+    },
+    {
+      "id": 3,
+      "versionNo": 6,
+      "capturedAt": "2026-08-10T03:00:00Z",
+      "sourceUrl": "https://chatterbox.example/privacy",
+      "docHash": "1bfc8a688af4e3f2642c979f41fc1b1398ef18aed185e7bec43c2605c80e9bbe",
+      "status": "anchored",
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/6",
+      "anchorTx": "0xfef3ba891afb82e494ee1d85f935fabf481c82cb4ff3da7450f7ffe96d08b1ac",
+      "anchorUrl": "https://sepolia.etherscan.io/tx/0xfef3ba891afb82e494ee1d85f935fabf481c82cb4ff3da7450f7ffe96d08b1ac",
+      "blockTime": "2026-11-17T12:49:13Z",
+      "clauseRoot": "c9911775025663f454844bdf22a8eb3743ea6ba5a40965848ca691c88f9661e1",
+      "previousVersionNo": 5,
+      "changedCategories": [
+        {
+          "id": "Demographics",
+          "label": "Demographics",
+          "kind": "DataCategory"
+        }
+      ],
+      "changeCount": 1
+    },
+    {
+      "id": 4,
+      "versionNo": 7,
+      "capturedAt": "2026-10-05T03:00:00Z",
+      "sourceUrl": "https://chatterbox.example/privacy",
+      "docHash": "be5a7e97f76e5406a876d68ecf071f9cd92f0398c5cc01574c96ce7747472c4d",
+      "status": "anchored",
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7",
+      "anchorTx": "0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+      "anchorUrl": "https://sepolia.etherscan.io/tx/0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+      "blockTime": "2026-11-17T12:49:14Z",
+      "clauseRoot": "3c65c8fa42372112a70d50b4f0e27fe56bf593764b43a69fd3948d7094037674",
+      "previousVersionNo": 6,
+      "changedCategories": [
+        {
+          "id": "ContactDetails",
+          "label": "Contact details",
+          "kind": "DataCategory"
+        },
+        {
+          "id": "Location",
+          "label": "Location",
+          "kind": "DataCategory"
+        },
+        {
+          "id": "Communications",
+          "label": "Messages and communications",
+          "kind": "DataCategory"
+        },
+        {
+          "id": "Advertising",
+          "label": "Advertising",
+          "kind": "Purpose"
+        },
+        {
+          "id": "ThirdPartySharing",
+          "label": "Third-party sharing",
+          "kind": "Recipient"
+        },
+        {
+          "id": "FixedPeriod",
+          "label": "Fixed retention period",
+          "kind": "Retention"
+        }
+      ],
+      "changeCount": 3
+    }
+  ]
+}

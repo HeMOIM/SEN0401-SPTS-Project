@@ -1,0 +1,9 @@
+{
+  "chainId": 31337,
+  "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "publicRpcUrl": "http://127.0.0.1:8545",
+  "etherscanBaseUrl": "https://sepolia.etherscan.io",
+  "publicBaseIri": "https://w3id.org/clausetrail/id/",
+  "disclaimer": "ClauseTrail reports what a service's published terms say and how they changed. It is not legal advice and does not say whether any practice is lawful.",
+  "confidenceThreshold": 0.75
+}

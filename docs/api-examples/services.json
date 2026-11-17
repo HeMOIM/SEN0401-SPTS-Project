@@ -1,0 +1,59 @@
+[
+  {
+    "slug": "chatterbox",
+    "name": "ChatterBox",
+    "category": "Messaging",
+    "versionCount": 4,
+    "latestVersion": {
+      "id": 4,
+      "versionNo": 7,
+      "capturedAt": "2026-10-05T03:00:00Z",
+      "sourceUrl": "https://chatterbox.example/privacy",
+      "docHash": "be5a7e97f76e5406a876d68ecf071f9cd92f0398c5cc01574c96ce7747472c4d",
+      "status": "anchored",
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7",
+      "anchorTx": "0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+      "anchorUrl": "https://sepolia.etherscan.io/tx/0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+      "blockTime": "2026-11-17T12:49:14Z",
+      "clauseRoot": "3c65c8fa42372112a70d50b4f0e27fe56bf593764b43a69fd3948d7094037674"
+    }
+  },
+  {
+    "slug": "quickbite",
+    "name": "QuickBite",
+    "category": "Food delivery",
+    "versionCount": 2,
+    "latestVersion": {
+      "id": 6,
+      "versionNo": 2,
+      "capturedAt": "2026-02-01T03:00:00Z",
+      "sourceUrl": "https://quickbite.example/privacy",
+      "docHash": "69bc2246d785b55d2ab06e3f834af0dbfdca7298dcef23f37cb31b3e85713b17",
+      "status": "anchored",
+      "iri": "https://w3id.org/clausetrail/id/service/quickbite/version/2",
+      "anchorTx": "0xbc2841d558479b330325797dad146fcf63ba43bb6d5655269e1aece027d376e5",
+      "anchorUrl": "https://sepolia.etherscan.io/tx/0xbc2841d558479b330325797dad146fcf63ba43bb6d5655269e1aece027d376e5",
+      "blockTime": "2026-11-17T12:49:16Z",
+      "clauseRoot": "ae057efcff79d5313dd6945e4927c6954c5b0eca258a97757d84f3a4a625c014"
+    }
+  },
+  {
+    "slug": "streamly",
+    "name": "Streamly",
+    "category": "Video",
+    "versionCount": 2,
+    "latestVersion": {
+      "id": 8,
+      "versionNo": 2,
+      "capturedAt": "2026-02-01T03:00:00Z",
+      "sourceUrl": "https://streamly.example/privacy",
+      "docHash": "8062a7f6420b762c7f769d0e96e6d68274ffbd318597c521001791202f6cbf38",
+      "status": "anchored",
+      "iri": "https://w3id.org/clausetrail/id/service/streamly/version/2",
+      "anchorTx": "0x990841868035c366f69968f10a33808e9e70747eafc6176b4d5a41212558bbdb",
+      "anchorUrl": "https://sepolia.etherscan.io/tx/0x990841868035c366f69968f10a33808e9e70747eafc6176b4d5a41212558bbdb",
+      "blockTime": "2026-11-17T12:49:18Z",
+      "clauseRoot": "75f7d284c1ced220b3f5f96fba8cf94451e6b394c111aba6dbe379b7dc9cb8a0"
+    }
+  }
+]

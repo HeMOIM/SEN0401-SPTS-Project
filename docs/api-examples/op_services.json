@@ -1,0 +1,98 @@
+{
+  "tracked": [
+    {
+      "slug": "chatterbox",
+      "name": "ChatterBox",
+      "category": "Messaging",
+      "policyUrls": [
+        "https://chatterbox.example/privacy",
+        "https://chatterbox.example/terms"
+      ],
+      "active": true,
+      "serviceId": 101
+    },
+    {
+      "slug": "quickbite",
+      "name": "QuickBite",
+      "category": "Food delivery",
+      "policyUrls": [
+        "https://quickbite.example/privacy"
+      ],
+      "active": true,
+      "serviceId": 102
+    },
+    {
+      "slug": "streamly",
+      "name": "Streamly",
+      "category": "Video",
+      "policyUrls": [
+        "https://streamly.example/privacy"
+      ],
+      "active": true,
+      "serviceId": 103
+    }
+  ],
+  "agreed": [
+    {
+      "slug": "chatterbox",
+      "name": "ChatterBox",
+      "category": "Messaging",
+      "policyUrls": [
+        "https://chatterbox.example/privacy",
+        "https://chatterbox.example/terms"
+      ],
+      "allowedDomains": [
+        "chatterbox.example"
+      ],
+      "tracked": true
+    },
+    {
+      "slug": "quickbite",
+      "name": "QuickBite",
+      "category": "Food delivery",
+      "policyUrls": [
+        "https://quickbite.example/privacy"
+      ],
+      "allowedDomains": [
+        "quickbite.example"
+      ],
+      "tracked": true
+    },
+    {
+      "slug": "streamly",
+      "name": "Streamly",
+      "category": "Video",
+      "policyUrls": [
+        "https://streamly.example/privacy"
+      ],
+      "allowedDomains": [
+        "streamly.example"
+      ],
+      "tracked": true
+    },
+    {
+      "slug": "tiktok",
+      "name": "TikTok",
+      "category": "Short video",
+      "policyUrls": [
+        "https://www.tiktok.com/legal/page/row/privacy-policy/en"
+      ],
+      "allowedDomains": [
+        "tiktok.com"
+      ],
+      "tracked": false
+    },
+    {
+      "slug": "whatsapp",
+      "name": "WhatsApp",
+      "category": "Messaging",
+      "policyUrls": [
+        "https://www.whatsapp.com/legal/privacy-policy"
+      ],
+      "allowedDomains": [
+        "whatsapp.com"
+      ],
+      "tracked": false
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "clauseId": "v7-c41",
+  "clauseHash": "4bb9598c686a3063486eea4244fec7a51193d64fd96fec8cbe98128d9db79fb5",
+  "proof": [
+    {
+      "side": "right",
+      "hash": "7b3fc3b34c411e2c10be59b41923e490984e73bd5ab51ada73183f17790e63d7"
+    },
+    {
+      "side": "right",
+      "hash": "3028ac6eca2117b9120d41c37a37a96bf0055d0b5e8acf7ddb5c2ecfdb1965c1"
+    },
+    {
+      "side": "right",
+      "hash": "1b446fda1ebadb2974a940bfe52e9c9c0c03c226ed3500705d37084127454621"
+    },
+    {
+      "side": "left",
+      "hash": "bab7401b30bdb3023249908588af23cd5c766cee573e7dafb08f9f8e125fa6d6"
+    },
+    {
+      "side": "left",
+      "hash": "af460452c97ad8648eb14d7ce4109c3ba58944daea97d7d3ce0b9885e00fd1d7"
+    }
+  ],
+  "clauseRoot": "3c65c8fa42372112a70d50b4f0e27fe56bf593764b43a69fd3948d7094037674",
+  "anchoredRoot": "3c65c8fa42372112a70d50b4f0e27fe56bf593764b43a69fd3948d7094037674",
+  "anchorTx": "0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+  "anchorUrl": "https://sepolia.etherscan.io/tx/0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00"
+}

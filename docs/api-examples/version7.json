@@ -1,0 +1,726 @@
+{
+  "id": 4,
+  "versionNo": 7,
+  "capturedAt": "2026-10-05T03:00:00Z",
+  "sourceUrl": "https://chatterbox.example/privacy",
+  "docHash": "be5a7e97f76e5406a876d68ecf071f9cd92f0398c5cc01574c96ce7747472c4d",
+  "status": "anchored",
+  "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7",
+  "anchorTx": "0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+  "anchorUrl": "https://sepolia.etherscan.io/tx/0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+  "blockTime": "2026-11-17T12:49:14Z",
+  "clauseRoot": "3c65c8fa42372112a70d50b4f0e27fe56bf593764b43a69fd3948d7094037674",
+  "clauses": [
+    {
+      "id": "v7-c1",
+      "position": 1,
+      "text": "We use cookies on our website to remember your preferences (section 1).",
+      "clauseHash": "c18ef97c5f3a98eae209760ae58b3482bb48cbf66726bcdbe054f2eeaa8254cf",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "CookiesAndTrackers",
+          "label": "Cookies and trackers"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/1"
+    },
+    {
+      "id": "v7-c2",
+      "position": 2,
+      "text": "Our service providers host the app for us under contract (section 2).",
+      "clauseHash": "3840ea59702b09b8202c7b3f83d210d1a59ffef8a8b49a0300af549b648acb07",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "ServiceProviders",
+          "label": "Service providers"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/2"
+    },
+    {
+      "id": "v7-c3",
+      "position": 3,
+      "text": "We use information about your device to fix crashes (section 3).",
+      "clauseHash": "32545251846febf377710f9d6b23623e02ad044e3a2b9ba8ff27bb4cf59dd7df",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "DeviceInformation",
+          "label": "Device information"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/3"
+    },
+    {
+      "id": "v7-c4",
+      "position": 4,
+      "text": "We use usage statistics to improve the app (section 4).",
+      "clauseHash": "e02470e5a0710d1878f396f067625536a2cd5e60998ae88ab1374354324a9679",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "ServiceImprovement",
+          "label": "Service improvement"
+        },
+        {
+          "id": "UsageActivity",
+          "label": "Usage and activity"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/4"
+    },
+    {
+      "id": "v7-c5",
+      "position": 5,
+      "text": "You can change your notification settings at any time (section 5).",
+      "clauseHash": "700a7897e210f756146391f4c81f6ded3a40f34a6ea368fdd71f23d57b1fb998",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "PrivacyControls",
+          "label": "Privacy settings and opt-outs"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/5"
+    },
+    {
+      "id": "v7-c6",
+      "position": 6,
+      "text": "We use security checks to stop fraud on your account (section 6).",
+      "clauseHash": "49e7e2f8e0548dae649bd29da10b3b97df97263c98ec8a5a79b55cca9c75cf1c",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "SecurityAndFraud",
+          "label": "Security and fraud prevention"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/6"
+    },
+    {
+      "id": "v7-c7",
+      "position": 7,
+      "text": "You can delete your account from the profile page (section 7).",
+      "clauseHash": "a24b249e80c2949bb916bde0144d60ebbff8de7f7019959bfba951f23e4f1bd3",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "RightToErasure",
+          "label": "Right to erasure"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/7"
+    },
+    {
+      "id": "v7-c8",
+      "position": 8,
+      "text": "You can ask for a copy of your data by writing to us (section 8).",
+      "clauseHash": "91bc82ebaab3e43c69adbdb79f95ebaac5a93fa0b69304c5482ea6458d8d169f",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "RightOfAccess",
+          "label": "Right of access"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/8"
+    },
+    {
+      "id": "v7-c9",
+      "position": 9,
+      "text": "We use cookies on our website to remember your preferences (section 9).",
+      "clauseHash": "ce7c874ac7ea1122e46051f84c6f31dd55dea79cbf56de6437b1a89bca80afc5",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "CookiesAndTrackers",
+          "label": "Cookies and trackers"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/9"
+    },
+    {
+      "id": "v7-c10",
+      "position": 10,
+      "text": "Our service providers host the app for us under contract (section 10).",
+      "clauseHash": "1cf99fdd1c34957fab906276da6f0a9f2b6f1a3f78b2008da97953bd3db2269e",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "ServiceProviders",
+          "label": "Service providers"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/10"
+    },
+    {
+      "id": "v7-c11",
+      "position": 11,
+      "text": "We use information about your device to fix crashes (section 11).",
+      "clauseHash": "79038f598449f0705d4e051a59dfbc36c761d90ee93d33f4bbac0a94089d3485",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "DeviceInformation",
+          "label": "Device information"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/11"
+    },
+    {
+      "id": "v7-c12",
+      "position": 12,
+      "text": "We use usage statistics to improve the app (section 12).",
+      "clauseHash": "9b37b4dc78dde3950fab9a5e9af1d52691d3308ad82bc71deda2185574e4095a",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "ServiceImprovement",
+          "label": "Service improvement"
+        },
+        {
+          "id": "UsageActivity",
+          "label": "Usage and activity"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/12"
+    },
+    {
+      "id": "v7-c13",
+      "position": 13,
+      "text": "You can change your notification settings at any time (section 13).",
+      "clauseHash": "5e403454dddcfd8c01a81e4865b00390895a9ba30e32cd1d14073a0d3e4482c8",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "PrivacyControls",
+          "label": "Privacy settings and opt-outs"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/13"
+    },
+    {
+      "id": "v7-c14",
+      "position": 14,
+      "text": "We use security checks to stop fraud on your account (section 14).",
+      "clauseHash": "fd3f07f58a7e6880fe2b3fab24bed63b17bfa38333ef0d37e45af306a8bd292b",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "SecurityAndFraud",
+          "label": "Security and fraud prevention"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/14"
+    },
+    {
+      "id": "v7-c15",
+      "position": 15,
+      "text": "You can delete your account from the profile page (section 15).",
+      "clauseHash": "f8cfaf2db50e1f025e18c5a5f815ac39281b1495b5d33ae4f4dfaa7b4eb3d5c6",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "RightToErasure",
+          "label": "Right to erasure"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/15"
+    },
+    {
+      "id": "v7-c16",
+      "position": 16,
+      "text": "You can ask for a copy of your data by writing to us (section 16).",
+      "clauseHash": "48befb7b191d13137964f9ecd093a996d91f1d6ffad57cb9d17de9c691385802",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "RightOfAccess",
+          "label": "Right of access"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/16"
+    },
+    {
+      "id": "v7-c17",
+      "position": 17,
+      "text": "We use cookies on our website to remember your preferences (section 17).",
+      "clauseHash": "954106426fe6cda21c07917fbf13b72b44d9ea1a9643b29dc52d161492481fe1",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "CookiesAndTrackers",
+          "label": "Cookies and trackers"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/17"
+    },
+    {
+      "id": "v7-c18",
+      "position": 18,
+      "text": "Our service providers host the app for us under contract (section 18).",
+      "clauseHash": "622d7dd39d52911a7e684f9c87a10db23cbb83f4baade726b71693ed0474c42d",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "ServiceProviders",
+          "label": "Service providers"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/18"
+    },
+    {
+      "id": "v7-c19",
+      "position": 19,
+      "text": "We use information about your device to fix crashes (section 19).",
+      "clauseHash": "f9ed19b086e87f03d3a733509089327a7256b0867064c7d972261e9cd44517b1",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "DeviceInformation",
+          "label": "Device information"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/19"
+    },
+    {
+      "id": "v7-c20",
+      "position": 20,
+      "text": "We use usage statistics to improve the app (section 20).",
+      "clauseHash": "8a48c68a3602d3fe588167b90b7d9b561b3b1bd10977b92a21395c5ec1632574",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "ServiceImprovement",
+          "label": "Service improvement"
+        },
+        {
+          "id": "UsageActivity",
+          "label": "Usage and activity"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/20"
+    },
+    {
+      "id": "v7-c21",
+      "position": 21,
+      "text": "You can change your notification settings at any time (section 21).",
+      "clauseHash": "a953b73c4da49f3ff2379ca91ebf8b691571ea9175c147bf38302f0da1e91b79",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "PrivacyControls",
+          "label": "Privacy settings and opt-outs"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/21"
+    },
+    {
+      "id": "v7-c22",
+      "position": 22,
+      "text": "We use security checks to stop fraud on your account (section 22).",
+      "clauseHash": "afbe471b23a4954662bbb8ab7bdda00c1f527dc5ae4d0da1da3576e4c9781240",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "SecurityAndFraud",
+          "label": "Security and fraud prevention"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/22"
+    },
+    {
+      "id": "v7-c23",
+      "position": 23,
+      "text": "You can delete your account from the profile page (section 23).",
+      "clauseHash": "02d1c3461e65ee7b0e6defac59acea5f518d6ebf6e11df10ac0e6d79a456a82c",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "RightToErasure",
+          "label": "Right to erasure"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/23"
+    },
+    {
+      "id": "v7-c24",
+      "position": 24,
+      "text": "You can ask for a copy of your data by writing to us (section 24).",
+      "clauseHash": "e57c05efeb0fe03b6bf0ae6bc0090cfd5b511c6c3330b38695764fda986069f0",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "RightOfAccess",
+          "label": "Right of access"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/24"
+    },
+    {
+      "id": "v7-c25",
+      "position": 25,
+      "text": "We use cookies on our website to remember your preferences (section 25).",
+      "clauseHash": "97c8e7aafb3b03eb7eae42d4395d43a84d809a6eddd638c92d6794c07a3d7c42",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "CookiesAndTrackers",
+          "label": "Cookies and trackers"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/25"
+    },
+    {
+      "id": "v7-c26",
+      "position": 26,
+      "text": "Our service providers host the app for us under contract (section 26).",
+      "clauseHash": "2a6648516af324567bcd7d5fa8f9254a5f29763dd493d40ed5ff84d864fc8a9f",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "ServiceProviders",
+          "label": "Service providers"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/26"
+    },
+    {
+      "id": "v7-c27",
+      "position": 27,
+      "text": "We use information about your device to fix crashes (section 27).",
+      "clauseHash": "8fdcebb3e1b4e678e27b7b9c695f07e7969a462d3390dde850e3fb092b12bd8d",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "DeviceInformation",
+          "label": "Device information"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/27"
+    },
+    {
+      "id": "v7-c28",
+      "position": 28,
+      "text": "We use usage statistics to improve the app (section 28).",
+      "clauseHash": "7994cde6f4251f18a1de6304888a3c3b27f92b23db68231110244a3693e7b504",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "ServiceImprovement",
+          "label": "Service improvement"
+        },
+        {
+          "id": "UsageActivity",
+          "label": "Usage and activity"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/28"
+    },
+    {
+      "id": "v7-c29",
+      "position": 29,
+      "text": "You can change your notification settings at any time (section 29).",
+      "clauseHash": "ba849be0b3fa4325838f4646d886ce9459e2616257254e6150e92f3998ccdda0",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "PrivacyControls",
+          "label": "Privacy settings and opt-outs"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/29"
+    },
+    {
+      "id": "v7-c30",
+      "position": 30,
+      "text": "We use security checks to stop fraud on your account (section 30).",
+      "clauseHash": "c128486fc4c650f077b2e9295b1e15ba6cf40ccebbddab3a132a2394d9746f76",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "SecurityAndFraud",
+          "label": "Security and fraud prevention"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/30"
+    },
+    {
+      "id": "v7-c31",
+      "position": 31,
+      "text": "You can delete your account from the profile page (section 31).",
+      "clauseHash": "45ea11980899b0d8cba487c5646ffdf98e7f24a1ec2b56af6e61acddf27f02e6",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "RightToErasure",
+          "label": "Right to erasure"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/31"
+    },
+    {
+      "id": "v7-c32",
+      "position": 32,
+      "text": "You can ask for a copy of your data by writing to us (section 32).",
+      "clauseHash": "d05bb849e1afb0d0cfe38049992ad48134c7c98df9bf39c2e4cae317d9c0b436",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "RightOfAccess",
+          "label": "Right of access"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/32"
+    },
+    {
+      "id": "v7-c33",
+      "position": 33,
+      "text": "We use cookies on our website to remember your preferences (section 33).",
+      "clauseHash": "82401e53297d0ad27a2230c1991b1156d450274028de991145a250f41f112856",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "CookiesAndTrackers",
+          "label": "Cookies and trackers"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/33"
+    },
+    {
+      "id": "v7-c34",
+      "position": 34,
+      "text": "Our service providers host the app for us under contract (section 34).",
+      "clauseHash": "33bef0f26466b4b82c85df9586891490565db173c73e3a7b94caac95f891fb8b",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "ServiceProviders",
+          "label": "Service providers"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/34"
+    },
+    {
+      "id": "v7-c35",
+      "position": 35,
+      "text": "We use information about your device to fix crashes (section 35).",
+      "clauseHash": "bc428f967741e110438d1aa943bfa350ac2a2d1925143aa55302917bd78c94f5",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "DeviceInformation",
+          "label": "Device information"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/35"
+    },
+    {
+      "id": "v7-c36",
+      "position": 36,
+      "text": "We use usage statistics to improve the app (section 36).",
+      "clauseHash": "e7d2681812b169da0e79085b639d195929a95c23e4a0ba70943128e637b86d5b",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "ServiceImprovement",
+          "label": "Service improvement"
+        },
+        {
+          "id": "UsageActivity",
+          "label": "Usage and activity"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/36"
+    },
+    {
+      "id": "v7-c37",
+      "position": 37,
+      "text": "You can change your notification settings at any time (section 37).",
+      "clauseHash": "f8217d05d4795bb85dc58117fcf539fdc7fdbb1b383ade0fdc8f62faaed6039b",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "PrivacyControls",
+          "label": "Privacy settings and opt-outs"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/37"
+    },
+    {
+      "id": "v7-c38",
+      "position": 38,
+      "text": "We use security checks to stop fraud on your account (section 38).",
+      "clauseHash": "2b16057dd06ab5e4743abb931a84486d7bbf53a4b355fb0c564245beeed63078",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "SecurityAndFraud",
+          "label": "Security and fraud prevention"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/38"
+    },
+    {
+      "id": "v7-c39",
+      "position": 39,
+      "text": "You can delete your account from the profile page (section 39).",
+      "clauseHash": "1f4444b4b5d3f7569ea996b1a102d0b440234bc7a4f784da5dc84fb650e06b27",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "RightToErasure",
+          "label": "Right to erasure"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/39"
+    },
+    {
+      "id": "v7-c40",
+      "position": 40,
+      "text": "You can ask for a copy of your data by writing to us (section 40).",
+      "clauseHash": "ca46380cf509fd2912ae53c5893521f079a862266b51266d602b9c941f3a3246",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "RightOfAccess",
+          "label": "Right of access"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/40"
+    },
+    {
+      "id": "v7-c41",
+      "position": 41,
+      "text": "We share your approximate location with our advertising partners to show you more relevant ads.",
+      "clauseHash": "4bb9598c686a3063486eea4244fec7a51193d64fd96fec8cbe98128d9db79fb5",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "ApproximateLocation",
+          "label": "Approximate location"
+        },
+        {
+          "id": "AdvertisingPartners",
+          "label": "Advertising partners"
+        },
+        {
+          "id": "PersonalisedAdvertising",
+          "label": "Personalised advertising"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/41"
+    },
+    {
+      "id": "v7-c42",
+      "position": 42,
+      "text": "We keep your messages for 180 days.",
+      "clauseHash": "45cbd80a559e94221e6bd16fa69b3c646a89d6c13f4cf710a61a27db0b248959",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "FixedPeriod",
+          "label": "Fixed retention period"
+        },
+        {
+          "id": "MessageContent",
+          "label": "Message content"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/42"
+    },
+    {
+      "id": "v7-c43",
+      "position": 43,
+      "text": "We share your email address with our affiliates in the corporate group.",
+      "clauseHash": "45253c0a255fc1cdd93303ed955a56e987e78661b1c160c17ee3770b22c5d38f",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "EmailAddress",
+          "label": "Email address"
+        },
+        {
+          "id": "Affiliates",
+          "label": "Company group and affiliates"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/43"
+    },
+    {
+      "id": "v7-c44",
+      "position": 44,
+      "text": "We collect your date of birth to confirm your age.",
+      "clauseHash": "14ae05f285f131e62a17a6e04f082c7251903166b57495a2957454e8041326e6",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "Age",
+          "label": "Age and date of birth"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/44"
+    },
+    {
+      "id": "v7-c45",
+      "position": 45,
+      "text": "We use your phone number to help your friends find you.",
+      "clauseHash": "8bce275eaf115695b200845d1609bf46900a9de41a7e1f7041b15160f3701dfd",
+      "confidence": 0.95,
+      "reviewed": false,
+      "concepts": [
+        {
+          "id": "PhoneNumber",
+          "label": "Phone number"
+        }
+      ],
+      "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/45"
+    }
+  ]
+}

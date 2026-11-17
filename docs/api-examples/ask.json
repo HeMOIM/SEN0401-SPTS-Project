@@ -1,0 +1,69 @@
+{
+  "questionId": 1,
+  "service": "chatterbox",
+  "question": "What changed about my location data since September?",
+  "answer": "Added in version 7 (approximate location): \u201cWe share your approximate location with our advertising partners to show you more relevant ads.\u201d [v7-c41].",
+  "supported": true,
+  "sentences": [
+    {
+      "text": "Added in version 7 (approximate location): \u201cWe share your approximate location with our advertising partners to show you more relevant ads.\u201d [v7-c41].",
+      "citations": [
+        "v7-c41"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "changeType": "added",
+      "oldClause": null,
+      "newClause": {
+        "id": "v7-c41",
+        "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/41",
+        "versionNo": 7,
+        "position": 41,
+        "text": "We share your approximate location with our advertising partners to show you more relevant ads."
+      },
+      "concepts": [
+        {
+          "id": "ApproximateLocation",
+          "label": "Approximate location",
+          "kind": "DataCategory",
+          "category": "Location"
+        }
+      ],
+      "citation": "v7-c41"
+    }
+  ],
+  "versions": [
+    {
+      "versionNo": 6,
+      "sourceUrl": "https://chatterbox.example/privacy",
+      "capturedAt": "2026-08-10T03:00:00Z",
+      "docHash": "1bfc8a688af4e3f2642c979f41fc1b1398ef18aed185e7bec43c2605c80e9bbe",
+      "status": "anchored",
+      "anchorTx": "0xfef3ba891afb82e494ee1d85f935fabf481c82cb4ff3da7450f7ffe96d08b1ac",
+      "anchorUrl": "https://sepolia.etherscan.io/tx/0xfef3ba891afb82e494ee1d85f935fabf481c82cb4ff3da7450f7ffe96d08b1ac",
+      "blockTime": "2026-11-17T12:49:13Z"
+    },
+    {
+      "versionNo": 7,
+      "sourceUrl": "https://chatterbox.example/privacy",
+      "capturedAt": "2026-10-05T03:00:00Z",
+      "docHash": "be5a7e97f76e5406a876d68ecf071f9cd92f0398c5cc01574c96ce7747472c4d",
+      "status": "anchored",
+      "anchorTx": "0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+      "anchorUrl": "https://sepolia.etherscan.io/tx/0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+      "blockTime": "2026-11-17T12:49:14Z"
+    }
+  ],
+  "matchedConcepts": [
+    {
+      "id": "Location",
+      "label": "Location"
+    }
+  ],
+  "generatedBy": "extractive",
+  "latencyMs": 162,
+  "disclaimer": "ClauseTrail reports what a service's published terms say and how they changed. It is not legal advice and does not say whether any practice is lawful.",
+  "serviceName": "ChatterBox"
+}

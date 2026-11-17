@@ -1,0 +1,280 @@
+{
+  "service": "chatterbox",
+  "from": {
+    "id": 3,
+    "versionNo": 6,
+    "capturedAt": "2026-08-10T03:00:00Z",
+    "sourceUrl": "https://chatterbox.example/privacy",
+    "docHash": "1bfc8a688af4e3f2642c979f41fc1b1398ef18aed185e7bec43c2605c80e9bbe",
+    "status": "anchored",
+    "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/6",
+    "anchorTx": "0xfef3ba891afb82e494ee1d85f935fabf481c82cb4ff3da7450f7ffe96d08b1ac",
+    "anchorUrl": "https://sepolia.etherscan.io/tx/0xfef3ba891afb82e494ee1d85f935fabf481c82cb4ff3da7450f7ffe96d08b1ac",
+    "blockTime": "2026-11-17T12:49:13Z",
+    "clauseRoot": "c9911775025663f454844bdf22a8eb3743ea6ba5a40965848ca691c88f9661e1"
+  },
+  "to": {
+    "id": 4,
+    "versionNo": 7,
+    "capturedAt": "2026-10-05T03:00:00Z",
+    "sourceUrl": "https://chatterbox.example/privacy",
+    "docHash": "be5a7e97f76e5406a876d68ecf071f9cd92f0398c5cc01574c96ce7747472c4d",
+    "status": "anchored",
+    "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7",
+    "anchorTx": "0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+    "anchorUrl": "https://sepolia.etherscan.io/tx/0xf5d95cfbe64511cb917d83548747504e79774056a258e3a0cb2f95bc1c854b00",
+    "blockTime": "2026-11-17T12:49:14Z",
+    "clauseRoot": "3c65c8fa42372112a70d50b4f0e27fe56bf593764b43a69fd3948d7094037674"
+  },
+  "changeRecords": 6,
+  "categories": [
+    {
+      "id": "ContactDetails",
+      "label": "Contact details",
+      "kind": "DataCategory",
+      "kindLabel": "Data category",
+      "changes": [
+        {
+          "concept": "PhoneNumber",
+          "conceptLabel": "Phone number",
+          "kind": "DataCategory",
+          "kindLabel": "Data category",
+          "category": "ContactDetails",
+          "categoryLabel": "Contact details",
+          "changeType": "added",
+          "oldClause": null,
+          "newClause": {
+            "id": "v7-c45",
+            "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/45",
+            "versionNo": 7,
+            "position": 45,
+            "text": "We use your phone number to help your friends find you."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Location",
+      "label": "Location",
+      "kind": "DataCategory",
+      "kindLabel": "Data category",
+      "changes": [
+        {
+          "concept": "ApproximateLocation",
+          "conceptLabel": "Approximate location",
+          "kind": "DataCategory",
+          "kindLabel": "Data category",
+          "category": "Location",
+          "categoryLabel": "Location",
+          "changeType": "added",
+          "oldClause": null,
+          "newClause": {
+            "id": "v7-c41",
+            "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/41",
+            "versionNo": 7,
+            "position": 41,
+            "text": "We share your approximate location with our advertising partners to show you more relevant ads."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Communications",
+      "label": "Messages and communications",
+      "kind": "DataCategory",
+      "kindLabel": "Data category",
+      "changes": [
+        {
+          "concept": "MessageContent",
+          "conceptLabel": "Message content",
+          "kind": "DataCategory",
+          "kindLabel": "Data category",
+          "category": "Communications",
+          "categoryLabel": "Messages and communications",
+          "changeType": "modified",
+          "oldClause": {
+            "id": "v6-c41",
+            "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/6/clause/41",
+            "versionNo": 6,
+            "position": 41,
+            "text": "We keep your messages for 90 days."
+          },
+          "newClause": {
+            "id": "v7-c42",
+            "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/42",
+            "versionNo": 7,
+            "position": 42,
+            "text": "We keep your messages for 180 days."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Advertising",
+      "label": "Advertising",
+      "kind": "Purpose",
+      "kindLabel": "Purpose",
+      "changes": [
+        {
+          "concept": "PersonalisedAdvertising",
+          "conceptLabel": "Personalised advertising",
+          "kind": "Purpose",
+          "kindLabel": "Purpose",
+          "category": "Advertising",
+          "categoryLabel": "Advertising",
+          "changeType": "added",
+          "oldClause": null,
+          "newClause": {
+            "id": "v7-c41",
+            "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/41",
+            "versionNo": 7,
+            "position": 41,
+            "text": "We share your approximate location with our advertising partners to show you more relevant ads."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ThirdPartySharing",
+      "label": "Third-party sharing",
+      "kind": "Recipient",
+      "kindLabel": "Recipient",
+      "changes": [
+        {
+          "concept": "AdvertisingPartners",
+          "conceptLabel": "Advertising partners",
+          "kind": "Recipient",
+          "kindLabel": "Recipient",
+          "category": "ThirdPartySharing",
+          "categoryLabel": "Third-party sharing",
+          "changeType": "added",
+          "oldClause": null,
+          "newClause": {
+            "id": "v7-c41",
+            "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/41",
+            "versionNo": 7,
+            "position": 41,
+            "text": "We share your approximate location with our advertising partners to show you more relevant ads."
+          }
+        }
+      ]
+    },
+    {
+      "id": "FixedPeriod",
+      "label": "Fixed retention period",
+      "kind": "Retention",
+      "kindLabel": "Retention",
+      "changes": [
+        {
+          "concept": "FixedPeriod",
+          "conceptLabel": "Fixed retention period",
+          "kind": "Retention",
+          "kindLabel": "Retention",
+          "category": "FixedPeriod",
+          "categoryLabel": "Fixed retention period",
+          "changeType": "modified",
+          "oldClause": {
+            "id": "v6-c41",
+            "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/6/clause/41",
+            "versionNo": 6,
+            "position": 41,
+            "text": "We keep your messages for 90 days."
+          },
+          "newClause": {
+            "id": "v7-c42",
+            "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/42",
+            "versionNo": 7,
+            "position": 42,
+            "text": "We keep your messages for 180 days."
+          }
+        }
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "changeType": "added",
+      "oldClause": null,
+      "newClause": {
+        "id": "v7-c41",
+        "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/41",
+        "versionNo": 7,
+        "position": 41,
+        "text": "We share your approximate location with our advertising partners to show you more relevant ads."
+      },
+      "concepts": [
+        {
+          "id": "AdvertisingPartners",
+          "label": "Advertising partners",
+          "kind": "Recipient",
+          "category": "Third-party sharing"
+        },
+        {
+          "id": "ApproximateLocation",
+          "label": "Approximate location",
+          "kind": "DataCategory",
+          "category": "Location"
+        },
+        {
+          "id": "PersonalisedAdvertising",
+          "label": "Personalised advertising",
+          "kind": "Purpose",
+          "category": "Advertising"
+        }
+      ],
+      "citation": "v7-c41"
+    },
+    {
+      "changeType": "added",
+      "oldClause": null,
+      "newClause": {
+        "id": "v7-c45",
+        "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/45",
+        "versionNo": 7,
+        "position": 45,
+        "text": "We use your phone number to help your friends find you."
+      },
+      "concepts": [
+        {
+          "id": "PhoneNumber",
+          "label": "Phone number",
+          "kind": "DataCategory",
+          "category": "Contact details"
+        }
+      ],
+      "citation": "v7-c45"
+    },
+    {
+      "changeType": "modified",
+      "oldClause": {
+        "id": "v6-c41",
+        "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/6/clause/41",
+        "versionNo": 6,
+        "position": 41,
+        "text": "We keep your messages for 90 days."
+      },
+      "newClause": {
+        "id": "v7-c42",
+        "iri": "https://w3id.org/clausetrail/id/service/chatterbox/version/7/clause/42",
+        "versionNo": 7,
+        "position": 42,
+        "text": "We keep your messages for 180 days."
+      },
+      "concepts": [
+        {
+          "id": "FixedPeriod",
+          "label": "Fixed retention period",
+          "kind": "Retention",
+          "category": "Fixed retention period"
+        },
+        {
+          "id": "MessageContent",
+          "label": "Message content",
+          "kind": "DataCategory",
+          "category": "Messages and communications"
+        }
+      ],
+      "citation": "v6-c41, v7-c42"
+    }
+  ]
+}
