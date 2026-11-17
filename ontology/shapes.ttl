@@ -96,12 +96,25 @@ cts:PolicyVersionShape a sh:NodeShape ;
     sh:property [ sh:path ct:docHash ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ] ;
     sh:property [ sh:path ct:status ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( ct:Pending ct:Published ct:Rejected ) ] ;
     sh:property [ sh:path prov:wasGeneratedBy ; sh:minCount 1 ; sh:class ct:CrawlRun ] ;
-    sh:property [ sh:path ct:previousVersion ; sh:maxCount 1 ; sh:class ct:PolicyVersion ] ;
+    sh:property [ sh:path ct:previousVersion ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
     sh:property [ sh:path ct:anchoredBy ; sh:maxCount 1 ; sh:class ct:AnchorRecord ] ;
     sh:property [
         sh:path [ sh:inversePath ct:inVersion ] ;
         sh:minCount 1 ;
         sh:message "A policy version must have at least one clause."@en
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Clause id must be v<versionNo>-c<position> and its span must be non-empty."@en ;
+        sh:prefixes cts: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                ?value ct:inVersion $this ; ct:clauseId ?id ; ct:position ?pos ;
+                       ct:spanStart ?s ; ct:spanEnd ?e .
+                $this ct:versionNo ?n .
+                FILTER (?id != CONCAT("v", STR(?n), "-c", STR(?pos)) || ?e <= ?s)
+            }
+        """
     ] .
 
 # ----------------------------------------------------------------- clause
@@ -126,19 +139,6 @@ cts:ClauseShape a sh:NodeShape ;
         sh:nodeKind sh:IRI ;
         sh:node cts:OntologyConceptShape ;
         sh:message "Clause must be classified with at least one concept from the privacy ontology."@en
-    ] ;
-    sh:sparql [
-        a sh:SPARQLConstraint ;
-        sh:message "Clause id must be v<versionNo>-c<position> and its span must be non-empty."@en ;
-        sh:prefixes cts: ;
-        sh:select """
-            SELECT $this WHERE {
-                $this ct:clauseId ?id ; ct:position ?pos ; ct:inVersion ?v ;
-                      ct:spanStart ?s ; ct:spanEnd ?e .
-                ?v ct:versionNo ?n .
-                FILTER (?id != CONCAT("v", STR(?n), "-c", STR(?pos)) || ?e <= ?s)
-            }
-        """
     ] .
 
 # ---------------------------------------------------------------- runs

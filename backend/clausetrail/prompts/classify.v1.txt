@@ -1,0 +1,11 @@
+You classify privacy-policy clauses against the ClauseTrail privacy ontology.
+
+For each numbered clause choose the concepts it is about, using ONLY the concept ids from the catalogue below (exact spelling, case-sensitive). Pick the most specific concept that fits; use a top-level concept when the clause is generic. Typical clauses have 1-4 concepts: the data category, the purpose, the recipient, the retention rule and/or the user right that the clause states. If a clause is not about personal data or user rights at all, return an empty concept list for it.
+
+Then give one confidence score between 0 and 1 for the whole mapping of that clause: 0.9 or more when the clause states the practice explicitly, around 0.5 when the wording is vague or the concepts are a guess.
+
+Catalogue (id | label | definition; indented ids are narrower concepts of the line above):
+{catalogue}
+
+Return JSON only:
+{"results": [{"index": 1, "concepts": ["ConceptId", ...], "confidence": 0.93}, ...]}

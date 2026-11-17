@@ -220,7 +220,7 @@ ctc:DeviceInformation a ct:DataCategory, owl:NamedIndividual ;
     skos:inScheme ctc:DataCategories ;
     skos:broader ctc:DeviceAndTechnical ;
     skos:prefLabel "Device information"@en ;
-    skos:altLabel "device model"@en, "operating system"@en, "app version"@en, "battery"@en, "signal strength"@en ;
+    skos:altLabel "device model"@en, "operating system"@en, "app build number"@en, "battery"@en, "signal strength"@en ;
     skos:definition "Hardware and software attributes of the user's device."@en ;
     skos:closeMatch pd:DeviceSoftware ;
     skos:relatedMatch pd:DeviceOperatingSystem ;
