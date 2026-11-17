@@ -1,0 +1,6 @@
+service_id,slug,name,category,allowed_domains,policy_urls
+1,whatsapp,WhatsApp,Messaging,whatsapp.com,https://www.whatsapp.com/legal/privacy-policy
+101,chatterbox,ChatterBox,Messaging,chatterbox.example,https://chatterbox.example/privacy https://chatterbox.example/terms
+102,quickbite,QuickBite,Food delivery,quickbite.example,https://quickbite.example/privacy
+103,streamly,Streamly,Video,streamly.example,https://streamly.example/privacy
+104,tiktok,TikTok,Short video,tiktok.com,https://www.tiktok.com/legal/page/row/privacy-policy/en
