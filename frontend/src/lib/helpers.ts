@@ -1,3 +1,5 @@
+import type { Status } from "./api";
+
 export async function sha256(text: string): Promise<string> {
   const digest = await globalThis.crypto.subtle.digest(
     "SHA-256",
@@ -7,27 +9,40 @@ export async function sha256(text: string): Promise<string> {
     byte.toString(16).padStart(2, "0"),
   ).join("");
 }
+export const normaliseHash = (hash: string) =>
+  hash.replace(/^0x/i, "").toLowerCase();
 export function hashesEqual(a: string, b: string): boolean {
-  const normalise = (hash: string) => hash.replace(/^0x/i, "").toLowerCase();
-  const left = normalise(a),
-    right = normalise(b);
+  const left = normaliseHash(a),
+    right = normaliseHash(b);
   return (
     /^[0-9a-f]{64}$/.test(left) &&
     /^[0-9a-f]{64}$/.test(right) &&
     left === right
   );
 }
+/** Zero-based index of the first differing character of two hashes, or -1 when they are equal. */
+export function firstDifference(a: string, b: string): number {
+  const left = normaliseHash(a),
+    right = normaliseHash(b);
+  const length = Math.max(left.length, right.length);
+  for (let i = 0; i < length; i++) if (left[i] !== right[i]) return i;
+  return -1;
+}
 export type CitationPart =
-  { type: "text"; text: string } | { type: "citation"; id: string };
+  | { type: "text"; text: string }
+  | { type: "citation"; id: string };
+const CITATION_GROUP = /(\[v\d+-c\d+(?:\s*,\s*v\d+-c\d+)*\])/g;
+const IS_GROUP = /^\[v\d+-c\d+(?:\s*,\s*v\d+-c\d+)*\]$/;
+/** Split "text [v7-c41] more [v6-c41, v7-c42]" into text and one citation part per id. */
 export function splitCitations(text: string): CitationPart[] {
-  return text
-    .split(/(\[v\d+-c\d+\])/g)
-    .filter(Boolean)
-    .map((part) =>
-      /^\[v\d+-c\d+\]$/.test(part)
-        ? { type: "citation", id: part.slice(1, -1) }
-        : { type: "text", text: part },
-    );
+  const out: CitationPart[] = [];
+  for (const part of text.split(CITATION_GROUP).filter(Boolean)) {
+    if (IS_GROUP.test(part))
+      for (const id of part.slice(1, -1).split(/\s*,\s*/))
+        out.push({ type: "citation", id });
+    else out.push({ type: "text", text: part });
+  }
+  return out;
 }
 export function formatDate(
   value: string | null | undefined,
@@ -37,7 +52,7 @@ export function formatDate(
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Not available";
   return includeTime
-    ? date.toISOString().replace("T", " ").replace(".000Z", " UTC")
+    ? date.toISOString().replace("T", " ").replace(/\.\d{3}Z$/, " UTC")
     : new Intl.DateTimeFormat("en-GB", {
         day: "numeric",
         month: "short",
@@ -45,17 +60,46 @@ export function formatDate(
         timeZone: "UTC",
       }).format(date);
 }
+/** Block time from the contract (seconds) as "YYYY-MM-DD HH:MM:SS UTC". */
+export const formatBlockTime = (seconds: bigint) =>
+  formatDate(new Date(Number(seconds) * 1000).toISOString(), true);
 export const published = (status: string) =>
   ["published", "anchoring", "anchored", "anchor_pending"].includes(status);
+const STATUS_LABELS: Record<Status, string> = {
+  captured: "Captured",
+  extracted: "Extracted",
+  invalid: "Invalid",
+  rejected: "Rejected",
+  validated: "Validated",
+  in_review: "In review",
+  approved: "Approved",
+  published: "Published",
+  anchoring: "Anchoring",
+  anchored: "Anchored",
+  anchor_pending: "Anchor pending",
+};
+export const statusLabel = (status: Status) =>
+  STATUS_LABELS[status] ?? status.replaceAll("_", " ");
+/** "Privacy policy", "Terms" or the last path segment of a policy URL. */
 export function documentName(source: string): string {
   try {
     const url = new URL(source);
     const name = url.pathname.split("/").filter(Boolean).pop() || url.hostname;
-    return /privacy/i.test(name)
-      ? `Privacy policy · ${name}`
-      : /terms/i.test(name)
-        ? `Terms · ${name}`
+    const where = `${url.pathname}${url.search}`; // e.g. youtube.com/static?template=terms
+    return /privacy/i.test(where)
+      ? "Privacy policy"
+      : /terms|\btos\b|user-agreement|eula/i.test(where)
+        ? "Terms of service"
         : name;
+  } catch {
+    return source;
+  }
+}
+/** Host and path without the scheme, e.g. "chatterbox.example/privacy". */
+export function shortUrl(source: string): string {
+  try {
+    const url = new URL(source);
+    return `${url.hostname.replace(/^www\./, "")}${url.pathname.replace(/\/$/, "")}`;
   } catch {
     return source;
   }
@@ -63,4 +107,6 @@ export function documentName(source: string): string {
 export const errorMessage = (error: unknown) =>
   error instanceof Error
     ? error.message
-    : "Something went wrong. Please try again.";
+    : "Something went wrong. Try again in a moment.";
+export const plural = (count: number, one: string, many = `${one}s`) =>
+  `${new Intl.NumberFormat("en-GB").format(count)} ${count === 1 ? one : many}`;

@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
 // With VITE_API_URL="" the app calls the API on its own origin; these proxies forward those paths
@@ -12,4 +12,6 @@ export default defineConfig({
   plugins: [react()],
   server: { proxy },
   preview: { proxy },
+  // tokens.test.ts reads tokens.css as text; Vitest blanks CSS files unless they are included here.
+  test: { css: { include: [/tokens\.css/] } },
 });

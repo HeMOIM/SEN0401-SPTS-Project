@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { sha256, hashesEqual, splitCitations, formatDate } from "./helpers";
+import {
+  documentName,
+  firstDifference,
+  formatDate,
+  hashesEqual,
+  sha256,
+  shortUrl,
+  splitCitations,
+} from "./helpers";
 describe("sha256", () => {
   it("hashes UTF-8 text using WebCrypto", async () => {
     expect(await sha256("abc")).toBe(
@@ -25,6 +33,14 @@ describe("citations", () => {
       { type: "text", text: "." },
     ]);
   });
+  it("splits a comma-separated citation group into one part per id", () => {
+    expect(splitCitations("90 to 180 days [v6-c41, v7-c42].")).toEqual([
+      { type: "text", text: "90 to 180 days " },
+      { type: "citation", id: "v6-c41" },
+      { type: "citation", id: "v7-c42" },
+      { type: "text", text: "." },
+    ]);
+  });
   it("leaves other brackets intact", () => {
     expect(splitCitations("[note]")).toEqual([
       { type: "text", text: "[note]" },
@@ -40,6 +56,26 @@ describe("hash comparison", () => {
     expect(hashesEqual("ab".repeat(32), "cd".repeat(32))).toBe(false);
     expect(hashesEqual("", "")).toBe(false);
     expect(hashesEqual("xyz", "XYZ")).toBe(false);
+  });
+});
+describe("first differing character", () => {
+  it("returns -1 for equal hashes and the index otherwise", () => {
+    expect(firstDifference("0x" + "ab".repeat(32), "AB".repeat(32))).toBe(-1);
+    expect(firstDifference("ab".repeat(32), "ab" + "cd".repeat(31))).toBe(2);
+    expect(firstDifference("abc", "abcd")).toBe(3);
+  });
+});
+describe("document names", () => {
+  it("names policy documents without meta strings", () => {
+    expect(documentName("https://chatterbox.example/privacy")).toBe("Privacy policy");
+    expect(documentName("https://chatterbox.example/terms")).toBe("Terms of service");
+    expect(documentName("https://telegram.org/tos")).toBe("Terms of service");
+    expect(documentName("https://www.spotify.com/us/legal/end-user-agreement/")).toBe("Terms of service");
+    expect(documentName("https://www.youtube.com/static?template=terms&hl=en")).toBe("Terms of service");
+    expect(documentName("https://x.example/legal/cookies")).toBe("cookies");
+    expect(shortUrl("https://www.chatterbox.example/privacy/")).toBe(
+      "chatterbox.example/privacy",
+    );
   });
 });
 describe("UTC dates", () => {
