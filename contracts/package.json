@@ -1,0 +1,21 @@
+{
+  "name": "clausetrail-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PolicyAnchor: on-chain fingerprints of ClauseTrail policy versions",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "gas": "REPORT_GAS=true hardhat test",
+    "export-abi": "hardhat compile && node scripts/export-abi.js",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "rotate-key:sepolia": "hardhat run scripts/rotate-anchor-key.js --network sepolia",
+    "node": "hardhat node"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.29.2"
+  }
+}

@@ -1,0 +1,55 @@
+// Deploys PolicyAnchor and writes deployments/<network>.json.
+// Needs ANCHOR_ADDRESS (the registered anchoring key) in the environment.
+const fs = require("fs");
+const path = require("path");
+const hre = require("hardhat");
+
+async function main() {
+  const { ethers, network } = hre;
+  const [deployer] = await ethers.getSigners();
+  let anchorKey = process.env.ANCHOR_ADDRESS;
+  if (!anchorKey) {
+    if (network.name === "sepolia") throw new Error("ANCHOR_ADDRESS is not set");
+    anchorKey = (await ethers.getSigners())[1].address; // local default: account #1
+  }
+
+  console.log(`network      ${network.name}`);
+  console.log(`deployer     ${deployer.address}`);
+  console.log(`anchor key   ${anchorKey}`);
+
+  const PolicyAnchor = await ethers.getContractFactory("PolicyAnchor");
+  const contract = await PolicyAnchor.deploy(anchorKey);
+  const deployTx = contract.deploymentTransaction();
+  await contract.waitForDeployment();
+  const receipt = await deployTx.wait(network.name === "sepolia" ? 2 : 1);
+  const address = await contract.getAddress();
+  const chainId = Number((await ethers.provider.getNetwork()).chainId);
+
+  const record = {
+    network: network.name,
+    chainId,
+    address,
+    owner: deployer.address,
+    anchorKey,
+    deployTx: deployTx.hash,
+    blockNumber: receipt.blockNumber,
+    deployedAt: new Date().toISOString(),
+  };
+  const outDir = path.join(__dirname, "..", "deployments");
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, `${network.name}.json`), JSON.stringify(record, null, 2) + "\n");
+  console.log(`PolicyAnchor ${address}`);
+
+  if (network.name === "sepolia") {
+    try {
+      await hre.run("verify:verify", { address, constructorArguments: [anchorKey] });
+    } catch (err) {
+      console.log(`verification skipped: ${err.message}`);
+    }
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
