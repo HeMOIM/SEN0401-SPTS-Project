@@ -1,0 +1,11 @@
+service_id,slug,name,category,allowed_domains,policy_urls
+1,whatsapp,WhatsApp,Messaging,whatsapp.com,https://www.whatsapp.com/legal/privacy-policy https://www.whatsapp.com/legal/terms-of-service
+2,instagram,Instagram,Social network,instagram.com,https://privacycenter.instagram.com/policy https://help.instagram.com/581066165581870
+3,tiktok,TikTok,Short video,tiktok.com,https://www.tiktok.com/legal/page/row/privacy-policy/en https://www.tiktok.com/legal/page/row/terms-of-service/en
+4,snapchat,Snapchat,Messaging,snap.com,https://values.snap.com/privacy/privacy-policy https://www.snap.com/terms?lang=en-US
+5,x,X (Twitter),Social network,x.com,https://x.com/en/privacy https://x.com/en/tos
+6,youtube,YouTube,Video,google.com youtube.com,https://policies.google.com/privacy?hl=en https://www.youtube.com/static?template=terms&hl=en
+7,spotify,Spotify,Music,spotify.com,https://www.spotify.com/us/legal/privacy-policy/ https://www.spotify.com/us/legal/end-user-agreement/
+8,netflix,Netflix,Video streaming,netflix.com,https://help.netflix.com/legal/privacy https://help.netflix.com/legal/termsofuse
+9,discord,Discord,Messaging,discord.com,https://discord.com/privacy https://discord.com/terms
+10,telegram,Telegram,Messaging,telegram.org,https://telegram.org/privacy https://telegram.org/tos
