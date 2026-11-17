@@ -1,0 +1,42 @@
+"""FastAPI application factory. Run with: uvicorn clausetrail.api.app:app"""
+
+from __future__ import annotations
+
+import logging
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .. import __version__
+from ..config import get_settings
+from ..db import init_db
+from . import ids, operator, public
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    app = FastAPI(
+        title="ClauseTrail API",
+        version=__version__,
+        description="Privacy-terms change tracker: versions, clause-level changes, grounded answers and on-chain anchors.",
+    )
+    origins = {settings.web_app_url.rstrip("/"), "http://localhost:5173", "http://127.0.0.1:5173"}
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=sorted(origins),
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
+    )
+    app.include_router(public.router)
+    app.include_router(operator.router)
+    app.include_router(ids.router)
+
+    @app.on_event("startup")
+    def _startup() -> None:
+        init_db()
+
+    return app
+
+
+app = create_app()
