@@ -123,9 +123,11 @@ def select_pairs(session: Session, service: Service, since: date | None, since_v
     for v in versions:
         by_doc.setdefault(v.source_url, []).append(v)
 
+    # Change records exist per adjacent pair of published versions, so a range is walked pair by pair:
+    # every change is reported by the version that made it (its own clause id, date and anchor), not
+    # by the newest version that still contains the clause.
     pairs = []
     for url, docs in by_doc.items():
-        target = docs[-1]
         baseline, note = None, ""
         if since_version is not None:
             baseline = next((v for v in docs if v.version_no == since_version), None)
@@ -140,9 +142,12 @@ def select_pairs(session: Session, service: Service, since: date | None, since_v
                 baseline = docs[0]
                 note = f"tracking of this document started on {docs[0].captured_at.date().isoformat()}, after the requested date"
         elif len(docs) > 1:
-            baseline = docs[-2]
-        if baseline is not None and baseline.version_no != target.version_no:
-            pairs.append(VersionPair(url, baseline, target, note))
+            baseline = docs[0]  # no date: the whole published history of the document
+        if baseline is None:
+            continue
+        start = docs.index(baseline)
+        for i in range(start, len(docs) - 1):
+            pairs.append(VersionPair(url, docs[i], docs[i + 1], note if i == start else ""))
     return pairs
 
 

@@ -36,9 +36,25 @@ def test_nominal_location_question(chatterbox_service, session, store):
     assert elapsed < 5.0
 
 
-def test_location_question_without_date_compares_latest_two_versions(chatterbox_service, session, store):
+def test_location_question_without_date_reads_whole_history(chatterbox_service, session, store):
     res = answer_question(session, store, chatterbox_service, "what changed about my location?", FakeLLM(), today=TODAY)
     assert res.supported and "v7-c41" in res.answer
+    assert {v["versionNo"] for v in res.versions} == {4, 5, 6, 7}
+
+
+def test_range_reports_each_change_in_the_version_that_made_it(chatterbox_service, session, store):
+    """Retention went 30 -> 90 days in v5 and 90 -> 180 in v7: each change is cited by its own version."""
+    from clausetrail.qa.retrieve import retrieve
+
+    r = retrieve(session, store, chatterbox_service, "What changed?", since=date(2026, 6, 1), today=TODAY)
+    assert [(p.old.version_no, p.new.version_no) for p in r.pairs] == [(4, 5), (5, 6), (6, 7)]
+    modified = sorted({i.new.clause_id.split("-")[0] for i in r.items if i.change_type == "modified" and "messages for" in i.new.text})
+    assert modified == ["v5", "v7"]
+
+    no_date = retrieve(session, store, chatterbox_service, "What changed?", today=TODAY)
+    assert [(p.old.version_no, p.new.version_no) for p in no_date.pairs] == [(4, 5), (5, 6), (6, 7)]
+    late = retrieve(session, store, chatterbox_service, "What changed?", since=date(2026, 9, 1), today=TODAY)
+    assert [(p.old.version_no, p.new.version_no) for p in late.pairs] == [(6, 7)]
 
 
 def test_seed_pair_differs_in_location_retention_and_contact(chatterbox_service, session, store):
