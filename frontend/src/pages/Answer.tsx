@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState, ViewTransition, type MouseEvent, type ReactNode } from "react";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { api, type Answer, type Change, type Service, type Version } from "../lib/api";
+import { memoApi } from "../lib/memo";
+import { QUESTION_NAME, stagger } from "../lib/motion";
 import { errorMessage, formatDate, plural, published, splitCitations, versionDate } from "../lib/helpers";
 import { alignRow, countWords, docLength, readPlan, sideCounts, sideInfo, splitDocuments } from "../lib/trail";
 import { conceptWords, madeBy, numberQuotes, singlePublished, singlePublishedWords } from "../lib/answer";
 import { changeQuestionHref } from "../lib/ask";
 import { Strip, TrailKey } from "../components/trail/Trail";
-import { isLoaded, prefersReducedMotion, proofOf, useTrailCache } from "../components/trail/data";
+import { isLoaded, proofOf, useTrailCache } from "../components/trail/data";
+import { MotionLink, scrollToAndSweep } from "../components/ui/motion";
 import { ClauseDiff, ErrorMark, ProofMark } from "../components/ui/Marks";
 import { TextBar } from "../components/ui/Overlay";
 
@@ -49,7 +52,7 @@ function useServiceInfo(slug: string) {
   const [info, setInfo] = useState<{ slug: string; service?: Service; versions?: Version[] }>({ slug });
   useEffect(() => {
     let live = true;
-    Promise.all([api.service(slug).catch(() => undefined), api.versions(slug).catch(() => undefined)]).then(
+    Promise.all([memoApi.service(slug).catch(() => undefined), memoApi.versions(slug).catch(() => undefined)]).then(
       ([service, versions]) => live && setInfo({ slug, service, versions }),
     );
     return () => {
@@ -106,17 +109,20 @@ export default function AnswerPage() {
   return (
     <div className="frame ans">
       <p className="ans-context">
-        <Link to={contextDoc ? `${back}?doc=${contextDoc.key}` : back}>
+        <MotionLink direction="back" to={contextDoc ? `${back}?doc=${contextDoc.key}` : back}>
           <span translate="no">{serviceName}</span>
           {contextDoc ? ` · ${contextDoc.name}` : ""}
-        </Link>
+        </MotionLink>
         {change && (
-          <Link className="ans-change" to={change} state={{ edit: true }}>
+          <MotionLink direction="back" className="ans-change" to={change} state={{ edit: true }}>
             Change the question
-          </Link>
+          </MotionLink>
         )}
       </p>
-      <h1 className="ans-question">{question || "No question asked"}</h1>
+      {/* The question asked on the app page becomes this heading (and goes back on Change). */}
+      <ViewTransition name={QUESTION_NAME} share="vt-text" default="none">
+        <h1 className="ans-question">{question || "No question asked"}</h1>
+      </ViewTransition>
       {!single && (
         <p className="ans-scope">{scope}</p>
       )}
@@ -124,13 +130,18 @@ export default function AnswerPage() {
       {!question.trim() ? (
         <p className="ans-line">
           Type a question on the app page to see what its policy changes say.{" "}
-          <Link to={back}>Back to {serviceName}</Link>
+          <MotionLink direction="back" to={back}>
+            Back to {serviceName}
+          </MotionLink>
         </p>
       ) : result.error !== undefined ? (
         <p className="ui-error ans-line" role="alert">
           <ErrorMark />
           <span>
-            The answer could not load ({result.error}). <Link to={back}>Back to {serviceName}</Link>
+            The answer could not load ({result.error}).{" "}
+            <MotionLink direction="back" to={back}>
+              Back to {serviceName}
+            </MotionLink>
           </span>
         </p>
       ) : !answer ? (
@@ -212,8 +223,8 @@ function AnswerBody({
     event.preventDefault();
     const quote = document.getElementById(`quote-${n}`);
     if (!quote) return;
-    quote.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
     quote.focus({ preventScroll: true });
+    scrollToAndSweep(quote);
     setLit(n);
   }
 
@@ -230,6 +241,7 @@ function AnswerBody({
       <a
         key={key}
         className="ans-cite"
+        data-lit={lit === n || undefined}
         href={`#quote-${n}`}
         aria-describedby={`quote-${n}-meta`}
         onMouseEnter={() => setLit(n)}
@@ -284,13 +296,17 @@ function AnswerBody({
         doc && read.length >= 2
           ? `${back}?doc=${doc.key}&from=${read[0].versionNo}&to=${read[read.length - 1].versionNo}`
           : back;
-      const comparison = <Link to={compare}>the full comparison on the {serviceName} page</Link>;
+      const comparison = (
+        <MotionLink direction="back" to={compare}>
+          the full comparison on the {serviceName} page
+        </MotionLink>
+      );
       noneNext =
         since && changeHref ? (
           <>
-            <Link to={changeHref} state={{ edit: true }}>
+            <MotionLink direction="back" to={changeHref} state={{ edit: true }}>
               Change the question
-            </Link>{" "}
+            </MotionLink>{" "}
             to try an earlier “since” date, or see {comparison}.
           </>
         ) : (
@@ -308,7 +324,11 @@ function AnswerBody({
             answers questions about changes between published versions.
           </>
         );
-        noneNext = <Link to={back}>Back to {serviceName}</Link>;
+        noneNext = (
+          <MotionLink direction="back" to={back}>
+            Back to {serviceName}
+          </MotionLink>
+        );
       } else if (service && !anyPublished) {
         noneWhat = `${serviceName} has no published version yet, so there is no clause to quote.`;
         noneNext = (
@@ -318,24 +338,32 @@ function AnswerBody({
                   newest.status === "in_review" ? "in review" : "not published yet"
                 }. `
               : ""}
-            <Link to={back}>Back to {serviceName}</Link>
+            <MotionLink direction="back" to={back}>
+              Back to {serviceName}
+            </MotionLink>
           </>
         );
       } else if (since) {
         noneWhat = `No published version of ${serviceName}’s policies is newer than ${formatDate(since)}, so there is no change to quote.`;
         noneNext = changeHref ? (
           <>
-            <Link to={changeHref} state={{ edit: true }}>
+            <MotionLink direction="back" to={changeHref} state={{ edit: true }}>
               Change the question
-            </Link>{" "}
+            </MotionLink>{" "}
             to try an earlier “since” date.
           </>
         ) : (
-          <Link to={back}>Back to {serviceName}</Link>
+          <MotionLink direction="back" to={back}>
+            Back to {serviceName}
+          </MotionLink>
         );
       } else {
         noneWhat = `No published version of ${serviceName}’s policies could be read for this question.`;
-        noneNext = <Link to={back}>Back to {serviceName}</Link>;
+        noneNext = (
+          <MotionLink direction="back" to={back}>
+            Back to {serviceName}
+          </MotionLink>
+        );
       }
     }
   }
@@ -351,7 +379,9 @@ function AnswerBody({
             <div className="ans-sentences">
               {(answer.sentences.length ? answer.sentences : [{ text: answer.answer, citations: [] }]).map(
                 (sentence, i) => (
-                  <p key={i}>{renderSentence(sentence)}</p>
+                  <p key={i} style={{ animationDelay: `${stagger(i)}ms` }}>
+                    {renderSentence(sentence)}
+                  </p>
                 ),
               )}
             </div>
@@ -370,9 +400,10 @@ function AnswerBody({
               Quoted clauses
             </h2>
             <ol className="ans-quotes">
-              {quotes.map(({ number, change }) => (
+              {quotes.map(({ number, change }, j) => (
                 <QuoteItem
                   key={number}
+                  delay={stagger(answer.sentences.length + j)}
                   slug={slug}
                   number={number}
                   change={change}
@@ -395,6 +426,7 @@ function AnswerBody({
           service={service}
           marks={marks}
           lit={lit}
+          onLight={setLit}
           numbered={quotes.length > 0}
         />
       )}
@@ -410,6 +442,7 @@ function QuoteItem({
   lit,
   onLight,
   inAnswer,
+  delay,
 }: {
   slug: string;
   number: number;
@@ -419,13 +452,16 @@ function QuoteItem({
   onLight: (n: number | null) => void;
   /** The answer above already quotes this whole (added) clause: say so instead of repeating it. */
   inAnswer?: boolean;
+  /** Its place in the reading order (ms): quotes arrive after the sentences. */
+  delay: number;
 }) {
   const clause = change.newClause ?? change.oldClause;
   const proof = version ? proofOf(version) : "none";
   return (
     <li
-      className="ans-quote"
+      className="ans-quote sweepable"
       id={`quote-${number}`}
+      style={{ animationDelay: `${delay}ms` }}
       tabIndex={-1}
       data-lit={lit || undefined}
       aria-labelledby={`quote-${number}-meta`}
@@ -450,9 +486,12 @@ function QuoteItem({
             {proof === "anchored" && (
               <>
                 <span aria-hidden="true">·</span>
-                <Link to={`/verify?service=${encodeURIComponent(slug)}&version=${version.versionNo}`}>
+                <MotionLink
+                  direction="forward"
+                  to={`/verify?service=${encodeURIComponent(slug)}&version=${version.versionNo}`}
+                >
                   Verify<span className="sr-only"> version {version.versionNo}</span>
-                </Link>
+                </MotionLink>
               </>
             )}
           </>
@@ -485,6 +524,7 @@ function EvidenceMap({
   service,
   marks,
   lit,
+  onLight,
   numbered,
 }: {
   slug: string;
@@ -493,10 +533,14 @@ function EvidenceMap({
   service?: Service;
   marks: ReadonlyMap<string, number[]>;
   lit: number | null;
+  onLight: (n: number | null) => void;
   numbered: boolean;
 }) {
   const cache = useTrailCache(slug);
   const { details, comparisons, needDetail, needComparison } = cache;
+  // Rows already fetched when the map first renders arrive whole; the others draw in.
+  const presentAtMount = useRef<Set<number> | null>(null);
+  if (presentAtMount.current === null) presentAtMount.current = new Set(details.keys());
 
   const docs = service ? splitDocuments(service.policyUrls, versions) : [];
   const groups = docs.length
@@ -588,17 +632,25 @@ function EvidenceMap({
                       <span className="ans-map-vno">v{version.versionNo}</span>
                       <ProofMark state={proof} />
                       {proof === "anchored" && (
-                        <Link
+                        <MotionLink
+                          direction="forward"
                           className="ans-map-verify"
                           to={`/verify?service=${encodeURIComponent(slug)}&version=${version.versionNo}`}
                         >
                           Verify<span className="sr-only"> version {version.versionNo}</span>
-                        </Link>
+                        </MotionLink>
                       )}
                     </p>
                     <div className="ans-map-strip">
                       {clauses ? (
-                        <Strip clauses={clauses} longestChars={longest} numbers={marks.size ? marks : undefined} lit={lit} />
+                        <Strip
+                          clauses={clauses}
+                          longestChars={longest}
+                          numbers={marks.size ? marks : undefined}
+                          lit={lit}
+                          onLight={marks.size ? onLight : undefined}
+                          enter={!presentAtMount.current?.has(version.versionNo)}
+                        />
                       ) : (
                         <div className="tr-loading" aria-hidden="true">
                           <span>{detail instanceof Error ? "Clauses could not load" : "Reading clauses…"}</span>

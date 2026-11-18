@@ -1,0 +1,288 @@
+/*
+ * Motion (DESIGN.md "Motion"): the shared keyframes, the view-transition recipes and the one
+ * reduced-motion rule. Only transform, opacity, clip-path and stroke-dashoffset animate; durations
+ * and easing come from the motion tokens (tokens.css). src/lib/motion.test.ts checks every
+ * stylesheet against these rules.
+ */
+
+/* ---------------------------------------------------------------- shared keyframes */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Content arriving in reading order (answer sentences, quotes, the verdict). */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* A tick rising from its baseline (quoted ticks on the answer map, a new version's mark). */
+@keyframes tick-rise {
+  from {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+}
+
+/* Popovers and tooltips drop 4px into place from their trigger. */
+@keyframes layer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Dialogs scale from 0.98. */
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+/* Toasts rise 8px from the bottom edge. */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Strokes drawn along their length (paths carry pathLength="1"). */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* An ink cap or a filled mark growing from its centre. */
+@keyframes grow-in {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* The band that marks where a jump landed: it sweeps left to right, then fades. */
+@keyframes sweep {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* ---------------------------------------------------------------- the band sweep */
+
+/* A row or quote that a jump lands on: a band sweeps across it behind the text (DESIGN.md: the
+   600ms exception). The target keeps its own box; the band never moves text. */
+.sweepable {
+  position: relative;
+  isolation: isolate;
+}
+
+.sweepable::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--sweep-band, var(--band));
+  opacity: 0;
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.sweepable.is-sweep::before {
+  animation: sweep var(--duration-sweep) var(--ease-progress);
+}
+
+/* ---------------------------------------------------------------- view transitions */
+
+/*
+ * The root stays live: unnamed content (the top bar, fields, the footer) keeps rendering and
+ * answering the pointer while named groups move above it.
+ */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* Pages. Forward: the new page rises 8px and fades in. Back: it settles from 8px above. The old
+   page is gone in 80ms and the new one starts 40ms in, so the two never sit on top of each other
+   for long. An untyped navigation (the browser's own Back) and lateral links cross-fade. */
+::view-transition-group(.page-forward),
+::view-transition-group(.page-back),
+::view-transition-group(.page-fade) {
+  animation-duration: var(--duration-move);
+  animation-timing-function: var(--ease-enter);
+}
+
+::view-transition-old(.page-forward),
+::view-transition-old(.page-back) {
+  animation: var(--duration-press) var(--ease-progress) both fade-out;
+}
+
+::view-transition-old(.page-fade) {
+  animation: var(--duration-fade) var(--ease-progress) both fade-out;
+}
+
+::view-transition-new(.page-forward) {
+  animation: var(--duration-move) var(--ease-enter) var(--stagger-tick) both page-rise;
+}
+
+::view-transition-new(.page-back) {
+  animation: var(--duration-move) var(--ease-enter) var(--stagger-tick) both page-settle;
+}
+
+::view-transition-new(.page-fade) {
+  animation: var(--duration-state) var(--ease-progress) both fade-in;
+}
+
+@keyframes page-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes page-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* A strip that is the same version on both pages: the picture stretches to its new width (both
+   strips are drawn on their document's character scale, so the ticks land on their new places). */
+::view-transition-group(.vt-strip) {
+  animation-duration: var(--duration-move);
+  animation-timing-function: var(--ease-enter);
+}
+
+::view-transition-old(.vt-strip),
+::view-transition-new(.vt-strip) {
+  height: 100%;
+  object-fit: fill;
+  animation-duration: var(--duration-move);
+  animation-timing-function: var(--ease-progress);
+}
+
+/* The asked question becoming the answer's heading (and back): no raster scaling of text; the
+   box moves and the two texts cross-fade at their own sizes. */
+::view-transition-group(.vt-text) {
+  animation-duration: var(--duration-move);
+  animation-timing-function: var(--ease-enter);
+}
+
+::view-transition-old(.vt-text),
+::view-transition-new(.vt-text) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+::view-transition-old(.vt-text) {
+  animation: var(--duration-fade) var(--ease-progress) both fade-out;
+}
+
+::view-transition-new(.vt-text) {
+  animation: var(--duration-move) var(--ease-progress) both fade-in;
+}
+
+/* Same items, new places (list identity): only the box moves, the content shows its new state. */
+::view-transition-group(.vt-glide) {
+  animation-duration: var(--duration-move);
+  animation-timing-function: var(--ease-enter);
+}
+
+::view-transition-old(.vt-glide) {
+  display: none;
+}
+
+::view-transition-new(.vt-glide) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+  animation: none;
+}
+
+/* A row leaving a list collapses upwards and fades while the rows below glide into its place. */
+::view-transition-old(.vt-row-out) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+  animation: var(--duration-state) var(--ease-progress) both row-out;
+}
+
+::view-transition-new(.vt-row-in) {
+  animation: var(--duration-state) var(--ease-enter) var(--duration-fade) both fade-in;
+}
+
+@keyframes row-out {
+  to {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+/* Document tabs (lateral): the panel cross-fades quickly, nothing slides. */
+::view-transition-group(.vt-fade) {
+  animation-duration: var(--duration-state);
+  animation-timing-function: var(--ease-enter);
+}
+
+::view-transition-old(.vt-fade) {
+  animation: var(--duration-fade) var(--ease-progress) both fade-out;
+}
+
+::view-transition-new(.vt-fade) {
+  animation: var(--duration-state) var(--ease-progress) both fade-in;
+}
+
+/* ---------------------------------------------------------------- reduced motion */
+
+/* Every state is drawn final at once: nothing animates, nothing transitions, view transitions
+   swap without animating, scrolling jumps. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

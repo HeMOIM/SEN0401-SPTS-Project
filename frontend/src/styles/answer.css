@@ -94,6 +94,35 @@ a.ans-cite:hover {
   background: var(--band);
 }
 
+/* A citation lit from the map or its quote (or hovered, focused): a 2px ink cap grows along its
+   foot in 120ms, the same cap its numbered tick gains on the map. */
+a.ans-cite {
+  position: relative;
+}
+
+a.ans-cite::after {
+  content: "";
+  position: absolute;
+  left: -1.5px;
+  right: -1.5px;
+  bottom: -4px;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transition: transform var(--duration-fade) var(--ease-enter);
+}
+
+a.ans-cite[data-lit]::after {
+  transform: none;
+}
+
+/* Sentences and quotes arrive in reading order (40ms apart, capped at 400ms; inline delays). */
+.ans-sentences > p,
+.ans-none,
+.ans-quote {
+  animation: rise-in var(--duration-tick) var(--ease-enter) backwards;
+}
+
 .ans-cite--missing {
   border-style: solid;
   border-color: var(--hairline);
@@ -134,7 +163,12 @@ a.ans-cite:hover {
   background: var(--band);
   box-shadow: inset 3px 0 0 var(--ink);
   outline-offset: 2px;
-  transition: background-color 120ms linear;
+  --sweep-band: var(--shade);
+}
+
+/* The sweep band starts right of the quote's 3px ink rule. */
+.ans-quote.sweepable::before {
+  left: 3px;
 }
 
 .ans-quote[data-lit] {
@@ -284,26 +318,34 @@ a.ans-cite:hover {
   color: var(--muted);
 }
 
-/* Quoted ticks: tall, an ink cap and their number; they rise in citation order (160ms each, 60ms stagger). */
-.tr-tick.is-quoted {
+/* Quoted ticks: tall, an ink cap and their number; they rise in citation order (160ms each, 40ms
+   apart, capped so the last ends by 400ms). */
+:is(.tr-tick, .tr-accent).is-quoted {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: tick-rise var(--duration-tick) linear both;
+  animation: tick-rise var(--duration-tick) var(--ease-enter) backwards;
 }
 
 .tr-cap {
   fill: var(--ink);
-  animation: quote-in var(--duration-tick) linear both;
+  animation: quote-in var(--duration-tick) var(--ease-enter) backwards;
 }
 
 .tr-number {
   font: 700 0.8125rem/1 var(--font-mono);
   fill: var(--ink);
-  animation: quote-in var(--duration-tick) linear both;
+  animation: quote-in var(--duration-tick) var(--ease-enter) backwards;
 }
 
-.tr-cap.is-lit {
-  fill: var(--ink);
+/* Lit (its citation hovered or focused): a shade column fades in behind the tick and its ink cap
+   doubles from the tick's top in 120ms (clear of the number above it). */
+.ans-map .tr-cap {
+  transform-origin: 50% 100%;
+  transition: transform var(--duration-fade) var(--ease-enter);
+}
+
+.ans-map .tr-cap.is-lit {
+  transform: scaleY(2);
 }
 
 .tr-number.is-lit {
@@ -317,8 +359,15 @@ a.ans-cite:hover {
   }
 }
 
-/* Off screen (phones: the map follows the quotes) the rise waits until the map is seen. */
-.ans-map:not([data-seen]) :is(.tr-tick.is-quoted, .tr-cap, .tr-number) {
+/* Pointing at a quoted tick lights its citation in the answer (mouse only; the chips and quotes
+   carry it for the keyboard). */
+.tr-light {
+  fill: transparent;
+  pointer-events: all;
+}
+
+/* Off screen (phones: the map follows the quotes) the draw and the rise wait until it is seen. */
+.ans-map:not([data-seen]) :is(.tr-tick.is-quoted, .tr-accent.is-quoted, .tr-cap, .tr-number, .tr-strip > svg) {
   animation-play-state: paused;
 }
 

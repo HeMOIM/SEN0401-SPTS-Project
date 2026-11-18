@@ -98,7 +98,8 @@ def crawl_service(session: Session, service: Service, fetcher: Fetcher, trigger:
         try:
             result = fetcher.fetch(url)
         except FetchError as exc:
-            _log(run, f"skip {url}: {exc}")
+            reason = str(exc).removeprefix(f"{url}: ")  # the fetcher's message may already name the URL
+            _log(run, f"skip {url}: {reason}")
             outcome.skipped.append(url)
             continue
         if agreed is not None and not agreed.url_allowed(result.final_url):

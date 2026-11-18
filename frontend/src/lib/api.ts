@@ -196,6 +196,30 @@ export interface Queue {
   rejected: ReviewVersion[];
   anchorPending: ReviewVersion[];
 }
+export type CrawlTrigger = "manual" | "scheduled" | "snapshot";
+export type CrawlOutcome = "queued" | "running" | "ok" | "partial" | "failed";
+/** A version a crawl run captured, with where it stands now. */
+export interface CrawlNewVersion {
+  versionId: number;
+  versionNo: number;
+  sourceUrl: string;
+  docHash: string;
+  status: Status;
+  /** Why a captured or invalid version has not left the AI step yet ("" when there is no reason). */
+  waitingReason: string;
+}
+/** One crawl run: a re-crawl, the daily check or a snapshot upload, with what each URL gave. */
+export interface CrawlRun {
+  id: number;
+  service: string | null;
+  serviceName: string | null;
+  trigger: CrawlTrigger;
+  outcome: CrawlOutcome;
+  startedAt: string;
+  endedAt: string | null;
+  lines: string[];
+  newVersions: CrawlNewVersion[];
+}
 export interface TrackedService {
   slug: string;
   name: string;
@@ -203,6 +227,8 @@ export interface TrackedService {
   policyUrls: string[];
   active: boolean;
   serviceId: number;
+  /** The newest crawl run of this app (null before its first check). */
+  lastCrawl?: CrawlRun | null;
 }
 export interface OperatorServices {
   tracked: TrackedService[];
@@ -336,11 +362,14 @@ export const api = {
       token,
     ),
   crawl: (token: string, slug: string) =>
-    request<{ queued: boolean; service: string }>(
+    request<{ queued: boolean; service: string; run: CrawlRun }>(
       `/operator/services/${enc(slug)}/crawl`,
       post(),
       token,
     ),
+  crawlRun: (token: string, id: number) => request<CrawlRun>(`/operator/crawl-runs/${id}`, {}, token),
+  crawlRuns: (token: string, service: string, limit = 5) =>
+    request<CrawlRun[]>(`/operator/crawl-runs?service=${enc(service)}&limit=${limit}`, {}, token),
   snapshot: (token: string, slug: string, source: string, file: File) => {
     const body = new FormData();
     body.append("source_url", source);

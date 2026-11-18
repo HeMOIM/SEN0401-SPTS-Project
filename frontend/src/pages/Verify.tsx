@@ -68,7 +68,7 @@ function TrackedCopyLink({ slug, versionNo }: { slug: string; versionNo: number 
   );
 }
 
-/** The two fingerprints as 8 groups each, compared left to right (resolving in a 40ms stagger). */
+/** The two fingerprints as 8 groups each, compared left to right (40ms apart, done by 400ms). */
 function HashLines({ outcome, chain }: { outcome: Outcome; chain: string }) {
   const same = compared(outcome) ? sameGroups(outcome.computed, outcome.recorded) : null;
   const from = outcome.source === "tracked" ? "the tracked copy" : "your file";
@@ -129,16 +129,27 @@ function VerdictBlock({ outcome, onRetry, retrying }: { outcome: Outcome; onRetr
   return (
     <div className="vfy-verdict" data-kind={outcome.kind}>
       <h2 className="vfy-word" id="vfy-verdict">
+        {/* The mark draws as the verdict lands: the filled square grows from its centre, the
+            hollow square's outline and the "≠" strokes draw along their length. */}
         {outcome.kind === "mismatch" ? (
-          <span className="vfy-ne" aria-hidden="true">
-            ≠
-          </span>
+          <svg className="vfy-ne" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" focusable="false">
+            {["M2 10.5H26", "M2 18.5H26", "M19.5 2.5 8.5 26"].map((d, i) => (
+              <path key={d} d={d} pathLength={1} style={{ "--s": i } as CSSProperties} />
+            ))}
+          </svg>
         ) : (
           <svg className="vfy-square" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" focusable="false">
             {outcome.kind === "match" ? (
-              <rect width="28" height="28" fill="currentColor" />
+              <rect className="vfy-fill" width="28" height="28" fill="currentColor" />
             ) : (
-              <rect x="1" y="1" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path
+                className="vfy-hollow"
+                d="M1 1H27V27H1Z"
+                pathLength={1}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              />
             )}
           </svg>
         )}

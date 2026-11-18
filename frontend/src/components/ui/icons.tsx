@@ -40,17 +40,18 @@ export function Chevron({
   );
 }
 
+/** The check mark; its one stroke has pathLength 1 so it can be drawn (see `draw` in motion.css). */
 export function Check({ className, size = 16 }: GlyphProps) {
   return (
     <svg
-      className={className}
+      className={className ? `ui-check-glyph ${className}` : "ui-check-glyph"}
       viewBox="0 0 16 16"
       width={size}
       height={size}
       aria-hidden="true"
       focusable="false"
     >
-      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" {...stroke} />
+      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" pathLength={1} {...stroke} />
     </svg>
   );
 }

@@ -170,28 +170,45 @@
 }
 
 .vfy-group {
-  text-decoration: underline 2px transparent;
-  text-underline-offset: 6px;
+  position: relative;
 }
 
-/* Compared groups resolve left to right, 40ms apart: equal = ink underline, unequal = accent text. */
-.vfy-hashes[data-compared] .vfy-group {
-  animation: vfy-resolve var(--duration-state) linear both;
-  animation-delay: calc(var(--g) * var(--stagger-tick));
-}
-
-.vfy-group[data-same="true"] {
-  text-decoration-color: var(--ink);
+/* Compared groups resolve left to right, 40ms apart (the eighth ends at 400ms): equal = an ink
+   underline drawn from the left, unequal = accent text. */
+.vfy-group[data-same="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: left center;
 }
 
 .vfy-group[data-same="false"] {
   color: var(--accent);
 }
 
+.vfy-hashes[data-compared] .vfy-group,
+.vfy-hashes[data-compared] .vfy-group::after {
+  animation: vfy-resolve var(--duration-fade) var(--ease-enter) backwards;
+  animation-delay: calc(var(--g) * var(--stagger-tick));
+}
+
+.vfy-hashes[data-compared] .vfy-group::after {
+  animation-name: vfy-underline;
+}
+
 @keyframes vfy-resolve {
   from {
-    color: var(--tick);
-    text-decoration-color: transparent;
+    opacity: 0.3;
+  }
+}
+
+@keyframes vfy-underline {
+  from {
+    transform: scaleX(0);
   }
 }
 
@@ -200,22 +217,39 @@
   color: var(--muted);
 }
 
-/* The verdict lands after the last group (8 x 40ms + 160ms); at once when nothing was compared. */
+/* The verdict lands while the last groups resolve (from 160ms) and its mark draws from 200ms, so
+   the whole reading is done by 400ms; at once when nothing was compared. */
 .vfy-verdict {
+  --verdict-at: var(--duration-state);
   margin-top: var(--space-lg);
-  animation: vfy-land var(--duration-state) linear both;
-  animation-delay: calc(8 * var(--stagger-tick) + var(--duration-state));
+  animation: rise-in var(--duration-state) var(--ease-enter) var(--verdict-at) backwards;
 }
 
 .vfy-outcome:is([data-kind="unanchored"], [data-kind="unreachable"]) .vfy-verdict {
-  animation-delay: 0ms;
+  --verdict-at: 0ms;
 }
 
-@keyframes vfy-land {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
+.vfy-fill {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: grow-in var(--duration-tick) var(--ease-enter) backwards;
+  animation-delay: calc(var(--verdict-at) + var(--stagger-tick));
+}
+
+.vfy-hollow,
+.vfy-ne path {
+  stroke-dasharray: 1;
+  animation: draw var(--duration-tick) var(--ease-progress) backwards;
+  animation-delay: calc(var(--verdict-at) + var(--stagger-tick));
+}
+
+.vfy-ne path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3px;
+  stroke-linecap: square;
+  animation-duration: var(--duration-fade);
+  animation-delay: calc(var(--verdict-at) + var(--stagger-tick) * (1 + var(--s, 0)));
 }
 
 .vfy-word {
@@ -239,9 +273,7 @@
 }
 
 .vfy-ne {
-  width: 28px;
-  font-weight: 700;
-  text-align: center;
+  flex: none;
 }
 
 .vfy-verdict-line {

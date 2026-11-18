@@ -49,9 +49,12 @@
   pointer-events: none;
 }
 
+/* One line, always there (empty or not), with tabular figures: a new count never moves the list. */
 .home-status {
+  min-height: calc(var(--type-label-size) * var(--type-label-line));
   margin-top: var(--space-sm);
   font: var(--type-small);
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 

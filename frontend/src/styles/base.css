@@ -370,18 +370,4 @@ main:focus {
   }
 }
 
-/* Reduced motion: every state is drawn final, nothing moves. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
+/* Reduced motion: see motion.css (one rule for the whole app). */

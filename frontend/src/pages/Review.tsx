@@ -1,4 +1,13 @@
-import { startTransition, useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  ViewTransition,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { Button as AriaButton, ComboBox, Input, Label, ListBox, ListBoxItem, Popover, Text } from "react-aria-components";
 import {
   api,
@@ -22,6 +31,8 @@ import { useToast } from "../components/ui/Toast";
 import { ErrorLine, ErrorMark } from "../components/ui/Marks";
 import { Check, Chevron } from "../components/ui/icons";
 import { useTitle } from "../components/ui/load";
+import { LiveCrawl, RecentChecks, useCrawlFollow } from "../components/review/Crawl";
+import { lastCheckLine, runFingerprint } from "../lib/crawl";
 
 const TOKEN_KEY = "clausetrail-token";
 
@@ -35,7 +46,8 @@ interface ReviewData {
 type Run = <T>(
   key: string,
   action: () => Promise<T>,
-  success: (result: T) => string,
+  /** The toast after it worked (null when the page itself shows the result). */
+  success: (result: T) => string | null,
   failure: (detail: string) => string,
 ) => Promise<boolean>;
 
@@ -258,15 +270,20 @@ function TrackedRow({
   token,
   busyKey,
   errors,
+  onChange,
 }: {
   service: TrackedService;
   run: Run;
   token: string;
   busyKey: string | null;
   errors: Record<string, string>;
+  /** A followed re-crawl finished or a version it captured moved on: reload the page's data. */
+  onChange: () => void;
 }) {
   const crawlKey = `crawl-${service.slug}`;
   const removeKey = `remove-${service.slug}`;
+  const follow = useCrawlFollow(token, service, onChange);
+  const newest = follow.live?.run ?? service.lastCrawl;
   return (
     <li className="rvw-item rvw-app" data-removed={!service.active || undefined}>
       <div className="rvw-app-text">
@@ -276,6 +293,9 @@ function TrackedRow({
         <p className="rvw-meta">
           {service.category} · {plural(service.policyUrls.length, "policy link")}
           {service.active ? "" : " · Removed, not captured"}
+        </p>
+        <p className="rvw-meta rvw-app-check">
+          {lastCheckLine(follow.lastFinished ?? service.lastCrawl, service.policyUrls)}
         </p>
       </div>
       {service.active && (
@@ -287,8 +307,13 @@ function TrackedRow({
             onPress={() =>
               void run(
                 crawlKey,
-                () => api.crawl(token, service.slug),
-                () => `Re-crawl of ${service.name} queued`,
+                async () => {
+                  const result = await api.crawl(token, service.slug);
+                  follow.start(result.run);
+                  return result;
+                },
+                // the live status under the row says it (a toast would say it twice)
+                () => null,
                 (detail) => `The re-crawl of ${service.name} could not start (${detail}). Try again.`,
               )
             }
@@ -318,6 +343,8 @@ function TrackedRow({
           </ConfirmDialog>
         </div>
       )}
+      <LiveCrawl follow={follow.live} urls={service.policyUrls} />
+      <RecentChecks token={token} service={service} stamp={newest ? runFingerprint(newest) : ""} />
       <ErrorLine className="rvw-app-error" message={errors[crawlKey] || errors[removeKey]} />
     </li>
   );
@@ -572,7 +599,8 @@ export default function ReviewPage() {
     let ok = false;
     try {
       const result = await action();
-      notify(success(result));
+      const message = success(result);
+      if (message) notify(message);
       ok = true;
     } catch (err) {
       setErrors((current) => ({ ...current, [key]: failure(errorMessage(err)) }));
@@ -750,27 +778,29 @@ export default function ReviewPage() {
             <ol className="rvw-list rvw-clauses">
               {flat.map((clause, i) => {
                 const key = `clause-${clause.id}`;
+                // A decided clause collapses and fades; the next one glides into the selected place.
                 return (
-                  <ClauseRow
-                    key={clause.id}
-                    clause={clause}
-                    version={inReview.find((v) => v.id === clause.versionId)}
-                    selected={i === index}
-                    picking={picking === clause.id}
-                    concepts={data.concepts}
-                    busy={busyKey === key}
-                    error={errors[key]}
-                    register={(el) => {
-                      if (el) clauseEls.current.set(clause.id, el);
-                      else clauseEls.current.delete(clause.id);
-                    }}
-                    onSelect={() => setSelected(i)}
-                    onDecide={(action, ids) => decide(clause, action, ids)}
-                    onPicking={(open) => {
-                      setSelected(i);
-                      setPicking(open ? clause.id : null);
-                    }}
-                  />
+                  <ViewTransition key={clause.id} exit="vt-row-out" update="vt-glide" default="none">
+                    <ClauseRow
+                      clause={clause}
+                      version={inReview.find((v) => v.id === clause.versionId)}
+                      selected={i === index}
+                      picking={picking === clause.id}
+                      concepts={data.concepts}
+                      busy={busyKey === key}
+                      error={errors[key]}
+                      register={(el) => {
+                        if (el) clauseEls.current.set(clause.id, el);
+                        else clauseEls.current.delete(clause.id);
+                      }}
+                      onSelect={() => setSelected(i)}
+                      onDecide={(action, ids) => decide(clause, action, ids)}
+                      onPicking={(open) => {
+                        setSelected(i);
+                        setPicking(open ? clause.id : null);
+                      }}
+                    />
+                  </ViewTransition>
                 );
               })}
             </ol>
@@ -780,127 +810,144 @@ export default function ReviewPage() {
         )}
       </section>
 
-      <section className="rvw-section" aria-labelledby="rvw-versions-title">
-        <SectionTitle id="rvw-versions-title" title="Versions in review" count={inReview.length} />
-        {inReview.length ? (
-          <ol className="rvw-list">
-            {inReview.map((version) => (
-              <VersionRow
-                key={version.id}
-                version={version}
-                pending={pendingOf(version)}
+      {/* The sections below the queue glide up when a decided clause leaves it. */}
+      <ViewTransition update="vt-glide" default="none">
+        <section className="rvw-section" aria-labelledby="rvw-versions-title">
+          <SectionTitle id="rvw-versions-title" title="Versions in review" count={inReview.length} />
+          {inReview.length ? (
+            <ol className="rvw-list">
+              {inReview.map((version) => (
+                <VersionRow
+                  key={version.id}
+                  version={version}
+                  pending={pendingOf(version)}
+                  run={run}
+                  token={token}
+                  busyKey={busyKey}
+                  errors={errors}
+                />
+              ))}
+            </ol>
+          ) : (
+            <p className="rvw-empty">No version is waiting for review.</p>
+          )}
+        </section>
+      </ViewTransition>
+
+      <ViewTransition update="vt-glide" default="none">
+        <section className="rvw-section" aria-labelledby="rvw-rejected-title">
+          <SectionTitle id="rvw-rejected-title" title="Rejected versions" count={data.queue.rejected.length} />
+          {data.queue.rejected.length ? (
+            <ol className="rvw-list">
+              {data.queue.rejected.map((version) => (
+                <li className="rvw-item" key={version.id}>
+                  <h3 className="rvw-h3">{versionName(version)}</h3>
+                  <p className="rvw-meta">
+                    {documentName(version.sourceUrl)} · captured{" "}
+                    <time dateTime={version.capturedAt}>{formatDate(version.capturedAt)}</time>
+                  </p>
+                  <p className="rvw-text">
+                    <span className="rvw-fact-label">Reason: </span>
+                    {version.rejectionReason || "No reason recorded."}
+                  </p>
+                  {version.lastRun && (
+                    <Disclosure
+                      className="rvw-report-disclosure"
+                      title={
+                        <>
+                          Show report
+                          <span className="rvw-report-run">
+                            {/* The leading space keeps the button's name "Show report attempt 1, …"; it
+                                collapses at the start of the inline-block, so the margin sets the gap. */}
+                            {" "}
+                            attempt {version.lastRun.attempt}, {version.lastRun.outcome}
+                          </span>
+                        </>
+                      }
+                    >
+                      <pre className="rvw-report" tabIndex={0} aria-label={`Run report for ${versionName(version)}`}>
+                        {prettyReport(version.lastRun.report)}
+                      </pre>
+                    </Disclosure>
+                  )}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="rvw-empty">No rejected versions.</p>
+          )}
+        </section>
+      </ViewTransition>
+
+      <ViewTransition update="vt-glide" default="none">
+        <section className="rvw-section" aria-labelledby="rvw-anchor-title">
+          <SectionTitle id="rvw-anchor-title" title="Anchor pending" count={data.queue.anchorPending.length} />
+          {data.queue.anchorPending.length ? (
+            <ol className="rvw-list">
+              {data.queue.anchorPending.map((version) => {
+                const key = `anchor-${version.id}`;
+                const name = versionName(version);
+                return (
+                  <li className="rvw-item rvw-anchor" key={version.id}>
+                    <div>
+                      <h3 className="rvw-h3">{name}</h3>
+                      {version.anchorError ? (
+                        <p className="ui-error">
+                          <ErrorMark />
+                          <span>Last attempt failed: {version.anchorError}</span>
+                        </p>
+                      ) : (
+                        <p className="rvw-meta">Waiting for the anchoring worker.</p>
+                      )}
+                      <ErrorLine message={errors[key]} />
+                    </div>
+                    <Button
+                      variant="secondary"
+                      isLoading={busyKey === key}
+                      loadingLabel="Retrying…"
+                      onPress={() =>
+                        void run(
+                          key,
+                          () => api.versionAction(token, version.id, "retry-anchor"),
+                          () => `Retrying the anchor for ${name}`,
+                          (detail) => `The retry could not start (${detail}). Try again in a minute.`,
+                        )
+                      }
+                    >
+                      Retry anchor<span className="sr-only"> for {name}</span>
+                    </Button>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className="rvw-empty">Every published version is anchored or on its way.</p>
+          )}
+        </section>
+      </ViewTransition>
+
+      <ViewTransition update="vt-glide" default="none">
+        <section className="rvw-section" aria-labelledby="rvw-apps-title">
+          <SectionTitle id="rvw-apps-title" title="Tracked apps" count={data.services.tracked.filter((s) => s.active).length} />
+          <ul className="rvw-list">
+            {data.services.tracked.map((service) => (
+              <TrackedRow
+                key={service.slug}
+                service={service}
                 run={run}
                 token={token}
                 busyKey={busyKey}
                 errors={errors}
+                onChange={() => void refresh(token)}
               />
             ))}
-          </ol>
-        ) : (
-          <p className="rvw-empty">No version is waiting for review.</p>
-        )}
-      </section>
-
-      <section className="rvw-section" aria-labelledby="rvw-rejected-title">
-        <SectionTitle id="rvw-rejected-title" title="Rejected versions" count={data.queue.rejected.length} />
-        {data.queue.rejected.length ? (
-          <ol className="rvw-list">
-            {data.queue.rejected.map((version) => (
-              <li className="rvw-item" key={version.id}>
-                <h3 className="rvw-h3">{versionName(version)}</h3>
-                <p className="rvw-meta">
-                  {documentName(version.sourceUrl)} · captured{" "}
-                  <time dateTime={version.capturedAt}>{formatDate(version.capturedAt)}</time>
-                </p>
-                <p className="rvw-text">
-                  <span className="rvw-fact-label">Reason: </span>
-                  {version.rejectionReason || "No reason recorded."}
-                </p>
-                {version.lastRun && (
-                  <Disclosure
-                    className="rvw-report-disclosure"
-                    title={
-                      <>
-                        Show report
-                        <span className="rvw-report-run">
-                          {/* The leading space keeps the button's name "Show report attempt 1, …"; it
-                              collapses at the start of the inline-block, so the margin sets the gap. */}
-                          {" "}
-                          attempt {version.lastRun.attempt}, {version.lastRun.outcome}
-                        </span>
-                      </>
-                    }
-                  >
-                    <pre className="rvw-report" tabIndex={0} aria-label={`Run report for ${versionName(version)}`}>
-                      {prettyReport(version.lastRun.report)}
-                    </pre>
-                  </Disclosure>
-                )}
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="rvw-empty">No rejected versions.</p>
-        )}
-      </section>
-
-      <section className="rvw-section" aria-labelledby="rvw-anchor-title">
-        <SectionTitle id="rvw-anchor-title" title="Anchor pending" count={data.queue.anchorPending.length} />
-        {data.queue.anchorPending.length ? (
-          <ol className="rvw-list">
-            {data.queue.anchorPending.map((version) => {
-              const key = `anchor-${version.id}`;
-              const name = versionName(version);
-              return (
-                <li className="rvw-item rvw-anchor" key={version.id}>
-                  <div>
-                    <h3 className="rvw-h3">{name}</h3>
-                    {version.anchorError ? (
-                      <p className="ui-error">
-                        <ErrorMark />
-                        <span>Last attempt failed: {version.anchorError}</span>
-                      </p>
-                    ) : (
-                      <p className="rvw-meta">Waiting for the anchoring worker.</p>
-                    )}
-                    <ErrorLine message={errors[key]} />
-                  </div>
-                  <Button
-                    variant="secondary"
-                    isLoading={busyKey === key}
-                    loadingLabel="Retrying…"
-                    onPress={() =>
-                      void run(
-                        key,
-                        () => api.versionAction(token, version.id, "retry-anchor"),
-                        () => `Retrying the anchor for ${name}`,
-                        (detail) => `The retry could not start (${detail}). Try again in a minute.`,
-                      )
-                    }
-                  >
-                    Retry anchor<span className="sr-only"> for {name}</span>
-                  </Button>
-                </li>
-              );
-            })}
-          </ol>
-        ) : (
-          <p className="rvw-empty">Every published version is anchored or on its way.</p>
-        )}
-      </section>
-
-      <section className="rvw-section" aria-labelledby="rvw-apps-title">
-        <SectionTitle id="rvw-apps-title" title="Tracked apps" count={data.services.tracked.filter((s) => s.active).length} />
-        <ul className="rvw-list">
-          {data.services.tracked.map((service) => (
-            <TrackedRow key={service.slug} service={service} run={run} token={token} busyKey={busyKey} errors={errors} />
-          ))}
-        </ul>
-        <div className="rvw-forms">
-          <AddApp data={data} run={run} token={token} error={errors.add} />
-          <SnapshotUpload data={data} run={run} token={token} error={errors.snapshot} />
-        </div>
-      </section>
+          </ul>
+          <div className="rvw-forms">
+            <AddApp data={data} run={run} token={token} error={errors.add} />
+            <SnapshotUpload data={data} run={run} token={token} error={errors.snapshot} />
+          </div>
+        </section>
+      </ViewTransition>
     </div>
   );
 }

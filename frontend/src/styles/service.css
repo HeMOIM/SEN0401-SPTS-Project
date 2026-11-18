@@ -164,7 +164,7 @@
 }
 
 .ui-infotip[data-exiting] {
-  animation: fade-in 100ms linear reverse;
+  animation: fade-out var(--duration-fade) var(--ease-progress);
 }
 
 /* ---------------------------------------------------------------- trail */
@@ -210,13 +210,7 @@
   height: 2px;
   background: var(--ink);
   pointer-events: none;
-  animation: cut-in var(--duration-state) linear both;
-}
-
-@keyframes cut-in {
-  from {
-    opacity: 0;
-  }
+  animation: fade-in var(--duration-state) var(--ease-progress) both;
 }
 
 /* Connectors: 1px accent lines from a changed clause to its old position in the row below. */
@@ -233,33 +227,42 @@
   stroke: var(--accent);
   stroke-width: 1px;
   stroke-dasharray: 1;
-  animation: link-draw var(--duration-tick) linear 200ms both;
-}
-
-@keyframes link-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+  /* drawn once both rows' accents are up (the baseline draw plus one row step) */
+  animation: draw var(--duration-fade) var(--ease-progress) calc(var(--duration-move) + var(--stagger-tick)) both;
 }
 
 .tr-row[hidden] {
   display: none;
 }
 
-/* The From/To bracket: a 2px ink "[" in the 16px gutter left of L1, caps at both ends. */
+/* The From/To bracket: a 2px ink "[" in the 16px gutter left of L1, caps at both ends. Its bar
+   (1px tall, scaled to the span) and caps move by transform, so a new pick glides it. */
 .tr-bracket {
   position: absolute;
   left: calc(var(--bleed) - 12px);
+  top: 0;
   width: 8px;
-  border: 2px solid var(--ink);
-  border-right: 0;
   pointer-events: none;
-  transition:
-    top var(--duration-state) linear,
-    height var(--duration-state) linear;
+}
+
+.tr-bracket-bar,
+.tr-bracket-cap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--ink);
+  transform-origin: 0 0;
+  transition: transform var(--duration-state) var(--ease-enter);
+}
+
+.tr-bracket-bar {
+  width: 2px;
+  height: 1px;
+}
+
+.tr-bracket-cap {
+  width: 100%;
+  height: 2px;
 }
 
 .tr-label {
@@ -274,7 +277,6 @@
   margin-inline: calc(-1 * var(--space-sm));
   border-radius: var(--rounded-control);
   text-align: left;
-  transition: background-color 120ms linear;
 }
 
 .tr-label:not([aria-disabled="true"]):hover {
@@ -342,7 +344,7 @@
   border-radius: var(--rounded-control);
   background: var(--page);
   color: var(--on-primary);
-  transition: background-color 120ms linear;
+  transition: transform var(--duration-press) var(--ease-enter);
 }
 
 .tr-check[data-picked] {
@@ -354,8 +356,8 @@
   background: var(--primary-hover);
 }
 
-.tr-label:active .tr-check {
-  transform: translateY(1px);
+.tr-label:active:not(:focus-visible) .tr-check {
+  transform: scale(0.92);
 }
 
 /* Unpublished rows of a comparable document: no toggle, the date stays on the same line. */
@@ -390,6 +392,7 @@
 }
 
 .tr-strip-cell {
+  position: relative;
   grid-area: strip;
   min-width: 0;
   align-self: end;
@@ -407,40 +410,81 @@
 
 .tr-base {
   fill: var(--tick);
-  transition: opacity var(--duration-state) linear;
 }
 
 .tr-tick {
   fill: var(--tick-clause);
-  transition: opacity var(--duration-state) linear;
 }
 
-/* Accented ticks keep the accent in every state, selected included (never recoloured ink). */
-.tr-tick.is-changed {
-  fill: var(--accent);
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: tick-rise var(--duration-tick) linear both;
+/* First paint: the row draws left to right in 160ms (its baseline and clause ticks are revealed in
+   reading order), rows 40ms apart; the changed ticks rise as the line reaches them (inline delays).
+   Stagger, draw and the last rise together stay inside 400ms (lib/motion.ts). */
+.tr-strip[data-entering] > svg {
+  animation: strip-draw var(--duration-tick) var(--ease-progress) var(--row-delay, 0ms) backwards;
 }
 
-@keyframes tick-rise {
+@keyframes strip-draw {
   from {
-    transform: scaleY(0.4);
-    fill: var(--tick-clause);
+    clip-path: inset(-8px 100% -8px -8px);
   }
   to {
-    transform: scaleY(1);
+    clip-path: inset(-8px -8px -8px -8px);
   }
 }
 
-/* Selected: a 2px ink cap above the tick and a shade column the height of the row behind it. */
+/* The accent sits over every tick's grey mark: a change of comparison cross-fades it (120ms) and
+   raises or lowers it from the baseline (160ms). Accented ticks keep the accent in every state,
+   selected included (never recoloured ink). */
+.tr-accent {
+  fill: var(--accent);
+  opacity: 0;
+  transform: scaleY(0.45);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--duration-fade) var(--ease-progress),
+    transform var(--duration-tick) var(--ease-enter);
+}
+
+.tr-accent.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .tr-strip[data-entering] .tr-accent.is-on {
+    opacity: 0;
+    transform: scaleY(0.45);
+  }
+}
+
+/* A hovered or focused changed tick (and a lit quoted one) grows 4px from its baseline. */
+.tr-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform var(--duration-press) var(--ease-enter);
+}
+
+.tr-grow.is-hot {
+  transform: scaleY(1.0909);
+}
+
+/* Selected: a 2px ink cap above the tick (it grows from its centre, 120ms) and a shade column the
+   height of the row behind it. */
+.tr-cap {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
 .tr-cap.is-selected {
   fill: var(--ink);
+  animation: grow-in var(--duration-fade) var(--ease-enter);
 }
 
 .tr-column {
   position: absolute;
   z-index: -1;
+  animation: fade-in var(--duration-fade) var(--ease-progress);
   top: calc(-1 * var(--strip-above, 0px));
   bottom: calc(-1 * var(--strip-below, 0px));
   background: var(--shade);
@@ -457,9 +501,41 @@
   pointer-events: none;
 }
 
-/* Outside the picked pair or outside "since": ticks at 30%, words stay readable. */
-.tr-row:is([data-outside], [data-dim]) :is(.tr-tick, .tr-base, .tr-cap) {
+/* Outside the picked pair or outside "since": the marks fade to 30% (as one group, so the grey
+   under an accent never shows through), words stay readable. */
+.tr-marks {
+  transition: opacity var(--duration-state) var(--ease-progress);
+}
+
+.tr-row:is([data-outside], [data-dim]) .tr-marks {
   opacity: 0.3;
+}
+
+/* Asking: a 1px ink line passes across each in-range strip, one pass per 900ms, linear, for as
+   long as the answer is being read (removed the moment it arrives). */
+.tr-scan {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tr-scan::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  border-right: 1px solid var(--ink);
+  transform: translateX(-100%);
+  animation: scan var(--duration-scan) var(--ease-progress) infinite;
+}
+
+@keyframes scan {
+  to {
+    transform: translateX(0);
+  }
 }
 
 /* Changed ticks are buttons: a 24px target over each, named, with a tooltip. */
@@ -768,8 +844,10 @@
   border-top: 1px solid var(--hairline);
 }
 
+/* Switching to "By category": the rows glide into their groups, the headings fade in after them. */
 .cmp-group-title {
   font: var(--type-h3);
+  animation: fade-in var(--duration-state) var(--ease-progress) var(--duration-fade) backwards;
 }
 
 /* Rows are separated by 24px of space only; the flash area bleeds 8px without moving text. */
@@ -790,19 +868,6 @@
   outline-offset: 0;
 }
 
-.chg.is-flash {
-  animation: chg-flash 600ms linear;
-}
-
-@keyframes chg-flash {
-  0%,
-  75% {
-    background: var(--band);
-  }
-  100% {
-    background: transparent;
-  }
-}
 
 .chg-meta {
   display: flex;

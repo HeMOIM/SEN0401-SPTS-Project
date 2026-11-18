@@ -1,12 +1,14 @@
 import {
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  ViewTransition,
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { Link } from "react-router-dom";
 import { Button as AriaButton, Focusable, Tooltip as AriaTooltip, TooltipTrigger } from "react-aria-components";
 import {
   charScale,
@@ -22,9 +24,11 @@ import {
   type Tick,
   type TrailClause,
 } from "../../lib/trail";
+import { entryLength, rowDelay, stagger, tickDelay } from "../../lib/motion";
 import { ProofMark, type ProofState } from "../ui/Marks";
 import { TextBar } from "../ui/Overlay";
 import { InfoTip } from "../ui/InfoTip";
+import { MotionLink } from "../ui/motion";
 import { Check, Chevron } from "../ui/icons";
 
 /** Width of an element, kept current with a ResizeObserver (0 until measured). */
@@ -77,11 +81,15 @@ export interface StripInteraction {
 
 /**
  * One row's strip on the document's character scale: a 1px baseline as long as the row's
- * document, a 2x20px tick where each clause starts, accented ticks 3x44px (they rise in, 160ms
- * with a 40ms stagger, none under reduced motion). A selected tick keeps its colour and gains a
- * 2px ink cap and a shade column the height of its row. With `interaction`, each accented tick is
- * a button with a tooltip (above the strip column, inside its x-range) that jumps to its change;
- * with `numbers` (Answer map) quoted ticks carry their citation number and a 2px ink cap.
+ * document, a 2x20px tick where each clause starts, accented ticks 3x44px. Every tick keeps both
+ * marks (grey under, accent over), so a change of comparison cross-fades the accent (120ms) and
+ * rises or lowers it instead of swapping shapes. On first paint (`enter`) the baseline draws left
+ * to right and the changed ticks rise as it reaches them (rows 40ms apart). A selected tick keeps
+ * its colour and gains a 2px ink cap and a shade column the height of its row; a hovered or
+ * focused changed tick grows 4px from its baseline. With `interaction`, each accented tick is a
+ * button with a tooltip (above the strip column, inside its x-range) that jumps to its change;
+ * with `numbers` (Answer map) quoted ticks carry their citation number and a 2px ink cap, and
+ * pointing at one lights its citation (`onLight`). Under reduced motion every state is final.
  */
 export function Strip({
   clauses,
@@ -90,8 +98,10 @@ export function Strip({
   selected,
   numbers,
   lit,
+  onLight,
   interaction,
   endCap,
+  enter = true,
 }: {
   clauses: TrailClause[];
   /** Characters of the document's longest published version: one scale per document. */
@@ -102,12 +112,24 @@ export function Strip({
   numbers?: ReadonlyMap<string, readonly number[]>;
   /** Citation number lit by a hovered or focused citation. */
   lit?: number | null;
+  /** Answer map: the pointer over a quoted tick lights its citation number (null when it leaves). */
+  onLight?: (n: number | null) => void;
   interaction?: StripInteraction;
   /** Verify: a 2px ink cap at the document's end (the whole text is what was fingerprinted). */
   endCap?: boolean;
+  /** Draw in on mount. Off for a strip that is on its page's first render (it arrives whole). */
+  enter?: boolean;
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const anchor = useRef<HTMLSpanElement>(null);
+  const [entering, setEntering] = useState(enter);
+  useEffect(() => {
+    if (!enter) return;
+    const timer = window.setTimeout(() => setEntering(false), entryLength(rowIndex) + 120);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
+  }, []);
+  const [hot, setHot] = useState<number | null>(null);
   const scale = charScale(width, Math.max(longestChars, 1));
   const { ticks, end } = useMemo(() => layoutTicks(clauses, scale), [clauses, scale]);
   const targets = useMemo(() => (interaction ? tickTargets(ticks, width) : []), [interaction, ticks, width]);
@@ -122,24 +144,38 @@ export function Strip({
   const top = anyQuoted ? NUMBER_ROOM : 0;
   const height = top + TALL;
   const tipWidth = Math.min(TIP_WIDTH, width);
-  let changedIndex = 0;
-  const drawn = ticks.map((tick) => {
+  const drawn = ticks.map((tick, index) => {
     const quoted = quotedIn(tick);
-    const isSelected =
-      Boolean(selected && tick.ids.some((id) => selected.has(id))) || (lit != null && quoted.includes(lit));
+    const isLit = lit != null && quoted.includes(lit);
+    const isSelected = Boolean(selected && tick.ids.some((id) => selected.has(id))) || isLit;
     const tall = tick.changed || quoted.length > 0;
-    const w = tick.changed ? TICK_WIDTH_CHANGED : TICK_WIDTH;
-    const x = tickX(tick, width);
-    const h = tall ? TALL : SHORT;
-    const delay = quoted.length
-      ? (Math.min(...quoted) - 1) * 60
-      : tick.changed
-        ? Math.min(rowIndex * 40 + changedIndex++ * 40, 480)
-        : 0;
-    return { tick, quoted, isSelected, tall, w, x, h, delay };
+    const greyX = Math.max(0, Math.min(tick.x, width - TICK_WIDTH));
+    const accentX = Math.max(0, Math.min(tick.x, width - TICK_WIDTH_CHANGED));
+    return {
+      tick,
+      index,
+      quoted,
+      isLit,
+      isSelected,
+      tall,
+      greyX,
+      accentX,
+      x: tick.changed ? accentX : greyX,
+      w: tick.changed ? TICK_WIDTH_CHANGED : TICK_WIDTH,
+      // Quoted ticks rise in citation order (40ms apart, capped); changed ticks as the line reaches them.
+      quoteDelay: quoted.length ? stagger(Math.min(...quoted) - 1) : 0,
+      riseDelay: tickDelay(rowIndex, tick.x, width),
+    };
   });
+  const loseHot = (index: number) => setHot((now) => (now === index ? null : now));
   return (
-    <div className="tr-strip" ref={ref} data-numbered={anyQuoted || undefined} style={{ height }}>
+    <div
+      className="tr-strip"
+      ref={ref}
+      data-numbered={anyQuoted || undefined}
+      data-entering={entering || undefined}
+      style={{ height, "--row-delay": `${rowDelay(rowIndex)}ms` } as CSSProperties}
+    >
       {/* The tooltip anchor: the strip column, raised over the date line on phones (--tip-rise). */}
       <span className="tr-tip-anchor" ref={anchor} aria-hidden="true" />
       {drawn
@@ -154,54 +190,78 @@ export function Strip({
         ))}
       {width > 0 && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false">
-          <rect className="tr-base" x={0} y={height - 1} width={Math.max(0, end)} height={1} />
-          {endCap && end > 0 && (
-            <rect className="tr-endcap" x={Math.max(0, Math.min(end, width) - 2)} y={0} width={2} height={height} />
-          )}
-          {drawn.map(({ tick, quoted, isSelected, tall, w, x, h, delay }, i) => {
-            const isLit = lit != null && quoted.includes(lit);
-            const className = [
-              "tr-tick",
-              tick.changed && "is-changed",
-              quoted.length > 0 && "is-quoted",
-              isSelected && "is-selected",
-            ]
-              .filter(Boolean)
-              .join(" ");
-            return (
-              <g key={i}>
-                <rect
-                  className={className}
-                  x={x}
-                  y={height - h}
-                  width={w}
-                  height={h}
-                  style={tall && (tick.changed || quoted.length) ? { animationDelay: `${delay}ms` } : undefined}
-                />
-                {(quoted.length > 0 || isSelected) && (
+          <g className="tr-marks">
+            <rect className="tr-base" x={0} y={height - 1} width={Math.max(0, end)} height={1} />
+            {endCap && end > 0 && (
+              <rect className="tr-endcap" x={Math.max(0, Math.min(end, width) - 2)} y={0} width={2} height={height} />
+            )}
+            {drawn.map((d) => {
+              const quoted = d.quoted.length > 0;
+              const greyH = quoted && !d.tick.changed ? TALL : SHORT;
+              return (
+                <g key={d.tick.ids[0]} className={hot === d.index ? "tr-grow is-hot" : "tr-grow"}>
                   <rect
-                    className={isLit ? "tr-cap is-lit" : quoted.length ? "tr-cap" : "tr-cap is-selected"}
-                    x={x - 2}
-                    y={height - h - 2}
-                    width={w + 4}
-                    height={2}
-                    style={quoted.length ? { animationDelay: `${delay}ms` } : undefined}
+                    className={quoted && !d.tick.changed ? "tr-tick is-quoted" : "tr-tick"}
+                    x={d.greyX}
+                    y={height - greyH}
+                    width={TICK_WIDTH}
+                    height={greyH}
+                    style={quoted && !d.tick.changed ? { animationDelay: `${d.quoteDelay}ms` } : undefined}
                   />
-                )}
-              </g>
-            );
-          })}
-          {labels.map((label) => (
-            <text
-              key={label.x}
-              className={lit != null && label.numbers.includes(lit) ? "tr-number is-lit" : "tr-number"}
-              x={Math.min(Math.max(label.x, 0), Math.max(0, width - 8 * label.numbers.join(",").length))}
-              y={14}
-              style={{ animationDelay: `${(label.numbers[0] - 1) * 60}ms` }}
-            >
-              {label.numbers.join(",")}
-            </text>
-          ))}
+                  <rect
+                    className={["tr-accent", d.tick.changed && "is-on", quoted && "is-quoted"].filter(Boolean).join(" ")}
+                    x={d.accentX}
+                    y={height - TALL}
+                    width={TICK_WIDTH_CHANGED}
+                    height={TALL}
+                    style={
+                      quoted
+                        ? { animationDelay: `${d.quoteDelay}ms` }
+                        : entering
+                          ? { transitionDelay: `${d.riseDelay}ms` }
+                          : undefined
+                    }
+                  />
+                  {(quoted || d.isSelected) && (
+                    <rect
+                      className={d.isLit ? "tr-cap is-lit" : quoted ? "tr-cap" : "tr-cap is-selected"}
+                      x={d.x - 2}
+                      y={height - (d.tall ? TALL : SHORT) - 2}
+                      width={d.w + 4}
+                      height={2}
+                      style={quoted ? { animationDelay: `${d.quoteDelay}ms` } : undefined}
+                    />
+                  )}
+                </g>
+              );
+            })}
+            {labels.map((label) => (
+              <text
+                key={label.x}
+                className={lit != null && label.numbers.includes(lit) ? "tr-number is-lit" : "tr-number"}
+                x={Math.min(Math.max(label.x, 0), Math.max(0, width - 8 * label.numbers.join(",").length))}
+                y={14}
+                style={{ animationDelay: `${stagger(label.numbers[0] - 1)}ms` }}
+              >
+                {label.numbers.join(",")}
+              </text>
+            ))}
+          </g>
+          {onLight &&
+            drawn
+              .filter((d) => d.quoted.length > 0)
+              .map((d) => (
+                <rect
+                  key={`light-${d.tick.ids[0]}`}
+                  className="tr-light"
+                  x={d.x - 6}
+                  y={0}
+                  width={d.w + 12}
+                  height={height}
+                  onPointerEnter={() => onLight(Math.min(...d.quoted))}
+                  onPointerLeave={() => onLight(null)}
+                />
+              ))}
         </svg>
       )}
       {interaction &&
@@ -220,7 +280,13 @@ export function Strip({
                   tabIndex={interaction.tabbable === k ? 0 : -1}
                   aria-label={`${words.title}. Show this change in the list.`}
                   onKeyDown={(event) => interaction.onKeyDown(event, k)}
-                  onFocus={() => interaction.onFocus(k)}
+                  onFocus={() => {
+                    setHot(target.tick);
+                    interaction.onFocus(k);
+                  }}
+                  onBlur={() => loseHot(target.tick)}
+                  onPointerEnter={() => setHot(target.tick)}
+                  onPointerLeave={() => loseHot(target.tick)}
                   onClick={() => interaction.onJump(tick.changedIds)}
                 />
               </Focusable>
@@ -272,6 +338,8 @@ export interface RowView {
   cut?: boolean;
   /** Clause ids selected from the change list. */
   selected?: ReadonlySet<string>;
+  /** Shared-element name of the strip (lib/motion stripName): the same version on another page. */
+  stripName?: string;
 }
 
 interface FocusPoint {
@@ -323,7 +391,8 @@ function crossesAny(
  * across the accented ticks of the row, Enter/Space on a row label toggles the compare pick (an
  * 18px toggle drawn at its left) and on a tick jumps to its change. A 2px ink bracket in the left
  * gutter joins From and To; 1px accent connectors join each changed clause to its old position in
- * the row directly below; the since cut is a 2px ink line drawn between rows (no reflow).
+ * the row directly below; the since cut is a 2px ink line drawn between rows (no reflow). While
+ * an answer is being read (`scanning`), a 1px ink line passes across the in-range strips.
  */
 export function Trail({
   rows,
@@ -335,6 +404,7 @@ export function Trail({
   instruction,
   links = [],
   footer,
+  scanning = false,
 }: {
   rows: RowView[];
   longestChars: number;
@@ -347,6 +417,8 @@ export function Trail({
   /** Connector pairs between adjacent rows (indexes into `rows`). */
   links?: readonly RowLinks[];
   footer?: ReactNode;
+  /** An answer is being read: the in-range strips carry the scan line. */
+  scanning?: boolean;
 }) {
   const labels = useRef<(HTMLButtonElement | null)[]>([]);
   const ticks = useRef(new Map<number, (HTMLButtonElement | null)[]>());
@@ -354,15 +426,11 @@ export function Trail({
   const wrap = useRef<HTMLDivElement>(null);
   const comparable = rows.some((row) => row.pickable);
 
-  // A row that becomes From or To remounts its strip, so its accented ticks rise again.
-  const riseKeys = useRef(new Map<number, number>());
-  const lastRoles = useRef(new Map<number, string | undefined>());
-  for (const row of rows) {
-    const seen = lastRoles.current.has(row.versionNo);
-    if (seen && row.role && row.role !== lastRoles.current.get(row.versionNo))
-      riseKeys.current.set(row.versionNo, (riseKeys.current.get(row.versionNo) ?? 0) + 1);
-    lastRoles.current.set(row.versionNo, row.role);
-  }
+  // Strips already there on the first render (fetched by the page before) arrive whole; strips
+  // that load later draw in. A compare pick never remounts a strip: its accents cross-fade.
+  const presentAtMount = useRef<Set<number> | null>(null);
+  if (presentAtMount.current === null)
+    presentAtMount.current = new Set(rows.filter((r) => r.clauses).map((r) => r.versionNo));
 
   // Row cap: the newest `cap` rows, plus any older picked row. The since cut never adds rows.
   const [expanded, setExpanded] = useState(false);
@@ -526,13 +594,19 @@ export function Trail({
           ))}
         </svg>
       )}
+      {/* The bracket glides between picks: its bar and two caps move by transform only. */}
       {bracket && (
-        <span
-          className="tr-bracket"
-          aria-hidden="true"
-          data-single={bracket.single || undefined}
-          style={{ top: bracket.top, height: bracket.height }}
-        />
+        <span className="tr-bracket" aria-hidden="true" data-single={bracket.single || undefined}>
+          <span
+            className="tr-bracket-bar"
+            style={{ transform: `translateY(${bracket.top}px) scaleY(${bracket.height})` }}
+          />
+          <span className="tr-bracket-cap" style={{ transform: `translateY(${bracket.top}px)` }} />
+          <span
+            className="tr-bracket-cap"
+            style={{ transform: `translateY(${bracket.top + bracket.height - 2}px)` }}
+          />
+        </span>
       )}
       {instruction && <p className="tr-instruction">{instruction}</p>}
       <ol className="tr-rows" aria-label={label} id="trail-rows">
@@ -606,33 +680,38 @@ export function Trail({
                     <span>{view.statusWords}</span>
                   </div>
                 ) : view.clauses ? (
-                  <Strip
-                    key={riseKeys.current.get(view.versionNo) ?? 0}
-                    clauses={view.clauses}
-                    longestChars={longestChars}
-                    rowIndex={riseKeys.current.has(view.versionNo) ? 0 : index}
-                    selected={view.selected}
-                    interaction={
-                      isHidden
-                        ? undefined
-                        : {
-                            tabbable: tabbableTick,
-                            register: (k, el) => {
-                              const list = ticks.current.get(index) ?? [];
-                              list[k] = el;
-                              if (!el) list.length = Math.min(list.length, k);
-                              ticks.current.set(index, list);
-                            },
-                            onKeyDown: onTickKey(index),
-                            onFocus: (k) => setFocus({ row: index, tick: k }),
-                            onJump: (ids) => onJump(view.versionNo, ids),
-                          }
-                    }
-                  />
+                  <ViewTransition name={isHidden ? undefined : view.stripName} share="vt-strip" default="none">
+                    <Strip
+                      clauses={view.clauses}
+                      longestChars={longestChars}
+                      rowIndex={index}
+                      enter={!presentAtMount.current?.has(view.versionNo)}
+                      selected={view.selected}
+                      interaction={
+                        isHidden
+                          ? undefined
+                          : {
+                              tabbable: tabbableTick,
+                              register: (k, el) => {
+                                const list = ticks.current.get(index) ?? [];
+                                list[k] = el;
+                                if (!el) list.length = Math.min(list.length, k);
+                                ticks.current.set(index, list);
+                              },
+                              onKeyDown: onTickKey(index),
+                              onFocus: (k) => setFocus({ row: index, tick: k }),
+                              onJump: (ids) => onJump(view.versionNo, ids),
+                            }
+                      }
+                    />
+                  </ViewTransition>
                 ) : (
                   <div className="tr-loading" aria-hidden="true">
                     <span>{view.loading ? "Reading clauses…" : "Clauses could not load"}</span>
                   </div>
+                )}
+                {scanning && view.kind === "published" && view.clauses && !view.outside && !isHidden && (
+                  <span className="tr-scan" aria-hidden="true" />
                 )}
               </div>
 
@@ -667,13 +746,13 @@ export function Trail({
                   <ProofMark state={view.proof} />
                 </span>
                 {view.verifyTo && (
-                  <Link className="tr-verify" to={view.verifyTo}>
+                  <MotionLink direction="forward" className="tr-verify" to={view.verifyTo}>
                     Verify
                     <span className="sr-only">
                       {" "}
                       version {view.versionNo}, {view.date}
                     </span>
-                  </Link>
+                  </MotionLink>
                 )}
               </div>
 

@@ -1,6 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  ViewTransition,
+  type FormEvent,
+} from "react";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { api, apiUrl, type Comparison, type Service, type Timeline, type Version } from "../lib/api";
+import { memoApi, memoKey, recall } from "../lib/memo";
+import { changeName, QUESTION_NAME, stripName } from "../lib/motion";
 import { errorMessage, formatDate, plural, published, shortUrl, versionDate } from "../lib/helpers";
 import {
   accentPlan,
@@ -27,7 +38,6 @@ import { initialPick, pickedPair, pickRole, togglePick, type PickState } from ".
 import { Trail, TrailKey, TrailSkeleton, type RowView } from "../components/trail/Trail";
 import {
   isLoaded,
-  prefersReducedMotion,
   proofOf,
   useMedia,
   useTrailCache,
@@ -42,6 +52,7 @@ import { SegmentedChoice } from "../components/ui/Choice";
 import { ProgressLine, TextBar } from "../components/ui/Overlay";
 import { ClauseDiff, ErrorMark, type ProofState } from "../components/ui/Marks";
 import { ExternalArrow } from "../components/ui/icons";
+import { scrollToAndSweep, transitionAs, useGo } from "../components/ui/motion";
 
 type Row = Timeline | (Version & { previousVersionNo?: null; changedCategories?: undefined });
 
@@ -69,21 +80,42 @@ interface PageData {
   rows: Row[];
 }
 
-/** Timeline (published versions with their change data) plus every captured version for the dashed rows. */
+function pageData(service: Service, all: Version[] | null): PageData {
+  const byNo = new Map<number, Row>(service.timeline.map((t) => [t.versionNo, t]));
+  for (const version of all ?? []) if (!byNo.has(version.versionNo)) byNo.set(version.versionNo, version);
+  return { service, rows: [...byNo.values()] };
+}
+
+/** What this session already fetched for the app (Home, an earlier visit): drawn on the first render. */
+function remembered(slug: string): PageData | undefined {
+  const service = recall<Service>(memoKey.service(slug));
+  return service ? pageData(service, recall<Version[]>(memoKey.versions(slug)) ?? null) : undefined;
+}
+
+/**
+ * Timeline (published versions with their change data) plus every captured version for the dashed
+ * rows. Starts from the session memo when it has the app, so the page (and the strip shared with
+ * the page before) is there on its first render; the API answer then refreshes it.
+ */
 function usePageData(slug: string) {
-  const [state, setState] = useState<{ slug: string; data?: PageData; error?: string }>({ slug });
+  const [state, setState] = useState<{ slug: string; data?: PageData; error?: string }>(() => ({
+    slug,
+    data: remembered(slug),
+  }));
   useEffect(() => {
     let live = true;
-    setState({ slug });
-    Promise.all([api.service(slug), api.versions(slug).catch(() => null)])
+    setState((now) => (now.slug === slug && now.data ? now : { slug, data: remembered(slug) }));
+    Promise.all([memoApi.service(slug), memoApi.versions(slug).catch(() => null)])
       .then(([service, all]) => {
         if (!live) return;
-        const byNo = new Map<number, Row>(service.timeline.map((t) => [t.versionNo, t]));
-        for (const version of all ?? [])
-          if (!byNo.has(version.versionNo)) byNo.set(version.versionNo, version);
-        setState({ slug, data: { service, rows: [...byNo.values()] } });
+        const fresh = pageData(service, all);
+        setState((now) =>
+          now.slug === slug && now.data && JSON.stringify(now.data) === JSON.stringify(fresh)
+            ? now
+            : { slug, data: fresh },
+        );
       })
-      .catch((error: unknown) => live && setState({ slug, error: errorMessage(error) }));
+      .catch((error: unknown) => live && setState((now) => (now.data ? now : { slug, error: errorMessage(error) })));
     return () => {
       live = false;
     };
@@ -149,16 +181,19 @@ export default function ServicePage() {
     documents.find((d) => d.key === keyFromVersion(params.get("to") || params.get("from"))) ??
     defaultDocument(documents);
 
+  // Document tabs are lateral: the panel cross-fades (the tab underline slides on its own).
   const selectDoc = (key: string) =>
-    setParams(
-      (now) => {
-        const next = new URLSearchParams(now);
-        next.set("doc", key);
-        next.delete("from");
-        next.delete("to");
-        return next;
-      },
-      { replace: true, preventScrollReset: true },
+    transitionAs("nav-lateral", () =>
+      setParams(
+        (now) => {
+          const next = new URLSearchParams(now);
+          next.set("doc", key);
+          next.delete("from");
+          next.delete("to");
+          return next;
+        },
+        { replace: true, preventScrollReset: true },
+      ),
     );
 
   return (
@@ -185,20 +220,27 @@ export default function ServicePage() {
             </a>
           )}
         </header>
-        {documents.map((doc) => (
-          <TabPanel id={doc.key} key={doc.key}>
-            <DocumentView
-              key={doc.key}
-              slug={slug}
-              service={service}
-              doc={doc}
-              allRows={page.data!.rows}
-              cache={cache}
-              question={question}
-              setQuestion={setQuestion}
-            />
+        {/* One panel, for the selected document: switching swaps its content in place (no second
+            panel kept for an exit), and the swap cross-fades. The boundary sits inside the panel:
+            react-aria renders the rest of <Tabs> a second time off-document to collect the tabs. */}
+        {current && (
+          <TabPanel id={current.key}>
+            <ViewTransition update={{ "nav-lateral": "vt-fade", default: "none" }} default="none">
+              <div className="svc-doc">
+                <DocumentView
+                  key={current.key}
+                  slug={slug}
+                  service={service}
+                  doc={current}
+                  allRows={page.data!.rows}
+                  cache={cache}
+                  question={question}
+                  setQuestion={setQuestion}
+                />
+              </div>
+            </ViewTransition>
           </TabPanel>
-        ))}
+        )}
       </Tabs>
       {documents.length === 0 && <p className="svc-empty-line">This app has no policy links yet.</p>}
     </div>
@@ -226,6 +268,8 @@ function DocumentView({
 }) {
   const [params, setParams] = useSearchParams();
   const phone = useMedia("(max-width: 720px)");
+  // While an answer is being read, the in-range strips carry the scan line.
+  const [asking, setAsking] = useState(false);
   const rows = doc.versions;
   const publishedRows = useMemo(() => rows.filter((r) => published(r.status)), [rows]);
   // Compare needs two published versions of this document; until then no row can be picked.
@@ -392,6 +436,7 @@ function DocumentView({
       dim: accent.dim,
       cut: Boolean(range && since && range.baseline?.versionNo === row.versionNo),
       selected: role === "To" ? liftTo : role === "From" ? liftFrom : undefined,
+      stripName: stripName(slug, row.versionNo),
     };
   });
 
@@ -440,15 +485,12 @@ function DocumentView({
   // A changed tick jumps to its row in the change list; when the list shows another pair, the
   // pair switches to (the version before, this version) first and the jump follows when it loads.
   const [pendingJump, setPendingJump] = useState<string | null>(null);
+  // The row is brought into view and a band sweeps across it once it is there.
   const jumpTo = useCallback((id: string) => {
     const el = document.getElementById(`chg-${id}`);
     if (!el) return false;
-    el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
     el.focus({ preventScroll: true });
-    el.classList.remove("is-flash");
-    void el.offsetWidth;
-    el.classList.add("is-flash");
-    window.setTimeout(() => el.classList.remove("is-flash"), 700);
+    scrollToAndSweep(el);
     return true;
   }, []);
   const onJump = (versionNo: number, ids: string[]) => {
@@ -462,7 +504,9 @@ function DocumentView({
     writePair(initialPick(pickables, row.previousVersionNo, versionNo));
     setPendingJump(ids[0]);
   };
-  const [orderBy, setOrderBy] = useState("document");
+  const [orderBy, setOrderByNow] = useState("document");
+  // Same rows, new arrangement: the switch runs as a transition so each row glides to its place.
+  const setOrderBy = useCallback((value: string) => startTransition(() => setOrderByNow(value)), []);
   useEffect(() => {
     if (!pendingJump || !listRows?.some((r) => r.id === pendingJump)) return;
     const frame = window.requestAnimationFrame(() => {
@@ -507,6 +551,7 @@ function DocumentView({
             cap={phone ? 3 : 5}
             instruction={comparable ? "Select two versions to compare them." : undefined}
             links={links}
+            scanning={asking}
             footer={
               publishedRows.length === 1
                 ? "Compare needs a second published version of this document."
@@ -544,6 +589,7 @@ function DocumentView({
         docName={doc.name}
         docPublished={publishedRows.length}
         onAsk={rememberAsk}
+        onAsking={setAsking}
       />
 
       {comparable && (
@@ -587,6 +633,7 @@ function AskBar({
   docName,
   docPublished,
   onAsk,
+  onAsking,
 }: {
   slug: string;
   appName: string;
@@ -611,10 +658,16 @@ function AskBar({
   docPublished: number;
   /** Called as a question is sent: the page keeps it (and Since) in its address. */
   onAsk: (question: string, since: string | null) => void;
+  /** Whether an answer is being read (the trail's scan line follows it). */
+  onAsking: (asking: boolean) => void;
 }) {
-  const navigate = useNavigate();
+  const go = useGo();
   const location = useLocation();
   const [asking, setAsking] = useState(false);
+  useEffect(() => onAsking(asking), [asking, onAsking]);
+  // The field is the answer heading's other end only when it matters: while a question is out
+  // (it flies into the heading) and when "Change the question" brought it back.
+  const [cameBack] = useState(() => Boolean((location.state as { edit?: boolean } | null)?.edit));
   const [error, setError] = useState("");
   const [questionError, setQuestionError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -666,7 +719,9 @@ function AskBar({
         ),
       ]);
       if (id !== run.current) return;
-      navigate(answerHref(slug, q, since), { state: { answer, q, since: since ?? "" } });
+      // The scan stops the moment the answer arrives; the question flies into the answer's heading.
+      onAsking(false);
+      go(answerHref(slug, q, since), "forward", { state: { answer, q, since: since ?? "" } });
     } catch (failure: unknown) {
       if (id !== run.current) return;
       setAsking(false);
@@ -705,6 +760,7 @@ function AskBar({
         autoComplete="off"
         name="question"
         slashFocus
+        transitionName={asking || cameBack ? QUESTION_NAME : null}
         aria-describedby={describedBy}
       />
       <div className="askbar-side">
@@ -863,7 +919,9 @@ function ComparePanel({
                       </h3>
                       <ol className="cmp-list">
                         {group.rows.map((row) => (
-                          <ChangeItem key={row.id} row={row} also={row.also} onLift={onLift} />
+                          <ViewTransition key={row.id} name={changeName(row.id)} share="vt-glide" default="none">
+                            <ChangeItem row={row} also={row.also} onLift={onLift} />
+                          </ViewTransition>
                         ))}
                       </ol>
                     </section>
@@ -872,7 +930,9 @@ function ComparePanel({
               ) : (
                 <ol className="cmp-list">
                   {rows.map((row) => (
-                    <ChangeItem key={row.id} row={row} onLift={onLift} />
+                    <ViewTransition key={row.id} name={changeName(row.id)} share="vt-glide" default="none">
+                      <ChangeItem row={row} onLift={onLift} />
+                    </ViewTransition>
                   ))}
                 </ol>
               )}
@@ -909,7 +969,7 @@ function ChangeItem({
   also = also?.filter((label) => !row.concepts.includes(label));
   return (
     <li
-      className="chg"
+      className="chg sweepable"
       id={`chg-${row.id}`}
       tabIndex={-1}
       onMouseEnter={lift}

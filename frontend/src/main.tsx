@@ -1,8 +1,8 @@
 // Must stay the first import: it declares the reset cascade layer before any other stylesheet.
 import "./styles/layers.css";
-import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { ComboBox, I18nProvider, Input, Label, ListBox, ListBoxItem, Popover } from "react-aria-components";
 import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
@@ -14,12 +14,14 @@ import "./styles/answer.css";
 import "./styles/home.css";
 import "./styles/verify.css";
 import "./styles/review.css";
+import "./styles/motion.css";
 import { api, type ServiceSummary } from "./lib/api";
 import { isSlashShortcut } from "./lib/keyboard";
 import { useLoad, useTitle } from "./components/ui/load";
 import { ErrorLine } from "./components/ui/Marks";
 import { ToastProvider } from "./components/ui/Toast";
 import { ButtonLink } from "./components/ui/Button";
+import { crossFadeHistory, MotionLink, MotionNavLink, PageTransition, useGo } from "./components/ui/motion";
 import Home from "./pages/Home";
 import Service from "./pages/Service";
 import Answer from "./pages/Answer";
@@ -42,7 +44,7 @@ function NotFound() {
 
 /** Top-bar app search: a combobox over the tracked apps; choosing one opens its page. */
 function AppSearch() {
-  const navigate = useNavigate();
+  const go = useGo();
   const [apps, setApps] = useState<ServiceSummary[]>([]);
   const [text, setText] = useState("");
   useEffect(() => {
@@ -65,7 +67,7 @@ function AppSearch() {
       onSelectionChange={(key) => {
         if (key == null) return;
         setText("");
-        navigate(`/service/${encodeURIComponent(String(key))}`);
+        go(`/service/${encodeURIComponent(String(key))}`, "forward");
       }}
     >
       <Label className="sr-only">Find an app</Label>
@@ -93,14 +95,18 @@ function App() {
   const main = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
 
-  // New page: start at the top and move focus to the content so screen readers land there.
+  // New page: start at the top (before the view transition captures the new page, so shared
+  // elements fly to where they will rest) and move focus to the content so screen readers land
+  // there, unless the new page already put the caret somewhere (Change the question).
+  useLayoutEffect(() => {
+    if (!firstRender.current) window.scrollTo(0, 0);
+  }, [location.pathname]);
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
-    window.scrollTo(0, 0);
-    main.current?.focus({ preventScroll: true });
+    if (!main.current?.contains(document.activeElement)) main.current?.focus({ preventScroll: true });
   }, [location.pathname]);
 
   // "/" focuses the page's search or question field.
@@ -125,17 +131,21 @@ function App() {
       </a>
       <header className="topbar">
         <div className="frame topbar-inner">
-          <Link to="/" className="topbar-wordmark" translate="no">
+          <MotionLink to="/" direction="back" className="topbar-wordmark" translate="no">
             ClauseTrail
-          </Link>
+          </MotionLink>
           {!home && <AppSearch />}
           <nav aria-label="Main" className="topbar-nav">
             <ul>
               <li>
-                <NavLink to="/verify">Verify</NavLink>
+                <MotionNavLink to="/verify" direction="lateral">
+                  Verify
+                </MotionNavLink>
               </li>
               <li>
-                <NavLink to="/review">Review</NavLink>
+                <MotionNavLink to="/review" direction="lateral">
+                  Review
+                </MotionNavLink>
               </li>
             </ul>
           </nav>
@@ -150,24 +160,27 @@ function App() {
             />
           </div>
         )}
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/service/:slug" element={<Service />} />
-          <Route path="/service/:slug/answer" element={<Answer />} />
-          <Route path="/verify" element={<Verify config={config.data} />} />
-          <Route path="/review" element={<Review />} />
-          {Gallery && (
-            <Route
-              path="/_ui"
-              element={
-                <Suspense fallback={null}>
-                  <Gallery />
-                </Suspense>
-              }
-            />
-          )}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        {/* One page boundary per address: it enters and leaves with the navigation's direction. */}
+        <PageTransition key={location.pathname}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/service/:slug" element={<Service />} />
+            <Route path="/service/:slug/answer" element={<Answer />} />
+            <Route path="/verify" element={<Verify config={config.data} />} />
+            <Route path="/review" element={<Review />} />
+            {Gallery && (
+              <Route
+                path="/_ui"
+                element={
+                  <Suspense fallback={null}>
+                    <Gallery />
+                  </Suspense>
+                }
+              />
+            )}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </PageTransition>
       </main>
       {/* The Answer page carries the disclaimer as its own banner, so the footer stays quiet there. */}
       {!location.pathname.endsWith("/answer") && (
@@ -183,6 +196,9 @@ function App() {
     </ToastProvider>
   );
 }
+
+// Before the router subscribes to popstate: Back and Forward cross-fade.
+crossFadeHistory();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

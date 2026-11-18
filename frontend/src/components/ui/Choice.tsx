@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import {
   Checkbox as AriaCheckbox,
   Label,
@@ -8,6 +8,7 @@ import {
   type CheckboxProps as AriaCheckboxProps,
 } from "react-aria-components";
 import { Bar, Check } from "./icons";
+import { useSlide } from "./slide";
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 
@@ -42,7 +43,8 @@ export interface ChoiceOption {
 /**
  * Radio group drawn as a joined set of 44px segments inside a 1.5px field border; the selected
  * segment is shaded with a 3px ink underline (unlike document tabs, which are bare text).
- * (e.g. Verify source: Tracked copy | Upload a file). Arrow keys move the choice.
+ * (e.g. Verify source: Tracked copy | Upload a file). Arrow keys move the choice. One selected
+ * background slides between the segments (transform only, drawn in place on first paint).
  */
 export function SegmentedChoice({
   label,
@@ -64,6 +66,8 @@ export function SegmentedChoice({
   /** Keep the group label for assistive tech only (the options say enough on screen). */
   hideLabel?: boolean;
 }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const { box, mode } = useSlide(frame, ".ui-segment[data-selected]", value);
   return (
     <RadioGroup
       className={cx("ui-field", "ui-segmented", className)}
@@ -73,7 +77,21 @@ export function SegmentedChoice({
       isDisabled={isDisabled}
     >
       <Label className={hideLabel ? "sr-only" : "ui-label"}>{label}</Label>
-      <div className="ui-segments">
+      <div className="ui-segments" ref={frame} data-slide={mode}>
+        {box && (
+          <>
+            <span
+              className="ui-segment-fill"
+              aria-hidden="true"
+              style={{ transform: `translate(${box.x}px, ${box.y}px) scale(${box.w}, ${box.h})` }}
+            />
+            <span
+              className="ui-segment-bar"
+              aria-hidden="true"
+              style={{ transform: `translate(${box.x}px, ${box.y + box.h - 3}px) scaleX(${box.w})` }}
+            />
+          </>
+        )}
         {options.map((option) => (
           <Radio
             key={option.id}

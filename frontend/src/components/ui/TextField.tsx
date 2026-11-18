@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import { ViewTransition, type ReactNode, type Ref } from "react";
 import {
   FieldError,
   Input,
@@ -24,6 +24,10 @@ export interface FieldProps extends Omit<AriaTextFieldProps, "children" | "class
   inputClassName?: string;
   /** The global "/" shortcut focuses this field. */
   slashFocus?: boolean;
+  /** Shared-element name: the field morphs into (and back from) the element of the same name on
+   * the next page (the asked question and the answer's heading). null keeps the boundary without a
+   * name (so naming it later never remounts the input). */
+  transitionName?: string | null;
 }
 
 /** Label above, 48px field (1.5px hairline at rest, ink when focused), hint and error below. */
@@ -37,8 +41,17 @@ export function TextField({
   inputClassName,
   inputRef,
   slashFocus,
+  transitionName,
   ...props
 }: FieldProps & { inputRef?: Ref<HTMLInputElement> }) {
+  const input = (
+    <Input
+      ref={inputRef}
+      className={cx("ui-input", inputClassName)}
+      placeholder={placeholder}
+      data-slash-focus={slashFocus || undefined}
+    />
+  );
   return (
     <AriaTextField
       {...props}
@@ -47,12 +60,13 @@ export function TextField({
       className={cx("ui-field", className)}
     >
       <Label className={hideLabel ? "sr-only" : "ui-label"}>{label}</Label>
-      <Input
-        ref={inputRef}
-        className={cx("ui-input", inputClassName)}
-        placeholder={placeholder}
-        data-slash-focus={slashFocus || undefined}
-      />
+      {transitionName !== undefined ? (
+        <ViewTransition name={transitionName ?? undefined} share="vt-text" default="none">
+          {input}
+        </ViewTransition>
+      ) : (
+        input
+      )}
       {hint && (
         <Text slot="description" className="ui-hint">
           {hint}
@@ -78,6 +92,7 @@ export function TextArea({
   rows = 3,
   textAreaRef,
   slashFocus: _slashFocus,
+  transitionName: _transitionName,
   ...props
 }: FieldProps & { rows?: number; textAreaRef?: Ref<HTMLTextAreaElement> }) {
   return (

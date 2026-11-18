@@ -136,6 +136,41 @@ describe("tokens.css mirrors DESIGN.md", () => {
     expect(cssValue("padding-popover")).toBe(components.popover.padding);
   });
 
+  it("defines every motion token from the DESIGN.md Motion table with the same value", () => {
+    // The DESIGN.md token schema has no motion group, so the tokens live in a table in "## Motion".
+    const section = design.split(/^## Motion$/m)[1]?.split(/^## /m)[0] ?? "";
+    const motion = Object.fromEntries(
+      [...section.matchAll(/^\s*\| `([a-z-]+)` \| `([^`]+)` \|/gm)].map((m) => [m[1], m[2]]),
+    );
+    expect(Object.keys(motion)).toEqual([
+      "ease-enter",
+      "ease-progress",
+      "duration-press",
+      "duration-fade",
+      "duration-tick",
+      "duration-state",
+      "duration-move",
+      "duration-sequence",
+      "stagger-tick",
+      "duration-sweep",
+      "duration-scan",
+    ]);
+    for (const [name, value] of Object.entries(motion)) expect(cssValue(name), name).toBe(value);
+    expect(motion["ease-enter"]).toBe("cubic-bezier(0.2, 0, 0, 1)");
+    expect(motion["ease-progress"]).toBe("linear");
+    // 80-240ms for micro-interactions; nothing but the two named exceptions runs past the 400ms cap.
+    const ms = (name: string) => parseInt(motion[name], 10);
+    for (const name of ["duration-press", "duration-fade", "duration-tick", "duration-state", "duration-move"]) {
+      expect(ms(name), name).toBeGreaterThanOrEqual(80);
+      expect(ms(name), name).toBeLessThanOrEqual(240);
+    }
+    expect(ms("duration-sequence")).toBe(400);
+    expect(Object.keys(motion).filter((name) => name.startsWith("duration-") && ms(name) > 400)).toEqual([
+      "duration-sweep",
+      "duration-scan",
+    ]);
+  });
+
   it("maps every semantic colour to its light and dark token", () => {
     const pairs: [string, string, string][] = [
       ["page", "page", "dark-page"],

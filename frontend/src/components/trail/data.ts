@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, type Comparison, type Version, type VersionDetail } from "../../lib/api";
+import type { Comparison, Version, VersionDetail } from "../../lib/api";
+import { memoApi, recallAll } from "../../lib/memo";
 import { errorMessage, published } from "../../lib/helpers";
 import type { ProofState } from "../ui/Marks";
 
@@ -16,20 +17,35 @@ export type Loaded<T> = T | Error;
 export const isLoaded = <T,>(value: Loaded<T> | undefined): value is T =>
   value !== undefined && !(value instanceof Error);
 
+/** What this session already holds for an app: its fetched versions and comparisons. */
+function seed(slug: string) {
+  const details = new Map<number, Loaded<VersionDetail>>();
+  const comparisons = new Map<string, Loaded<Comparison>>();
+  for (const [no, detail] of recallAll<VersionDetail>(`version:${slug}:`)) details.set(Number(no), detail);
+  for (const [pair, comparison] of recallAll<Comparison>(`compare:${slug}:`)) comparisons.set(pair, comparison);
+  return { details, comparisons };
+}
+
 /**
  * Per-version clauses and per-pair comparisons for one app, fetched once and shared by the trail
- * rows, the compare list and the Answer map (GET /versions/{no} and /compare only).
+ * rows, the compare list and the Answer map (GET /versions/{no} and /compare only). It starts from
+ * what the session already fetched (lib/memo), so a page drawn right after another one shows the
+ * same strips on its first render.
  */
 export function useTrailCache(slug: string) {
-  const [details, setDetails] = useState(new Map<number, Loaded<VersionDetail>>());
-  const [comparisons, setComparisons] = useState(new Map<string, Loaded<Comparison>>());
+  const [details, setDetails] = useState(() => seed(slug).details);
+  const [comparisons, setComparisons] = useState(() => seed(slug).comparisons);
   const inflight = useRef(new Set<string>());
   // Comparisons run one at a time: the API's SPARQL parser is not safe under concurrent cold starts
   // (observed: parallel /compare calls returning 500 on a fresh demo API), and rows fill in order.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const seededFor = useRef(slug);
   useEffect(() => {
-    setDetails(new Map());
-    setComparisons(new Map());
+    if (seededFor.current === slug) return;
+    seededFor.current = slug;
+    const next = seed(slug);
+    setDetails(next.details);
+    setComparisons(next.comparisons);
     inflight.current = new Set();
     queue.current = Promise.resolve();
   }, [slug]);
@@ -38,7 +54,7 @@ export function useTrailCache(slug: string) {
       const key = `d${no}`;
       if (inflight.current.has(key)) return;
       inflight.current.add(key);
-      api
+      memoApi
         .version(slug, no)
         .then(
           (detail) => detail,
@@ -54,7 +70,7 @@ export function useTrailCache(slug: string) {
       if (inflight.current.has(key)) return;
       inflight.current.add(key);
       queue.current = queue.current.then(() =>
-        api
+        memoApi
           .compare(slug, from, to)
           .then(
             (comparison) => comparison,

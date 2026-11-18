@@ -12,6 +12,7 @@ export default defineConfig({
   plugins: [react()],
   server: { proxy },
   preview: { proxy },
-  // tokens.test.ts reads tokens.css as text; Vitest blanks CSS files unless they are included here.
-  test: { css: { include: [/tokens\.css/] } },
+  // tokens.test.ts and motion.test.ts read the stylesheets as text; Vitest blanks CSS files unless
+  // they are included here.
+  test: { css: { include: [/styles\/[a-z]+\.css/] } },
 });

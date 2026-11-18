@@ -311,7 +311,8 @@ All built from accessible headless primitives (react-aria-components) and styled
 no native browser rendering is visible.
 
 - `button-primary` / `button-secondary` - 44px, 2px radius, 1.5px ink stroke on secondary.
-  Hover: primary-hover / band. Pressed: content 1px down. Disabled (`control-disabled`): band
+  Hover: primary-hover / band. Pressed (pointer): the button scales to 0.98 in 80ms; a keyboard
+  press shows no scale, so the focus ring never moves. Disabled (`control-disabled`): band
   background, muted text, solid hairline border, reason text - never faded, never dashed. Buttons
   in a row with fields are 48px tall.
   Loading: label changes ("Asking..."), width fixed, no spinner glyph.
@@ -355,6 +356,58 @@ no native browser rendering is visible.
   ink underline and hidden "Added:"; removed words struck, muted, hidden "Removed:".
 - `quote` - quoted clause: band background, 3px ink rule at left, meta line in data type.
 
+## Motion
+
+Every movement says something about the record: a clause appears, a change differs, a version is
+being read, the same picture goes deeper. Nothing decorative: no bounce, no parallax, no idle loop
+except while something is genuinely in progress.
+
+- Tokens (the DESIGN.md token schema has no motion group, so they live in this table; tokens.css
+  mirrors it as `--<token>` and tokens.test.ts checks both):
+
+  | Token | Value | Used for |
+  | --- | --- | --- |
+  | `ease-enter` | `cubic-bezier(0.2, 0, 0, 1)` | everything that enters or moves |
+  | `ease-progress` | `linear` | progress, draws, exits |
+  | `duration-press` | `80ms` | pressed buttons, a hovered tick growing, the page being left |
+  | `duration-fade` | `120ms` | exits, colour cross-fades of ticks, caps, label swaps |
+  | `duration-tick` | `160ms` | rising ticks, the baseline draw, drawn checks and strokes |
+  | `duration-state` | `160ms` | toggles, dimming, the bracket, popovers, dialogs, toasts |
+  | `duration-move` | `240ms` | glides, the page rise, shared elements |
+  | `duration-sequence` | `400ms` | the cap for any sequence, staggers included |
+  | `stagger-tick` | `40ms` | rows, ticks, sentences and hash groups in reading order |
+  | `duration-sweep` | `600ms` | the band sweep that marks where a jump landed (exception) |
+  | `duration-scan` | `900ms` | one scan pass while an answer is read (repeats only then) |
+
+  A sequence never runs past 400ms: staggers are capped. The sweep and the scan are the two named
+  exceptions.
+- Only transform, opacity, clip-path and stroke-dashoffset animate (plus view transitions). Colour
+  and border changes on hover, focus and selection are instant. Focus rings never animate.
+- Motion never delays input or content: every page is usable on its first paint, nothing waits for
+  an animation, and the ask field never moves.
+- Route continuity (view transitions): forward pages rise 8px and fade in, back pages settle from
+  8px above; the browser's own Back is a plain cross-fade; document tabs cross-fade the panel only.
+  Shared elements: a Home row strip becomes the app's newest trail row; the asked question becomes
+  the answer's heading and goes back into the field on "Change the question". The top bar stays
+  live.
+- Trail: on first paint each row's baseline draws left to right (160ms) and its changed ticks rise
+  as the line reaches them (rows 40ms apart, the newest three staggered; the whole paint ends by
+  400ms). A compare pick draws the toggle's check, cross-fades accented ticks (120ms), glides the
+  bracket and fades rows outside the pair to 30%. A hovered or focused changed tick grows 4px from
+  its baseline (80ms). While an answer is read, a 1px ink scan line passes across the in-range
+  strips.
+- Lists keep identity: the change list's order switch, Home's filter and Review's decisions glide
+  the rows that stay; leaving rows fade and collapse. A jump to a change or quote sweeps a band
+  across it from left to right.
+- Controls: checks draw, radio dots scale from the centre, one tab underline and one segmented
+  background slide between options, popovers drop 4px into place, dialogs scale from 0.98, toasts
+  rise 8px, chevrons rotate, Copy swaps to a drawn check and "Copied" for 1.5s.
+- Review's tracked apps: a followed re-crawl's status rises 4px into place under its row with the
+  progress line running while the run is queued or fetching; each document's new result fades in
+  where the old words were (120ms), and a new version's accent tick rises like a trail tick. The
+  status keeps its room when the run ends, so the results never jump.
+- prefers-reduced-motion: every state is final at once and view transitions do not animate.
+
 ## Do's and Don'ts
 
 - Do say everything in words next to any mark: counts, proof state, "Outside 'since'".
@@ -362,7 +415,8 @@ no native browser rendering is visible.
 - Do align to three vertical lines on the Service page: content left, strip start, strip end.
 - Do keep one accent meaning "differs"; do keep every state of every control designed (default,
   hover, focus-visible, pressed, selected, disabled with reason, loading, empty, error).
-- Do respect prefers-reduced-motion: no transitions; lines, ticks and numbers appear final.
+- Do respect prefers-reduced-motion: no transitions, no animations, no view-transition animation;
+  lines, ticks and numbers appear final.
 - Don't leave any native control visible (no browser select arrow, date picker, file button,
   checkbox or scrollbar look).
 - Don't use cards with shadows, pills, gradients, emoji, icon sets, crypto imagery, green

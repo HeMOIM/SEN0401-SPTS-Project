@@ -205,6 +205,11 @@ def remove_service_route(slug: str, op: Operator = Depends(require_operator), se
 def _crawl_and_process(slug: str, run_id: int | None = None) -> None:
     """Background job: fetch now, then run the clause pipeline on whatever changed."""
     try:
+        if run_id is not None:
+            with session_scope() as session:  # committed at once, so the operator page can show "fetching"
+                run = session.get(CrawlRun, run_id)
+                if run is not None:
+                    run.outcome = "running"
         with session_scope() as session:
             service = session.scalar(select(Service).where(Service.slug == slug))
             if service is None:

@@ -56,7 +56,7 @@
   text-decoration: none;
   white-space: nowrap;
   user-select: none;
-  transition: background-color 120ms linear, box-shadow 120ms linear;
+  transition: transform var(--duration-press) var(--ease-enter);
 }
 
 .ui-button-stack {
@@ -75,8 +75,11 @@
   visibility: hidden;
 }
 
-.ui-button:is([data-pressed], .is-pressed) .ui-button-stack {
-  transform: translateY(1px);
+/* Pressed (pointer): the button sinks to 0.98 in 80ms. A keyboard press shows no scale, so the
+   focus ring never moves; disabled buttons do not press. */
+.ui-button:is([data-pressed], .is-pressed):not([data-focus-visible], [data-disabled]),
+a.ui-button:active {
+  transform: scale(0.98);
 }
 
 .ui-button:is([data-focus-visible], .is-focus) {
@@ -156,6 +159,28 @@ a.ui-button--quiet:hover {
   background: var(--primary-hover);
 }
 
+/* Copy: "Copy" and "✓ Copied" share one grid cell (fixed width); the check draws on the swap. */
+.ui-copy-stack {
+  display: inline-grid;
+}
+
+.ui-copy-label {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transition: opacity var(--duration-fade) var(--ease-progress);
+}
+
+.ui-copy-label[data-active="false"] {
+  opacity: 0;
+}
+
+.ui-copy-done[data-active="true"] .ui-check-glyph path {
+  stroke-dasharray: 1;
+  animation: draw var(--duration-tick) var(--ease-enter) both;
+}
+
 /* ---------------------------------------------------------------- text field */
 
 .ui-input {
@@ -168,7 +193,6 @@ a.ui-button--quiet:hover {
   background: var(--page);
   color: var(--ink);
   font: var(--type-body);
-  transition: border-color 120ms linear;
 }
 
 .ui-input:is([data-hovered], .is-hover) {
@@ -236,7 +260,6 @@ a.ui-button--quiet:hover {
   color: var(--ink);
   text-align: left;
   font: var(--type-body);
-  transition: border-color 120ms linear;
 }
 
 .ui-select-trigger:is([data-hovered], .is-hover) {
@@ -256,7 +279,7 @@ a.ui-button--quiet:hover {
 
 .ui-select-chevron {
   flex: none;
-  transition: transform 120ms linear;
+  transition: transform var(--duration-state) var(--ease-enter);
 }
 
 .ui-select[data-open] .ui-select-chevron,
@@ -312,19 +335,13 @@ a.ui-button--quiet:hover {
   outline: none;
 }
 
+/* Popovers drop 4px into place from their trigger (layer-in, motion.css); they leave faster. */
 .ui-popover[data-entering] {
-  animation: layer-in 140ms linear;
+  animation: layer-in var(--duration-state) var(--ease-enter);
 }
 
 .ui-popover[data-exiting] {
-  animation: layer-in 100ms linear reverse;
-}
-
-@keyframes layer-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
+  animation: fade-out var(--duration-fade) var(--ease-progress);
 }
 
 .ui-select-popover {
@@ -396,7 +413,6 @@ a.ui-button--quiet:hover {
   border: var(--width-field-border) solid var(--field-border);
   border-radius: var(--rounded-control);
   background: var(--page);
-  transition: border-color 120ms linear;
 }
 
 .ui-date-group:is([data-hovered], .is-hover) {
@@ -578,7 +594,13 @@ a.ui-button--quiet:hover {
   border-radius: var(--rounded-control);
   background: var(--page);
   color: var(--on-primary);
-  transition: background-color 120ms linear;
+  transition: transform var(--duration-press) var(--ease-enter);
+}
+
+/* The check draws along its stroke when the box is ticked. */
+:is(.ui-checkbox-box, .ui-picker-box, .tr-check) .ui-check-glyph path {
+  stroke-dasharray: 1;
+  animation: draw var(--duration-tick) var(--ease-enter) both;
 }
 
 .ui-checkbox:is([data-hovered], .is-hover) .ui-checkbox-box {
@@ -599,8 +621,8 @@ a.ui-button--quiet:hover {
   outline-offset: 2px;
 }
 
-.ui-checkbox:is([data-pressed], .is-pressed) .ui-checkbox-box {
-  transform: translateY(1px);
+.ui-checkbox:is([data-pressed], .is-pressed):not([data-focus-visible]) .ui-checkbox-box {
+  transform: scale(0.92);
 }
 
 /* Disabled: muted words, band fill, solid hairline; readable, never faded or dashed. */
@@ -619,6 +641,7 @@ a.ui-button--quiet:hover {
 
 /* A joined set inside the field border (document tabs, by contrast, are bare text). */
 .ui-segments {
+  position: relative;
   align-self: flex-start;
   display: inline-flex;
   flex-wrap: wrap;
@@ -635,7 +658,6 @@ a.ui-button--quiet:hover {
   font: 500 1rem/1.5 var(--font-next);
   color: var(--muted);
   cursor: pointer;
-  transition: background-color 120ms linear, color 120ms linear;
 }
 
 .ui-segment + .ui-segment {
@@ -652,7 +674,7 @@ a.ui-button--quiet:hover {
   background: transparent;
 }
 
-.ui-segment:is([data-hovered], .is-hover) {
+.ui-segment:is([data-hovered], .is-hover):not([data-selected]) {
   color: var(--ink);
   background: var(--band);
 }
@@ -660,11 +682,40 @@ a.ui-button--quiet:hover {
 .ui-segment[data-selected] {
   color: var(--ink);
   font-weight: 600;
+}
+
+/* Without the sliding background (not measured yet) the selected segment draws its own. */
+.ui-segments:not([data-slide]) .ui-segment[data-selected] {
   background: var(--shade);
 }
 
-.ui-segment[data-selected]::after {
+.ui-segments:not([data-slide]) .ui-segment[data-selected]::after {
   background: var(--ink);
+}
+
+/* One selected background (shade + 3px ink bar) slides between the segments. */
+.ui-segment-fill,
+.ui-segment-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.ui-segment-fill {
+  background: var(--shade);
+}
+
+.ui-segment-bar {
+  height: 3px;
+  background: var(--ink);
+}
+
+.ui-segments[data-slide="move"] :is(.ui-segment-fill, .ui-segment-bar) {
+  transition: transform var(--duration-state) var(--ease-enter);
 }
 
 .ui-segment:is([data-focus-visible], .is-focus) {
@@ -698,6 +749,7 @@ a.ui-button--quiet:hover {
 }
 
 .ui-radio-dot {
+  position: relative;
   flex: none;
   width: 18px;
   height: 18px;
@@ -706,13 +758,23 @@ a.ui-button--quiet:hover {
   background: var(--page);
 }
 
+/* The selected dot scales from the centre. */
+.ui-radio-dot::after {
+  content: "";
+  position: absolute;
+  inset: 3.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: scale(0);
+  transition: transform var(--duration-state) var(--ease-enter);
+}
+
 .ui-radio:is([data-hovered], .is-hover) .ui-radio-dot {
   background: var(--band);
 }
 
-.ui-radio[data-selected] .ui-radio-dot {
-  background: var(--ink);
-  box-shadow: inset 0 0 0 3.5px var(--page);
+.ui-radio[data-selected] .ui-radio-dot::after {
+  transform: scale(1);
 }
 
 .ui-radio:is([data-focus-visible], .is-focus) .ui-radio-dot {
@@ -730,9 +792,9 @@ a.ui-button--quiet:hover {
   background: var(--band);
 }
 
-.ui-radio[data-disabled][data-selected] .ui-radio-dot {
+.ui-radio[data-disabled] .ui-radio-dot::after {
+  inset: 4px;
   background: var(--muted);
-  box-shadow: inset 0 0 0 4px var(--band);
 }
 
 /* ---------------------------------------------------------------- tabs */
@@ -753,7 +815,6 @@ a.ui-button--quiet:hover {
   white-space: nowrap;
   cursor: pointer;
   outline: none;
-  transition: color 120ms linear;
 }
 
 .ui-tab::after {
@@ -778,8 +839,33 @@ a.ui-button--quiet:hover {
   color: var(--ink);
 }
 
-.ui-tab[data-selected]::after {
+/* Without the sliding underline (not measured yet) the selected tab draws its own. */
+.ui-tablist-frame:not([data-slide]) .ui-tab[data-selected]::after {
   background: var(--ink);
+}
+
+.ui-tab[data-selected]:is([data-hovered], .is-hover)::after {
+  background: none;
+}
+
+/* One 3px ink underline slides between the tabs. */
+.ui-tablist-frame {
+  position: relative;
+}
+
+.ui-tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 3px;
+  background: var(--ink);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.ui-tablist-frame[data-slide="move"] .ui-tab-indicator {
+  transition: transform var(--duration-move) var(--ease-enter);
 }
 
 .ui-tab:is([data-focus-visible], .is-focus) {
@@ -818,7 +904,6 @@ a.ui-button--quiet:hover {
   background: var(--band);
   text-align: center;
   font: var(--type-body);
-  transition: background-color 120ms linear, border-color 120ms linear;
 }
 
 .ui-drop:is([data-drop-target], .is-drop) {
@@ -894,17 +979,11 @@ a.ui-button--quiet:hover {
 }
 
 .ui-overlay[data-entering] {
-  animation: fade-in 140ms linear;
+  animation: fade-in var(--duration-state) var(--ease-progress);
 }
 
 .ui-overlay[data-exiting] {
-  animation: fade-in 100ms linear reverse;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
+  animation: fade-out var(--duration-fade) var(--ease-progress);
 }
 
 .ui-modal {
@@ -912,8 +991,13 @@ a.ui-button--quiet:hover {
   outline: none;
 }
 
+/* Dialogs scale from 0.98 and fade in (scale-in, motion.css). */
 .ui-modal[data-entering] {
-  animation: layer-in 160ms linear;
+  animation: scale-in var(--duration-state) var(--ease-enter);
+}
+
+.ui-modal[data-exiting] {
+  animation: fade-out var(--duration-fade) var(--ease-progress);
 }
 
 .ui-dialog {
@@ -985,7 +1069,7 @@ a.ui-button--quiet:hover {
   color: var(--on-primary);
   box-shadow: var(--shadow-float);
   font: var(--type-small);
-  animation: layer-in 140ms linear;
+  animation: toast-in var(--duration-state) var(--ease-enter);
 }
 
 .ui-toast-text {
@@ -1028,7 +1112,7 @@ a.ui-button--quiet:hover {
 }
 
 .ui-tooltip[data-entering] {
-  animation: fade-in 120ms linear;
+  animation: fade-in var(--duration-fade) var(--ease-progress);
 }
 
 .ui-tooltip--preview {
@@ -1059,10 +1143,11 @@ a.ui-button--quiet:hover {
 
 .ui-disclosure-chevron {
   flex: none;
-  transition: transform 160ms linear;
+  transition: transform var(--duration-state) var(--ease-enter);
 }
 
-.ui-disclosure[data-expanded] .ui-disclosure-chevron {
+/* Only its own chevron: a disclosure nested in an open one keeps pointing right until opened. */
+.ui-disclosure[data-expanded] > .ui-disclosure-trigger > .ui-disclosure-chevron {
   transform: rotate(90deg);
 }
 
@@ -1085,7 +1170,7 @@ a.ui-button--quiet:hover {
   inset: 0 auto 0 0;
   width: 28%;
   background: var(--ink);
-  animation: progress-run 1200ms linear infinite;
+  animation: progress-run var(--duration-scan) var(--ease-progress) infinite;
 }
 
 @keyframes progress-run {
@@ -1113,19 +1198,22 @@ a.ui-button--quiet:hover {
   font: var(--type-label);
 }
 
+/* Pending is the outlined track; the decided part is an ink fill that grows from the left
+   (scaleX of the decided share), so a decision moves the line without reflowing it. */
 .ui-two-seg-bar {
-  display: flex;
-  gap: 2px;
+  position: relative;
   height: 8px;
+  background: var(--page);
+  box-shadow: inset 0 0 0 var(--stroke-control) var(--ink);
 }
 
 .ui-two-seg-decided {
+  position: absolute;
+  inset: 0;
   background: var(--ink);
-}
-
-.ui-two-seg-pending {
-  background: var(--page);
-  box-shadow: inset 0 0 0 var(--stroke-control) var(--ink);
+  transform: scaleX(var(--share, 0));
+  transform-origin: left center;
+  transition: transform var(--duration-state) var(--ease-enter);
 }
 
 .ui-two-seg-legend {
@@ -1283,7 +1371,7 @@ a.ui-button--quiet:hover {
 }
 
 .ui-combo-button svg {
-  transition: transform 120ms linear;
+  transition: transform var(--duration-state) var(--ease-enter);
 }
 
 [data-open] > .ui-combo .ui-combo-button svg {
@@ -1392,6 +1480,3 @@ a.ui-button--quiet:hover {
 
 /* Review: a decision moves the boundary between the two segments (none under reduced motion). */
 .ui-two-seg-decided,
-.ui-two-seg-pending {
-  transition: flex-grow var(--duration-state) linear;
-}

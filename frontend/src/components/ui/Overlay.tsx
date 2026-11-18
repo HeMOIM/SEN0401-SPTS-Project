@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
 import {
   Button,
   Disclosure as AriaDisclosure,
@@ -37,17 +37,24 @@ export function Disclosure({
   title,
   children,
   defaultExpanded,
+  onExpandedChange,
   className,
   triggerClassName,
 }: {
   title: ReactNode;
   children: ReactNode;
   defaultExpanded?: boolean;
+  /** Load what the panel shows when it first opens. */
+  onExpandedChange?: (expanded: boolean) => void;
   className?: string;
   triggerClassName?: string;
 }) {
   return (
-    <AriaDisclosure className={cx("ui-disclosure", className)} defaultExpanded={defaultExpanded}>
+    <AriaDisclosure
+      className={cx("ui-disclosure", className)}
+      defaultExpanded={defaultExpanded}
+      onExpandedChange={onExpandedChange}
+    >
       <Button slot="trigger" className={cx("ui-disclosure-trigger", triggerClassName)}>
         <Chevron direction="right" className="ui-disclosure-chevron" />
         <span>{title}</span>
@@ -92,8 +99,7 @@ export function TwoSegmentProgress({
     >
       <span className="ui-two-seg-text">{words}</span>
       <span className="ui-two-seg-bar" aria-hidden="true">
-        {decided > 0 && <span className="ui-two-seg-decided" style={{ flexGrow: decided }} />}
-        {pending > 0 && <span className="ui-two-seg-pending" style={{ flexGrow: pending }} />}
+        <span className="ui-two-seg-decided" style={{ "--share": total > 0 ? decided / total : 0 } as CSSProperties} />
       </span>
       <span className="ui-two-seg-legend" aria-hidden="true">
         <span>

@@ -303,6 +303,144 @@
   color: var(--muted);
 }
 
+.rvw-app-check {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The live status of a followed re-crawl, under its row (the region stays, empty, between runs). */
+.rvw-crawl-live {
+  grid-column: 1 / -1;
+}
+
+.rvw-crawl {
+  max-width: 72ch;
+  margin-top: var(--space-sm);
+  animation: rise-in var(--duration-state) var(--ease-enter) both;
+}
+
+.rvw-crawl-head {
+  font: var(--type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.rvw-crawl-sep,
+.rvw-run-sep {
+  color: var(--muted);
+}
+
+/* A new phase or a new result fades in where the old words were. */
+.rvw-crawl-phase,
+.rvw-doc-words {
+  animation: fade-in var(--duration-fade) var(--ease-progress) both;
+}
+
+.rvw-crawl-track {
+  width: min(100%, 360px);
+  height: 2px;
+  margin-top: var(--space-sm);
+}
+
+/* One grid for every document, so the results start on one line whatever the names' lengths. */
+.rvw-crawl-docs {
+  display: grid;
+  grid-template-columns: 16px max-content minmax(0, 1fr);
+  column-gap: var(--space-sm);
+  row-gap: var(--space-xs);
+  margin-top: var(--space-sm);
+}
+
+.rvw-doc {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+  font: var(--type-small);
+}
+
+.rvw-doc .ui-error-mark {
+  margin-top: 2px;
+}
+
+.rvw-doc-name {
+  font-weight: 600;
+}
+
+.rvw-doc-why {
+  color: var(--muted);
+}
+
+/* The trail's own marks: a short grey tick is a document unchanged, an accent tick a new version
+   (it rises from its baseline when it appears). Queued and fetching documents keep the slot empty. */
+.rvw-doc-mark {
+  position: relative;
+  width: 16px;
+  height: 20px;
+}
+
+.rvw-doc-mark::before {
+  position: absolute;
+  bottom: 4px;
+  left: 7px;
+  transform-origin: 50% 100%;
+}
+
+.rvw-doc-mark[data-state="unchanged"]::before {
+  content: "";
+  width: 1px;
+  height: 8px;
+  background: var(--tick-clause);
+}
+
+.rvw-doc-mark[data-state="new"]::before {
+  content: "";
+  left: 6px;
+  width: 3px;
+  height: 14px;
+  background: var(--accent);
+  animation: tick-rise var(--duration-tick) var(--ease-enter) backwards;
+}
+
+/* Recent checks: one quiet line per run; its raw log opens under it. */
+.rvw-recent {
+  grid-column: 1 / -1;
+  margin-top: var(--space-xs);
+}
+
+.rvw-recent > .ui-disclosure-trigger {
+  font: var(--type-small);
+  font-weight: 600;
+}
+
+.rvw-runs {
+  display: grid;
+  gap: 2px;
+  max-width: 88ch;
+}
+
+.rvw-run-trigger {
+  align-items: flex-start;
+  font: var(--type-small);
+  text-align: left;
+}
+
+.rvw-run-trigger .ui-disclosure-chevron {
+  margin-top: 4px;
+}
+
+.rvw-run-when {
+  font-variant-numeric: tabular-nums;
+}
+
+.rvw-run-by,
+.rvw-run-result {
+  font-weight: 400;
+}
+
+.rvw-run-log {
+  max-height: 240px;
+  margin-top: var(--space-xs);
+}
+
 .rvw-forms {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -360,5 +498,9 @@
   }
   .rvw-app .rvw-actions {
     margin-top: var(--space-sm);
+  }
+  /* A narrow log wraps like a terminal, filling each line, instead of stranding a colon. */
+  .rvw-run-log {
+    word-break: break-all;
   }
 }

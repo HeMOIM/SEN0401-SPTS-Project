@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, ViewTransition, type KeyboardEvent } from "react";
 import { api, type Comparison, type VersionDetail } from "../lib/api";
+import { memoApi, prefetchService } from "../lib/memo";
+import { stripName } from "../lib/motion";
 import { errorMessage, formatDate, plural } from "../lib/helpers";
 import { homeApp, matchApps, sortApps, type HomeApp } from "../lib/home";
 import { alignRow, changeCounts, changeInfo, countWords, docLength, topConcepts } from "../lib/trail";
@@ -12,6 +13,7 @@ import { Button } from "../components/ui/Button";
 import { ErrorLine } from "../components/ui/Marks";
 import { TextBar } from "../components/ui/Overlay";
 import { useTitle } from "../components/ui/load";
+import { MotionLink, useGo } from "../components/ui/motion";
 
 interface StripData {
   detail?: Loaded<VersionDetail>;
@@ -33,7 +35,7 @@ function useHomeData() {
     api
       .services()
       .then(async (list) => {
-        const all = await Promise.all(list.map((s) => api.versions(s.slug).catch(() => null)));
+        const all = await Promise.all(list.map((s) => memoApi.versions(s.slug).catch(() => null)));
         if (live) setState({ apps: sortApps(list.map((s, i) => homeApp(s, all[i], now))) });
       })
       .catch((error: unknown) => live && setState({ error: errorMessage(error) }));
@@ -52,14 +54,14 @@ function useHomeData() {
     for (const app of state.apps) {
       const strip = app.strip;
       if (!strip) continue;
-      api.version(app.slug, strip.versionNo).then(
+      memoApi.version(app.slug, strip.versionNo).then(
         (detail) => put(app.slug, { detail }),
         (error: unknown) => put(app.slug, { detail: fail(error) }),
       );
       const from = strip.previousVersionNo;
       if (from != null)
         queue = queue.then(() =>
-          api.compare(app.slug, from, strip.versionNo).then(
+          memoApi.compare(app.slug, from, strip.versionNo).then(
             (comparison) => put(app.slug, { comparison }),
             (error: unknown) => put(app.slug, { comparison: fail(error) }),
           ),
@@ -114,17 +116,30 @@ function AppRow({ app, data, index }: { app: HomeApp; data?: StripData; index: n
   return (
     <li className="home-row" data-kind={app.kind}>
       <p className="home-id">
-        <Link className="home-name" to={`/service/${encodeURIComponent(app.slug)}`} aria-describedby={saidId} translate="no">
+        {/* Pointing at or focusing the name fetches the app ahead, so its page (and the strip shared
+            with it) is drawn on the first frame of the transition. */}
+        <MotionLink
+          direction="forward"
+          className="home-name"
+          to={`/service/${encodeURIComponent(app.slug)}`}
+          aria-describedby={saidId}
+          translate="no"
+          onPointerEnter={() => prefetchService(app.slug)}
+          onFocus={() => prefetchService(app.slug)}
+        >
           {app.name}
-        </Link>
+        </MotionLink>
         <span className="home-category" aria-hidden="true">
           {app.category}
         </span>
       </p>
       <div className="home-strip" aria-hidden="true">
         {app.kind === "published" ? (
-          clauses && !waitingForChanges ? (
-            <Strip clauses={clauses} longestChars={docLength(clauses)} rowIndex={Math.min(index, 6)} />
+          clauses && app.strip && !waitingForChanges ? (
+            // The same version's row on the app page: the strip carries over in the transition.
+            <ViewTransition name={stripName(app.slug, app.strip.versionNo)} share="vt-strip" default="none">
+              <Strip clauses={clauses} longestChars={docLength(clauses)} rowIndex={index} />
+            </ViewTransition>
           ) : (
             <div className="tr-loading home-loading">
               <span>{detail instanceof Error ? "Clauses could not load" : "Reading clauses…"}</span>
@@ -186,13 +201,16 @@ function HomeSkeleton() {
 
 export default function Home() {
   useTitle();
-  const navigate = useNavigate();
+  const go = useGo();
   const { apps, error, strips } = useHomeData();
   const [query, setQuery] = useState("");
+  // The list follows a deferred copy of the query: the filter renders as a transition, so leaving
+  // rows fade and collapse and the rows that stay glide up (list identity), while typing stays live.
+  const deferredQuery = useDeferredValue(query);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const shown = useMemo(() => (apps ? matchApps(apps, query) : []), [apps, query]);
-  const q = query.trim();
+  const shown = useMemo(() => (apps ? matchApps(apps, deferredQuery) : []), [apps, deferredQuery]);
+  const q = deferredQuery.trim();
 
   const status = !apps
     ? error
@@ -211,9 +229,11 @@ export default function Home() {
     if (event.key === "ArrowDown" && shown.length) {
       event.preventDefault();
       focusAt(0);
-    } else if (event.key === "Enter" && q && shown[0]) {
+    } else if (event.key === "Enter" && query.trim() && apps) {
+      const first = matchApps(apps, query)[0];
+      if (!first) return;
       event.preventDefault();
-      navigate(`/service/${encodeURIComponent(shown[0].slug)}`);
+      go(`/service/${encodeURIComponent(first.slug)}`, "forward");
     }
   }
   function onListKey(event: KeyboardEvent<HTMLUListElement>) {
@@ -270,7 +290,9 @@ export default function Home() {
       {apps && shown.length > 0 && (
         <ul id="home-list" ref={listRef} className="home-list" aria-label="Tracked apps, latest change first" onKeyDown={onListKey}>
           {shown.map((app, i) => (
-            <AppRow key={app.slug} app={app} data={strips.get(app.slug)} index={i} />
+            <ViewTransition key={app.slug} enter="vt-row-in" exit="vt-row-out" update="vt-glide" default="none">
+              <AppRow app={app} data={strips.get(app.slug)} index={i} />
+            </ViewTransition>
           ))}
         </ul>
       )}

@@ -128,10 +128,19 @@
   --margin-page: 48px;
   --height-topbar: 56px;
 
-  /* motion */
+  /* motion (DESIGN.md motion group): one easing for everything that enters, linear for progress;
+     only transform, opacity, clip-path and stroke-dashoffset animate (plus view transitions). */
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-progress: linear;
+  --duration-press: 80ms;
+  --duration-fade: 120ms;
   --duration-tick: 160ms;
-  --stagger-tick: 40ms;
   --duration-state: 160ms;
+  --duration-move: 240ms;
+  --duration-sequence: 400ms;
+  --stagger-tick: 40ms;
+  --duration-sweep: 600ms;
+  --duration-scan: 900ms;
 
   /* semantic colours (light, dark) */
   color-scheme: light dark;
