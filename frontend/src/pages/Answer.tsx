@@ -11,6 +11,7 @@ import { Strip, TrailKey } from "../components/trail/Trail";
 import { isLoaded, proofOf, useTrailCache } from "../components/trail/data";
 import { MotionLink, scrollToAndSweep } from "../components/ui/motion";
 import { ClauseDiff, ErrorMark, ProofMark } from "../components/ui/Marks";
+import { SITE_TITLE } from "../components/ui/load";
 import { TextBar } from "../components/ui/Overlay";
 
 type Sentence = Answer["sentences"][number];
@@ -73,7 +74,7 @@ export default function AnswerPage() {
   const serviceName = answer?.serviceName || info.service?.name || slug;
 
   useEffect(() => {
-    document.title = `${question || "Answer"} | ClauseTrail`;
+    document.title = `${question || "Answer"} | ${SITE_TITLE}`;
   }, [question]);
 
   const documents = useMemo(

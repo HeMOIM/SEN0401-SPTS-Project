@@ -32,9 +32,12 @@ import { ErrorLine, ErrorMark } from "../components/ui/Marks";
 import { Check, Chevron } from "../components/ui/icons";
 import { useTitle } from "../components/ui/load";
 import { LiveCrawl, RecentChecks, useCrawlFollow } from "../components/review/Crawl";
+import { DemoPanel } from "../components/review/DemoPanel";
+import { CopyButton } from "../components/ui/Copy";
 import { lastCheckLine, runFingerprint } from "../lib/crawl";
+import { DEMO_TOKEN, isDemo, tokenKey } from "../lib/demo";
 
-const TOKEN_KEY = "clausetrail-token";
+const TOKEN_KEY = tokenKey(isDemo);
 
 interface ReviewData {
   me: { id: number; name: string; role: string };
@@ -480,7 +483,7 @@ function SnapshotUpload({
           () => api.snapshot(token, slug, sourceUrl.trim(), file),
           (created) =>
             (words = created.created
-              ? `Uploaded the snapshot as ${label} version ${created.versionNo}. It waits for processing.`
+              ? `Uploaded the snapshot as ${label} version ${created.versionNo}. ${isDemo ? "The demo processes it now; see its page in a moment." : "It waits for processing."}`
               : `The snapshot matches the latest ${label} version, so no new version was created.`),
           (detail) => `The snapshot could not be uploaded (${detail}). Check the file and the address, then try again.`,
         ).then((ok) => {
@@ -556,6 +559,7 @@ export default function ReviewPage() {
   const [selected, setSelected] = useState(0);
   const [picking, setPicking] = useState<number | null>(null);
   const [hidden, setHidden] = useState<Set<number>>(new Set());
+  const [epoch, setEpoch] = useState(0);
   const clauseEls = useRef(new Map<number, HTMLElement>());
   const generation = useRef(0);
   const focusAfter = useRef<{ clauseId: number; index: number; versionId: number } | null>(null);
@@ -674,6 +678,9 @@ export default function ReviewPage() {
       tokenRef.current?.focus();
       return;
     }
+    signInWith(value);
+  }
+  function signInWith(value: string) {
     localStorage.setItem(TOKEN_KEY, value);
     setLoadError("");
     setToken(value);
@@ -715,6 +722,18 @@ export default function ReviewPage() {
             Sign in
           </Button>
         </form>
+        {isDemo && (
+          // The demo's operator token is public: anyone shown the demo may review, publish and reset it.
+          <div className="demo-signin">
+            <p>
+              Demo token <span className="demo-mono" translate="no">{DEMO_TOKEN}</span>
+              <CopyButton text={DEMO_TOKEN} what="demo token" />
+            </p>
+            <Button variant="secondary" onPress={() => signInWith(DEMO_TOKEN)}>
+              Sign in with the demo token
+            </Button>
+          </div>
+        )}
       </div>
     );
 
@@ -756,6 +775,17 @@ export default function ReviewPage() {
         </p>
       </header>
       <ErrorLine message={loadError && `The queue could not refresh (${loadError}). Reload the page to try again.`} />
+
+      {isDemo && (
+        <DemoPanel
+          token={token}
+          onReset={() => {
+            // a reset starts every app's history (and crawl runs) afresh: forget the followed runs
+            setEpoch((n) => n + 1);
+            void refresh(token);
+          }}
+        />
+      )}
 
       <section className="rvw-section" aria-labelledby="rvw-clauses-title" onKeyDown={onQueueKey}>
         <SectionTitle id="rvw-clauses-title" title="Clauses to check" count={flat.length} />
@@ -932,7 +962,7 @@ export default function ReviewPage() {
           <ul className="rvw-list">
             {data.services.tracked.map((service) => (
               <TrackedRow
-                key={service.slug}
+                key={`${epoch}-${service.slug}`}
                 service={service}
                 run={run}
                 token={token}

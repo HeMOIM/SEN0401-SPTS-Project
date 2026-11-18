@@ -1,14 +1,18 @@
-"""Load the fictional demo services (ChatterBox, QuickBite, Streamly) into a separate demo database.
+"""Seed the ClauseTrail demo world: four fictional apps, every pipeline case, anchored on a chain.
 
-For local UI work and the acceptance screen recordings, without an LLM key:
-the demo uses the test keyword classifier, and anchors either on a local Hardhat
-node (``--hardhat``; deploys PolicyAnchor there) or with fake transaction hashes.
+    python scripts/seed_demo.py --chain sepolia|hardhat|fake [--var DIR] [--rpc URL] [--port 8001]
 
-    python scripts/seed_demo.py [--hardhat http://127.0.0.1:8545]
-    DATABASE_URL=sqlite:///var/demo.db GRAPH_PATH=var/demo.nq \
-      AGREED_SERVICES_CSV=tests/fixtures/services_agreed.test.csv uvicorn clausetrail.api.app:app
+* ``sepolia``: anchors on the demo's own PolicyAnchor (backend/demo/chain.sepolia.json) with the
+  anchoring key from .env. Versions already anchored there are recognised and recorded with their
+  original transaction, so running it again sends no transaction.
+* ``hardhat``: deploys a fresh PolicyAnchor on a local Hardhat node (``--rpc``, default
+  http://127.0.0.1:8545) and anchors there.
+* ``fake``: an in-memory chain (fake transaction hashes; live anchoring in the demo API is then off).
 
-Never point this at the production database: the demo services are not on services_agreed.csv.
+The world is built through the real pipeline (crawl of the demo website -> replay model -> SHACL ->
+review -> publish -> anchor); see clausetrail/demo/world.py and docs/demo.md. It goes to its own files
+in ``--var`` (default backend/var/demo), never to the live database. Then run the demo API with the
+command printed at the end.
 """
 
 from __future__ import annotations
@@ -17,23 +21,22 @@ import argparse
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND))
-sys.path.insert(0, str(BACKEND / "tests"))
 
-HARDHAT_OWNER = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
-HARDHAT_ANCHORER = "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d"
+HARDHAT_OWNER = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"  # Hardhat's public test account #0
 
 
-def deploy_local(rpc: str) -> str:
+def deploy_local(rpc: str, anchorer_key: str) -> str:
     from eth_account import Account
     from web3 import Web3
 
     art = json.loads((BACKEND.parent / "contracts/artifacts/contracts/PolicyAnchor.sol/PolicyAnchor.json").read_text())
     w3 = Web3(Web3.HTTPProvider(rpc))
-    owner, anchorer = Account.from_key(HARDHAT_OWNER), Account.from_key(HARDHAT_ANCHORER)
+    owner, anchorer = Account.from_key(HARDHAT_OWNER), Account.from_key(anchorer_key)
     tx = w3.eth.contract(abi=art["abi"], bytecode=art["bytecode"]).constructor(anchorer.address).build_transaction(
         {"from": owner.address, "nonce": w3.eth.get_transaction_count(owner.address)}
     )
@@ -42,57 +45,54 @@ def deploy_local(rpc: str) -> str:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--hardhat", help="local Hardhat RPC URL; deploys PolicyAnchor and anchors for real")
-    ap.add_argument("--var", default=str(BACKEND / "var"))
+    from clausetrail.demo.env import DEFAULT_VAR, HARDHAT_ANCHORER, demo_environment, sepolia_record, write_record
+
+    ap = argparse.ArgumentParser(description="Seed the ClauseTrail demo world (fictional apps).")
+    ap.add_argument("--chain", choices=["sepolia", "hardhat", "fake"], required=True)
+    ap.add_argument("--var", default=str(DEFAULT_VAR), help="directory for the demo database, graph and website state")
+    ap.add_argument("--rpc", default="http://127.0.0.1:8545", help="Hardhat RPC URL (--chain hardhat)")
+    ap.add_argument("--port", type=int, default=8001, help="port the demo API will listen on")
     args = ap.parse_args()
 
-    var = Path(args.var)
-    var.mkdir(parents=True, exist_ok=True)
-    for f in ("demo.db", "demo.nq"):
-        (var / f).unlink(missing_ok=True)
-    env = {
-        "DATABASE_URL": f"sqlite:///{var / 'demo.db'}",
-        "GRAPH_PATH": str(var / "demo.nq"),
-        "AGREED_SERVICES_CSV": str(BACKEND / "tests/fixtures/services_agreed.test.csv"),
-    }
-    if args.hardhat:
-        address = deploy_local(args.hardhat)
-        env.update({
-            "POLICY_ANCHOR_ADDRESS": address, "ANCHOR_PRIVATE_KEY": HARDHAT_ANCHORER, "CHAIN_ID": "31337",
-            "SEPOLIA_RPC_URL": args.hardhat, "SEPOLIA_RPC_URL_FALLBACK": "", "PUBLIC_RPC_URL": args.hardhat,
-        })
+    var = Path(args.var).resolve()
+    if args.chain == "sepolia":
+        record = sepolia_record()
+    elif args.chain == "hardhat":
+        record = {"chain": "hardhat", "address": deploy_local(args.rpc, HARDHAT_ANCHORER), "deployBlock": 0, "chainId": 31337, "rpc": args.rpc}
     else:
-        env["POLICY_ANCHOR_ADDRESS"] = "0x" + "ab" * 20
-    os.environ.update(env)
+        record = {"chain": "fake", "address": "0x" + "ab" * 20, "deployBlock": 0, "chainId": 11155111}
+    os.environ.update(demo_environment(var, record, args.port))
+    write_record(var, record)
 
-    from clausetrail.db import get_sessionmaker, init_db
-    from clausetrail.graph.store import get_store
-    from fakes import FakeChain, FakeLLM
-    from seed import CHATTERBOX_DATES, chatterbox_texts, quickbite_texts, seed_service, streamly_texts
+    from clausetrail.config import get_settings
+    from clausetrail.demo.world import build_world
 
-    init_db()
-    chain = FakeChain()
-    if args.hardhat:
+    settings = get_settings()
+    if args.chain == "fake":
+        sys.path.insert(0, str(BACKEND / "tests"))
+        from fakes import FakeChain
+
+        chain = FakeChain(address=record["address"])
+        sent = None
+    else:
         from clausetrail.chain.anchor import Web3ChainClient
 
-        chain = Web3ChainClient()
-    session = get_sessionmaker()()
-    store = get_store()
-    seed_service(session, store, FakeLLM(), "chatterbox", chatterbox_texts(), CHATTERBOX_DATES, chain=chain)
-    seed_service(session, store, FakeLLM(), "quickbite", quickbite_texts(), chain=chain)
-    seed_service(session, store, FakeLLM(), "streamly", streamly_texts(), chain=chain)
-    session.commit()
+        chain = Web3ChainClient(settings)
+        nonce = lambda: chain._connect().eth.get_transaction_count(chain.account.address)  # noqa: E731
+        sent = nonce()
 
-    from clausetrail.api.deps import hash_token
-    from clausetrail.models import Operator
-
-    token = "ct_demo_operator_token"
-    session.add(Operator(name="Demo operator", role="operator", token_hash=hash_token(token)))
-    session.commit()
-    print("demo data ready; run the API with:")
-    print(" ".join(f"{k}={v}" for k, v in env.items() if k != "ANCHOR_PRIVATE_KEY") + " uvicorn clausetrail.api.app:app")
-    print(f"demo operator token: {token}")
+    started = time.monotonic()
+    print(f"seeding the demo world into {var} (chain: {args.chain}, contract {record['address']})")
+    report = build_world(settings, chain, progress=lambda line: print("  " + line, flush=True))
+    states: dict[str, int] = {}
+    for line in report:
+        states[line["status"]] = states.get(line["status"], 0) + 1
+    print(f"done in {time.monotonic() - started:.0f}s: {len(report)} versions ({', '.join(f'{n} {s}' for s, n in sorted(states.items()))})")
+    if sent is not None:
+        print(f"transactions sent by this run: {nonce() - sent}")
+    print("demo operator token: ct_demo_operator_token")
+    print("run the demo API with:")
+    print(f"  cd {BACKEND} && .venv/bin/python scripts/demo_api.py --var {var} --port {args.port}")
 
 
 if __name__ == "__main__":

@@ -76,6 +76,27 @@ class Fetcher:
         self._last_hit: dict[str, float] = {}
         self._robots: dict[str, robotparser.RobotFileParser | None] = {}
 
+    # -- where requests go --------------------------------------------------
+    def _target(self, url: str) -> str:
+        """The address actually requested: the URL itself, or the stand-in site (CRAWL_HOST_OVERRIDE)."""
+        override = self.settings.crawl_host_override.rstrip("/")
+        if not override:
+            return url
+        parsed = urlparse(url)
+        return f"{override}/{parsed.netloc}{parsed.path or '/'}" + (f"?{parsed.query}" if parsed.query else "")
+
+    def _source(self, url: str, target: str) -> str:
+        """The policy URL a response stands for (the stand-in site's address mapped back to the host)."""
+        override = self.settings.crawl_host_override.rstrip("/")
+        if not override or target == url:
+            return target
+        if target == self._target(url):
+            return url
+        if target.startswith(override + "/"):
+            host, _, rest = target[len(override) + 1 :].partition("/")
+            return f"{urlparse(url).scheme}://{host}/{rest}"
+        return target
+
     # -- politeness ------------------------------------------------------
     def _wait_for_host(self, host: str) -> None:
         last = self._last_hit.get(host)
@@ -94,7 +115,7 @@ class Fetcher:
             parser: robotparser.RobotFileParser | None = robotparser.RobotFileParser()
             try:
                 self._wait_for_host(parsed.netloc)
-                resp = self.client.get(base + "/robots.txt")
+                resp = self.client.get(self._target(base + "/robots.txt"))
                 if resp.status_code >= 400:
                     parser = None  # no robots.txt -> everything allowed
                 else:
@@ -115,9 +136,9 @@ class Fetcher:
         for attempt in range(1, retries + 2):  # first try + up to 3 retries
             self._wait_for_host(host)
             try:
-                resp = self.client.get(url)
+                resp = self.client.get(self._target(url))
                 if resp.status_code < 400:
-                    result = FetchResult(url, str(resp.url), resp.status_code, resp.text, attempts=attempt)
+                    result = FetchResult(url, self._source(url, str(resp.url)), resp.status_code, resp.text, attempts=attempt)
                     return self._maybe_render(result)
                 last_error = f"HTTP {resp.status_code}"
             except httpx.HTTPError as exc:
@@ -134,7 +155,7 @@ class Fetcher:
             return result
         log.info("%s has little server-rendered text; trying headless browser", result.url)
         try:
-            html = self.headless(result.url, self.settings.user_agent)
+            html = self.headless(self._target(result.url), self.settings.user_agent)
         except Exception as exc:  # keep the plain result; caller decides
             log.warning("headless render failed for %s: %s", result.url, exc)
             return result

@@ -1,5 +1,6 @@
 import { startTransition, useEffect, useState, type DependencyList } from "react";
 import { errorMessage } from "../../lib/helpers";
+import { isDemo } from "../../lib/demo";
 
 export interface LoadState<T> {
   data?: T;
@@ -28,9 +29,12 @@ export function useLoad<T>(loader: () => Promise<T>, deps: DependencyList): Load
   return state;
 }
 
+/** The site's name in document titles: "ClauseTrail", or "ClauseTrail demo" under /demo. */
+export const SITE_TITLE = isDemo ? "ClauseTrail demo" : "ClauseTrail";
+
 /** Document title: "<title> | ClauseTrail", or just "ClauseTrail". */
 export function useTitle(title?: string) {
   useEffect(() => {
-    document.title = title ? `${title} | ClauseTrail` : "ClauseTrail";
+    document.title = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
   }, [title]);
 }

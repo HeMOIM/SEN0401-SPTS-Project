@@ -25,6 +25,7 @@ import { ErrorLine, ErrorMark } from "../components/ui/Marks";
 import { ProgressLine } from "../components/ui/Overlay";
 import { ExternalArrow } from "../components/ui/icons";
 import { useLoad, useTitle } from "../components/ui/load";
+import { isDemo } from "../lib/demo";
 
 type Source = "tracked" | "upload";
 type Verdict = "match" | "mismatch" | "unanchored";
@@ -350,8 +351,10 @@ export default function VerifyPage({ config }: { config?: Config }) {
     id: String(v.versionNo),
     label: versionOptionLabel(v, multiDoc ? documentName(v.sourceUrl) : undefined),
   }));
-  // Published but not on chain yet: said as soon as it is chosen, and the reason Verify is off.
+  // Published but not on chain yet: said as soon as it is chosen, and the reason Verify is off. The demo
+  // lets the presenter run the check anyway, to show that the contract holds no record for it.
   const note = row ? anchorNote(row) : null;
+  const blocked = isDemo ? null : note;
   const versionReason = !slug
     ? "Choose an app first."
     : service.loading
@@ -424,7 +427,7 @@ export default function VerifyPage({ config }: { config?: Config }) {
     };
     if (!slug) return invalid("Choose an app first.", ".vfy-app .ui-select-trigger");
     if (!row) return invalid("Choose a published version of this app.", ".vfy-version .ui-select-trigger");
-    if (note) return;
+    if (blocked) return;
     if (source === "upload" && !file)
       return invalid("Drop or choose a .txt or .html file to check, or use the tracked copy.", ".vfy-file .ui-drop-choose");
     void run();
@@ -500,11 +503,14 @@ export default function VerifyPage({ config }: { config?: Config }) {
             variant="primary"
             isLoading={busy}
             loadingLabel="Verifying…"
-            disabledReason={note ?? undefined}
+            disabledReason={blocked ?? undefined}
             reasonId="vfy-anchor-note"
           >
             Verify this version
           </Button>
+          {note && !blocked && (
+            <p className="vfy-submit-hint" id="vfy-anchor-note">This version is not on Ethereum yet; verifying it shows that the contract holds no record for it.</p>
+          )}
           {!note && (
             <p className="vfy-submit-hint">
               Your browser computes the fingerprint and reads the record from contract{" "}

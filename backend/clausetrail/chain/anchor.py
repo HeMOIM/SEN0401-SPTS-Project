@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from importlib import resources
@@ -25,6 +26,8 @@ from ..models import PolicyVersion, VersionState, utcnow
 from .merkle import merkle_root
 
 log = logging.getLogger(__name__)
+
+LOG_WINDOW = 49_000  # blocks per eth_getLogs call (public Sepolia providers allow at most 50,000)
 
 
 class AnchorError(Exception):
@@ -134,6 +137,14 @@ class Web3ChainClient:
         return AnchorError(text)
 
     def anchor(self, service_id: int, version_no: int, doc_hash: str, clause_root: str, gas_multiplier: float) -> AnchorReceipt:
+        try:
+            return self._anchor(service_id, version_no, doc_hash, clause_root, gas_multiplier)
+        except AnchorError:
+            raise
+        except Exception as exc:  # RPC trouble at any step is a failed attempt, never a crash of the worker;
+            raise AnchorError(f"{type(exc).__name__}: {exc}") from exc  # a mined tx is found again next time
+
+    def _anchor(self, service_id: int, version_no: int, doc_hash: str, clause_root: str, gas_multiplier: float) -> AnchorReceipt:
         if self.account is None:
             raise AnchorError("ANCHOR_PRIVATE_KEY is not configured")
         w3 = self._connect()
@@ -169,11 +180,19 @@ class Web3ChainClient:
             receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=self.settings.anchor_receipt_timeout_s)
         except Exception as exc:
             raise self._decode_revert(exc) from exc
-        if receipt["status"] != 1:
-            raise AnchorError(f"transaction {tx_hash.hex()} reverted")
-        block = w3.eth.get_block(receipt["blockNumber"])
         h = tx_hash.hex()
-        return AnchorReceipt(h if h.startswith("0x") else "0x" + h, receipt["blockNumber"], int(block["timestamp"]))
+        h = h if h.startswith("0x") else "0x" + h
+        if receipt["status"] != 1:
+            raise AnchorError(f"transaction {h} reverted")
+        # a load-balanced RPC provider may answer from a node that has not seen the new block yet
+        for wait in (0, 2, 4, 8):
+            time.sleep(wait)
+            try:
+                block = w3.eth.get_block(receipt["blockNumber"])
+                return AnchorReceipt(h, receipt["blockNumber"], int(block["timestamp"]))
+            except Exception as exc:  # pragma: no cover - network
+                last = exc
+        raise AnchorError(f"transaction {h} was mined but its block could not be read yet ({last})")
 
     def get_anchor(self, service_id: int, version_no: int) -> OnChainAnchor:
         w3 = self._connect()
@@ -181,16 +200,33 @@ class Web3ChainClient:
         return OnChainAnchor(bytes(doc).hex(), bytes(root).hex(), int(ts))
 
     def find_anchor_tx(self, service_id: int, version_no: int) -> str | None:
+        """The transaction that wrote the slot, from its Anchored event (newest blocks first).
+
+        Public RPC providers cap eth_getLogs at a range of blocks, so the search walks back in windows,
+        no further than POLICY_ANCHOR_DEPLOY_BLOCK."""
         w3 = self._connect()
         event = self._contract(w3).events.Anchored
-        try:
-            logs = event.get_logs(argument_filters={"serviceId": service_id, "versionNo": version_no}, from_block=0)
-        except Exception:  # pragma: no cover - providers limit log ranges
-            return None
-        if not logs:
-            return None
-        h = logs[0]["transactionHash"].hex()
-        return h if h.startswith("0x") else "0x" + h
+        start = max(0, self.settings.policy_anchor_deploy_block)
+        head = high = w3.eth.block_number
+        while high >= start:
+            low = max(start, high - LOG_WINDOW + 1)
+            # the newest window ends at "latest": behind a load balancer the next node's head may be a block
+            # behind the number just read, and asking it for a later block is an error
+            to_block = "latest" if high == head else high
+            for attempt in (1, 2):
+                try:
+                    logs = event.get_logs(argument_filters={"serviceId": service_id, "versionNo": version_no}, from_block=low, to_block=to_block)
+                    break
+                except Exception as exc:  # pragma: no cover - network
+                    log.warning("Anchored event lookup failed for blocks %s-%s (attempt %s): %s", low, to_block, attempt, exc)
+                    if attempt == 2:
+                        return None
+                    time.sleep(2)
+            if logs:
+                h = logs[0]["transactionHash"].hex()
+                return h if h.startswith("0x") else "0x" + h
+            high = low - 1
+        return None
 
 
 # ------------------------------------------------------------------ worker
@@ -239,15 +275,25 @@ def anchor_version(session: Session, version: PolicyVersion, chain: ChainClient,
         try:
             receipt = chain.anchor(service.id, version.version_no, version.doc_hash, version.clause_root, multiplier)
         except AlreadyAnchored:
-            onchain = chain.get_anchor(service.id, version.version_no)
-            if onchain.doc_hash == version.doc_hash and onchain.clause_root == version.clause_root:
-                tx = chain.find_anchor_tx(service.id, version.version_no) or ""
+            # e.g. the process stopped between sending and saving, or the demo was reset: the slot is
+            # written once, so the same fingerprint means "already anchored" and is recorded with the
+            # original transaction; a different one is a real conflict and must stay visible
+            try:
+                onchain = chain.get_anchor(service.id, version.version_no)
+                same = onchain.doc_hash == version.doc_hash and onchain.clause_root == version.clause_root
+                tx = (chain.find_anchor_tx(service.id, version.version_no) or "") if same else ""
+            except Exception as exc:  # pragma: no cover - network
+                errors.append(f"the slot is already written but could not be read: {exc}")
+                break
+            if same:
                 if tx:
                     _record(session, version, store, chain, tx, onchain.block_time)
+                    log.info("%s v%s was already anchored with the same hashes in %s", service.slug, version.version_no, tx)
                     return version
                 errors.append("slot already anchored with our hashes but the transaction could not be found")
             else:
                 errors.append("slot already holds a different hash on chain")
+                log.error("%s v%s: the on-chain slot holds a different fingerprint than this version", service.slug, version.version_no)
             break  # retrying cannot help
         except NotAuthorised as exc:
             errors.append(f"anchoring key is not the registered key: {exc}")

@@ -38,6 +38,8 @@ def settings_dep() -> Settings:
 
 
 def llm_configured(settings: Settings) -> bool:
+    if settings.llm_provider == "demo":
+        return True
     return bool(settings.llm_api_key) or "localhost" in settings.llm_base_url or "127.0.0.1" in settings.llm_base_url
 
 
@@ -53,6 +55,11 @@ def set_llm_override(llm: LLM | None) -> None:
 def llm_dep(settings: Settings = Depends(settings_dep)) -> LLM | None:
     if _llm_override is not None:
         return _llm_override
+    if settings.llm_provider == "demo":  # demo with fictional apps: replays the fixture, no network
+        from ..demo import load_fixture
+        from ..demo.replay import DemoReplayLLM
+
+        return DemoReplayLLM(load_fixture(settings))
     return OpenAICompatibleLLM(settings) if llm_configured(settings) else None
 
 

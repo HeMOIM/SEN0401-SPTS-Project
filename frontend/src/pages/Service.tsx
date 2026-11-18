@@ -9,7 +9,7 @@ import {
   type FormEvent,
 } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
-import { api, apiUrl, type Comparison, type Service, type Timeline, type Version } from "../lib/api";
+import { api, apiUrl, sourceHref, type Comparison, type Service, type Timeline, type Version } from "../lib/api";
 import { memoApi, memoKey, recall } from "../lib/memo";
 import { changeName, QUESTION_NAME, stripName } from "../lib/motion";
 import { errorMessage, formatDate, plural, published, shortUrl, versionDate } from "../lib/helpers";
@@ -51,6 +51,7 @@ import { DatePicker } from "../components/ui/DatePicker";
 import { SegmentedChoice } from "../components/ui/Choice";
 import { ProgressLine, TextBar } from "../components/ui/Overlay";
 import { ClauseDiff, ErrorMark, type ProofState } from "../components/ui/Marks";
+import { SITE_TITLE } from "../components/ui/load";
 import { ExternalArrow } from "../components/ui/icons";
 import { scrollToAndSweep, transitionAs, useGo } from "../components/ui/motion";
 
@@ -135,7 +136,7 @@ export default function ServicePage() {
 
   const service = page.data?.service;
   useEffect(() => {
-    document.title = service ? `${service.name} | ClauseTrail` : "ClauseTrail";
+    document.title = service ? `${service.name} | ${SITE_TITLE}` : SITE_TITLE;
   }, [service]);
 
   const documents = useMemo(
@@ -213,7 +214,7 @@ export default function ServicePage() {
             </TabList>
           )}
           {current && (
-            <a className="svc-source" href={current.sourceUrl} target="_blank" rel="noreferrer">
+            <a className="svc-source" href={sourceHref(current.sourceUrl)} target="_blank" rel="noreferrer">
               <span translate="no">{shortUrl(current.sourceUrl)}</span>
               <ExternalArrow />
               <span className="sr-only"> (opens in a new tab)</span>

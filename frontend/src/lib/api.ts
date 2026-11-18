@@ -1,3 +1,5 @@
+import { apiPrefix, DEMO_API_ROOT, demoSitePath, isDemo, type DemoPage, type DemoSite } from "./demo";
+
 export type Status =
   | "captured"
   | "extracted"
@@ -246,7 +248,14 @@ export const baseUrl = (
   import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 ).replace(/\/$/, "");
 const enc = encodeURIComponent;
-export const apiUrl = (path: string) => `${baseUrl}/api${path}`;
+/** Live tracker: `<base>/api/...`; the demo under /demo: its own API under /demo-api (see lib/demo.ts). */
+const prefix = apiPrefix(isDemo, baseUrl, import.meta.env.VITE_DEMO_API_URL ?? DEMO_API_ROOT);
+export const apiUrl = (path: string) => `${prefix}${path}`;
+/** Where a policy's own address opens: in the demo, a fictional app's page on the demo website. */
+export const sourceHref = (sourceUrl: string) => {
+  const site = isDemo ? demoSitePath(sourceUrl) : null;
+  return site ? apiUrl(site) : sourceUrl;
+};
 async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -380,4 +389,11 @@ export const api = {
       token,
     );
   },
+  /** Demo API only: the demo website's pages, the snapshot sample and the reset status. */
+  demoSite: (token: string) => request<DemoSite>("/operator/demo/site", {}, token),
+  /** Demo API only: the demo website publishes the next prepared version of one page. */
+  demoNext: (token: string, slug: string, doc: string) =>
+    request<DemoPage>(`/operator/demo/site/${enc(slug)}/${enc(doc)}/next`, post(), token),
+  /** Demo API only: rebuild the seed world in the background (poll demoSite for the result). */
+  demoReset: (token: string) => request<{ reset: DemoSite["reset"] }>("/operator/demo/reset", post(), token),
 };

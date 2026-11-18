@@ -1,8 +1,8 @@
 # ClauseTrail HTTP API
 
 Base URL: the FastAPI backend (`uvicorn clausetrail.api.app:app`, default `http://localhost:8000`).
-Interactive OpenAPI docs are served at `/docs`. Example responses captured from the demo data
-(`backend/scripts/seed_demo.py`) are in [`api-examples/`](api-examples/).
+Interactive OpenAPI docs are served at `/docs`. Example responses captured from the test seed
+(`backend/tests/seed.py`) are in [`api-examples/`](api-examples/).
 
 All times are ISO-8601 UTC (`...Z`). Hashes are lower-case hex SHA-256 without `0x`; transaction
 hashes are `0x`-prefixed.
@@ -90,6 +90,22 @@ Send `Authorization: Bearer <token>` (create one with `clausetrail create-operat
 | POST | `/api/operator/services/{slug}/snapshot` | multipart `source_url` + `file`: manual snapshot when a site blocks the crawler |
 
 Errors use FastAPI's `{"detail": "..."}` body; state conflicts return 409.
+
+## Demo endpoints (`DEMO_MODE=true` only)
+
+The API process of the [demo with fictional apps](demo.md) (`scripts/demo_api.py`) adds these; any
+other API process answers 404 for them. The web app reaches the demo API under `/demo-api/*`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/demo-site/{host}/{path}` | the demo website: a fictional app's page (e.g. `quickbite.example/privacy`) at its current step; `robots.txt` per host; `?download=1` serves the page as a snapshot file |
+| GET | `/api/operator/demo/site` | `pages[]` (`slug`, `appName`, `doc`, `docName`, `url`, `sitePath`, `blockedByRobots`, `step`, `steps`, `label`, `description`, `next {step,label,description}`), `snapshotSample`, `reset {running, startedAt, endedAt, error, versions}`, `contractAddress` |
+| POST | `/api/operator/demo/site/{slug}/{doc}/next` | the website publishes its next prepared version of that page (409 when none is prepared) |
+| POST | `/api/operator/demo/reset` | 202; rebuilds the seed world (database, graph, website steps) in the background through the real pipeline, reusing the anchors already on chain (no new transactions) |
+
+In demo mode the API also anchors right after a publish, an auto-published re-crawl or snapshot, and a
+retry (the live tracker leaves this to the worker), and `LLM_PROVIDER=demo` selects the demo replay
+model (`clausetrail-demo-replay`).
 
 ## Identifiers (content negotiation)
 

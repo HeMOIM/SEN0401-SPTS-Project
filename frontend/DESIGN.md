@@ -340,6 +340,10 @@ no native browser rendering is visible.
 - `notice` - the one honest blocking state of the ask bar (one published version, nothing to
   compare yet): band background, 4px ink bar at the left, 15/22 ink text, directly above the
   question field; Ask is disabled with the notice as its reason.
+- Demo notice - under /demo only (the demo with fictional apps): a slim band strip on top of the top
+  bar, the notice's 4px ink bar and 15/22 ink text ("Demo with fictional apps. Not real companies'
+  terms.") and a "Go to the live tracker" link. The demo's Review starts with a "Demo website"
+  section in the queue's row style.
 - Disclosure - "Show report" rows with a drawn chevron that rotates 90 degrees.
 - Progress - 2px ink line under the ask bar; review progress = two segments (decided / pending).
 - Skeleton - dashed placeholder rows in the trail and grey bars for text while loading.

@@ -1,0 +1,145 @@
+/*
+ * Demo with fictional apps (pages under /demo). The notice is the one honest label of the demo: a
+ * slim band strip on top of the top bar, 15/22 ink text, the way back to the live tracker beside it.
+ * The demo panel on Review reuses the queue's rows (hairlines, no cards).
+ */
+
+/* ---------------------------------------------------------------- notice */
+
+.demo-notice {
+  background: var(--band);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.demo-notice-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-md);
+  min-height: 36px;
+  padding-block: var(--space-xs);
+  font: var(--type-notice);
+  color: var(--ink);
+}
+
+/* The notice's 4px ink bar sits on the content's left line. */
+.demo-notice-inner p {
+  padding-left: 12px;
+  box-shadow: inset 4px 0 0 var(--ink);
+}
+
+.demo-notice-inner a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- live Home: the way into the demo */
+
+.home-demo {
+  margin-top: var(--space-xl);
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.home-demo a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- Review: sign-in and panel */
+
+.demo-mono {
+  font: var(--type-data);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.demo-signin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  max-width: 640px;
+  margin-top: var(--space-lg);
+  padding: var(--padding-notice);
+  background: var(--band);
+  box-shadow: inset 4px 0 0 var(--ink);
+  font: var(--type-notice);
+}
+
+.demo-signin p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 1 1 auto;
+}
+
+.demo-lede {
+  max-width: 72ch;
+}
+
+.demo-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-lg);
+}
+
+.demo-page-text {
+  min-width: 0;
+}
+
+.demo-page-actions {
+  margin-top: 0;
+}
+
+.demo-page-error {
+  grid-column: 1 / -1;
+}
+
+.demo-site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 24px;
+  color: var(--ink);
+}
+
+.demo-next {
+  max-width: 72ch;
+}
+
+.demo-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.demo-tools {
+  margin-top: var(--space-xl);
+}
+
+@media (max-width: 720px) {
+  .demo-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo-page-actions {
+    margin-top: var(--space-md);
+  }
+  /* the long button label wraps inside the column instead of running past the screen edge */
+  .demo-page-actions .ui-button,
+  .demo-tools .ui-button {
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    white-space: normal;
+    text-align: center;
+  }
+  .demo-signin .ui-button {
+    width: 100%;
+  }
+}

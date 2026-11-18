@@ -21,7 +21,7 @@ advice.
 | `frontend/` | React web app: home, service timeline + Q&A + compare/export, answer view, verify page, review page |
 | `eval/` | labelled evaluation set (175 clauses / 7 policies), macro-F1 script, answer review, task-test material |
 | `services_agreed.csv` | the 10 services agreed with the customer (capture is limited to these and their own domains) |
-| `docs/` | [API reference](docs/api.md), [ontology requirements (LOT)](docs/ontology/ORSD.md) |
+| `docs/` | [API reference](docs/api.md), [ontology requirements (LOT)](docs/ontology/ORSD.md), [demo with fictional apps](docs/demo.md) |
 
 ## Architecture
 
@@ -78,12 +78,18 @@ cd contracts && npm ci && npx hardhat test && npm run gas
 cd frontend && npm ci && npm run dev       # http://localhost:5173 (VITE_API_URL=http://localhost:8000)
 ```
 
-Demo data without an LLM key (fictional ChatterBox / QuickBite / Streamly, anchored on a local chain):
+## Demo
+
+A demo with four **fictional** apps shows every step of the pipeline on demand (a policy page changes →
+Re-crawl → clauses → SHACL → review → publish → change records → anchor on Sepolia → Ask → Verify),
+including SHACL rejection, anchor pending + retry, robots.txt + snapshot upload and the footer-date
+case. It runs under `/demo` on the same site with its own API, database and PolicyAnchor
+([`0xAAc7…05d8`](https://sepolia.etherscan.io/address/0xAAc7d80eFCDF0563bE32b4f123373AAC15CB05d8#code));
+the live data is never touched. Presenter script, case list and how to run it: [docs/demo.md](docs/demo.md).
 
 ```bash
-cd contracts && npx hardhat node &                       # local chain
-cd backend && python scripts/seed_demo.py --hardhat http://127.0.0.1:8545
-# then start uvicorn with the environment the script prints; operator token: ct_demo_operator_token
+cd backend && .venv/bin/python scripts/seed_demo.py --chain sepolia && .venv/bin/python scripts/demo_api.py --port 8001
+# operator token for the demo: ct_demo_operator_token
 ```
 
 ## Smart contract

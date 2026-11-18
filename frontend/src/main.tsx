@@ -14,8 +14,10 @@ import "./styles/answer.css";
 import "./styles/home.css";
 import "./styles/verify.css";
 import "./styles/review.css";
+import "./styles/demo.css";
 import "./styles/motion.css";
 import { api, type ServiceSummary } from "./lib/api";
+import { DEMO_NOTICE, isDemo, routerBasename } from "./lib/demo";
 import { isSlashShortcut } from "./lib/keyboard";
 import { useLoad, useTitle } from "./components/ui/load";
 import { ErrorLine } from "./components/ui/Marks";
@@ -130,6 +132,15 @@ function App() {
         Skip to content
       </a>
       <header className="topbar">
+        {isDemo && (
+          // The demo says what it is on every page, and the way back to the real data.
+          <div className="demo-notice" role="note">
+            <div className="frame demo-notice-inner">
+              <p>{DEMO_NOTICE}</p>
+              <a href="/">Go to the live tracker</a>
+            </div>
+          </div>
+        )}
         <div className="frame topbar-inner">
           <MotionLink to="/" direction="back" className="topbar-wordmark" translate="no">
             ClauseTrail
@@ -203,7 +214,7 @@ crossFadeHistory();
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <I18nProvider locale="en-GB">
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter basename={routerBasename(isDemo)} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <App />
       </BrowserRouter>
     </I18nProvider>

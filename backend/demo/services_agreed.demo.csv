@@ -1,0 +1,5 @@
+service_id,slug,name,category,allowed_domains,policy_urls
+201,chatterbox,ChatterBox,Messaging,chatterbox.example,https://chatterbox.example/privacy https://chatterbox.example/terms
+202,quickbite,QuickBite,Food delivery,quickbite.example,https://quickbite.example/privacy https://quickbite.example/terms
+203,streamly,Streamly,Video,streamly.example,https://streamly.example/privacy https://streamly.example/terms
+204,fittrack,FitTrack,Fitness and health,fittrack.example,https://fittrack.example/privacy https://fittrack.example/terms

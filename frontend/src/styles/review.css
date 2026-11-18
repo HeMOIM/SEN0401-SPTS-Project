@@ -89,6 +89,7 @@
 
 .rvw-text {
   margin-top: var(--space-sm);
+  overflow-wrap: anywhere; /* a SHACL reason quotes long IRIs; they wrap instead of widening a phone screen */
 }
 
 .rvw-empty {

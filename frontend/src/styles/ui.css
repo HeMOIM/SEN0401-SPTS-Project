@@ -1462,6 +1462,3 @@ a.ui-button--quiet:hover {
   gap: var(--space-sm);
   margin-top: var(--space-xs);
 }
-
-/* Review: a decision moves the boundary between the two segments (none under reduced motion). */
-.ui-two-seg-decided,

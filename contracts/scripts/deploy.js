@@ -1,4 +1,5 @@
-// Deploys PolicyAnchor and writes deployments/<network>.json.
+// Deploys PolicyAnchor and writes deployments/<network>.json (or deployments/<DEPLOYMENT_NAME>.json,
+// e.g. DEPLOYMENT_NAME=sepolia-demo for the separate contract of the demo with fictional apps).
 // Needs ANCHOR_ADDRESS (the registered anchoring key) in the environment.
 const fs = require("fs");
 const path = require("path");
@@ -37,7 +38,8 @@ async function main() {
   };
   const outDir = path.join(__dirname, "..", "deployments");
   fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, `${network.name}.json`), JSON.stringify(record, null, 2) + "\n");
+  const name = process.env.DEPLOYMENT_NAME || network.name;
+  fs.writeFileSync(path.join(outDir, `${name}.json`), JSON.stringify(record, null, 2) + "\n");
   console.log(`PolicyAnchor ${address}`);
 
   if (network.name === "sepolia") {

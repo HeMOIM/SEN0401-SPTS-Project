@@ -6,6 +6,7 @@ import { errorMessage, formatDate, plural } from "../lib/helpers";
 import { homeApp, matchApps, sortApps, type HomeApp } from "../lib/home";
 import { alignRow, changeCounts, changeInfo, countWords, docLength, topConcepts } from "../lib/trail";
 import { moveIndex } from "../lib/keyboard";
+import { isDemo } from "../lib/demo";
 import { Strip } from "../components/trail/Trail";
 import { isLoaded, type Loaded } from "../components/trail/data";
 import { TextField } from "../components/ui/TextField";
@@ -309,6 +310,12 @@ export default function Home() {
             Clear the search
           </Button>
         </div>
+      )}
+      {!isDemo && (
+        // A plain link: the demo is its own app under /demo (another router base and API).
+        <p className="home-demo">
+          See how it works with fictional apps: <a href="/demo/">Open the demo</a>
+        </p>
       )}
     </div>
   );

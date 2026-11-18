@@ -39,6 +39,11 @@ def create_app() -> FastAPI:
     app.include_router(public.router)
     app.include_router(operator.router)
     app.include_router(ids.router)
+    if settings.demo_mode:  # the demo API process only; elsewhere these paths are 404
+        from ..demo.api import operator_router as demo_operator, site_router as demo_site
+
+        app.include_router(demo_operator)
+        app.include_router(demo_site)
     return app
 
 

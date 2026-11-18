@@ -125,14 +125,27 @@ def correct(clause_id: int, body: CorrectRequest, op: Operator = Depends(require
     return _clause_dict(_guard(correct_clause, session, _clause_or_404(session, clause_id), body.concepts, op))
 
 
+def _anchor_soon(background: BackgroundTasks, session: Session) -> None:
+    """Demo API only: anchor right after publishing (the live tracker leaves it to the worker)."""
+    from ..config import get_settings
+
+    if get_settings().demo_mode:
+        from ..demo.world import anchor_now
+
+        session.commit()  # the background job reads the version from its own session
+        background.add_task(anchor_now)
+
+
 @router.post("/versions/{version_id}/publish")
 def publish_version(
     version_id: int,
+    background: BackgroundTasks,
     op: Operator = Depends(require_operator),
     session: Session = Depends(db_session),
     store: GraphStore = Depends(graph_store),
 ) -> dict:
     v = _guard(approve_publication, session, _version_or_404(session, version_id), op, store)
+    _anchor_soon(background, session)
     return _version_dict(session, v)
 
 
@@ -147,11 +160,12 @@ def reject_version_route(version_id: int, body: RejectRequest, op: Operator = De
 
 
 @router.post("/versions/{version_id}/retry-anchor")
-def retry_anchor_route(version_id: int, op: Operator = Depends(require_operator), session: Session = Depends(db_session)) -> dict:
+def retry_anchor_route(version_id: int, background: BackgroundTasks, op: Operator = Depends(require_operator), session: Session = Depends(db_session)) -> dict:
     v = _version_or_404(session, version_id)
     if v.state != VersionState.ANCHOR_PENDING:
         raise HTTPException(status.HTTP_409_CONFLICT, f"version is {v.status}, not anchor pending")
     retry_anchor(session, v)
+    _anchor_soon(background, session)
     return _version_dict(session, v)
 
 
@@ -244,6 +258,10 @@ def _process() -> None:
         return
     with session_scope() as session:
         process_pending(session, llm, get_store())
+    if get_settings().demo_mode:  # the demo API anchors what was auto-published at once
+        from ..demo.world import anchor_now
+
+        anchor_now()
 
 
 @router.post("/services/{slug}/crawl", status_code=status.HTTP_202_ACCEPTED)
