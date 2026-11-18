@@ -209,3 +209,19 @@ def test_recrawl_reports_what_happened(client, operator_token, monkeypatch):
     tracked = {s["slug"]: s for s in client.get("/api/operator/services", headers=auth(operator_token)).json()["tracked"]}
     assert tracked["streamly"]["lastCrawl"]["id"] == again["id"]
     assert client.get("/api/operator/crawl-runs/99999", headers=auth(operator_token)).status_code == 404
+
+
+def test_paused_pipeline_leaves_new_versions_captured(client, operator_token, monkeypatch):
+    from clausetrail.api import operator as op_api
+    from clausetrail.config import get_settings
+
+    calls = []
+    monkeypatch.setattr(op_api, "process_pending", lambda *a, **k: calls.append(1) or [])
+    monkeypatch.setenv("PIPELINE_PAUSED", "true")
+    get_settings.cache_clear()
+    try:
+        op_api._process()
+        assert calls == []
+    finally:
+        monkeypatch.delenv("PIPELINE_PAUSED")
+        get_settings.cache_clear()

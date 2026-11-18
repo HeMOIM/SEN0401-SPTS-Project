@@ -39,6 +39,9 @@ def _chain():
 def run_pipeline() -> None:
     from .pipeline.process import process_pending
 
+    if get_settings().pipeline_paused:
+        log.info("pipeline paused (PIPELINE_PAUSED); captured versions wait")
+        return
     llm = _llm()
     if llm is None:
         log.warning("LLM_API_KEY is not set; captured versions wait for extraction")

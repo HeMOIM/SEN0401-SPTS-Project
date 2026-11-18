@@ -235,6 +235,9 @@ def _process() -> None:
     from ..config import get_settings
     from .deps import llm_dep as _llm
 
+    if get_settings().pipeline_paused:
+        log.info("pipeline paused; the new version waits in 'captured'")
+        return
     llm = _llm(get_settings())
     if llm is None:
         log.warning("LLM is not configured; new versions wait in 'captured'")
@@ -255,6 +258,10 @@ def trigger_crawl(slug: str, background: BackgroundTasks, op: Operator = Depends
 
 def _waiting_reason(session: Session, v: PolicyVersion) -> str:
     """Why a captured version has not been processed yet, from its latest extraction attempt."""
+    from ..config import get_settings
+
+    if get_settings().pipeline_paused:
+        return "the AI step is paused by the operator (PIPELINE_PAUSED)"
     last = session.scalar(select(ExtractionRun).where(ExtractionRun.version_id == v.id).order_by(ExtractionRun.id.desc()).limit(1))
     if last is None:
         return ""

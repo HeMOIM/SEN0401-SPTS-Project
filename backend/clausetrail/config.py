@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     llm_fallback_api_key: str = ""
     llm_fallback_model: str = ""
     llm_fallback_stages: str = "segment"  # comma-separated pipeline stages that may use the fallback model
+    pipeline_paused: bool = False  # operator switch: captured versions wait, nothing calls the LLM
     # e.g. "low" for reasoning models such as gpt-oss on Groq; empty = not sent
     llm_reasoning_effort: str = ""
     confidence_threshold: float = 0.75
