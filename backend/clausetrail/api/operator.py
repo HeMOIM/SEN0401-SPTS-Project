@@ -16,7 +16,7 @@ from ..crawler.fetch import Fetcher
 from ..db import session_scope
 from ..graph.ontology import get_ontology
 from ..graph.store import GraphStore, get_store
-from ..models import iso, Clause, ExtractionRun, Operator, PolicyVersion, Service, VersionState
+from ..models import iso, utcnow, Clause, CrawlRun, ExtractionRun, Operator, PolicyVersion, Service, VersionState
 from ..pipeline.process import (
     PipelineError,
     approve_clause,
@@ -157,13 +157,21 @@ def retry_anchor_route(version_id: int, op: Operator = Depends(require_operator)
 
 # -------------------------------------------------------------- services
 
+def _last_crawl(session: Session, service_id: int) -> dict | None:
+    run = session.scalar(select(CrawlRun).where(CrawlRun.service_id == service_id).order_by(CrawlRun.id.desc()).limit(1))
+    return crawl_run_dict(session, run) if run is not None else None
+
+
 @router.get("/services")
 def list_services(op: Operator = Depends(require_operator), session: Session = Depends(db_session), settings: Settings = Depends(settings_dep)) -> dict:
     tracked = {s.slug: s for s in session.scalars(select(Service))}
     agreed = load_agreed(settings.agreed_services_csv)
     return {
         "tracked": [
-            {"slug": s.slug, "name": s.name, "category": s.category, "policyUrls": s.policy_urls, "active": s.active, "serviceId": s.id}
+            {
+                "slug": s.slug, "name": s.name, "category": s.category, "policyUrls": s.policy_urls, "active": s.active, "serviceId": s.id,
+                "lastCrawl": _last_crawl(session, s.id),
+            }
             for s in sorted(tracked.values(), key=lambda s: s.name)
         ],
         "agreed": [
@@ -194,17 +202,28 @@ def remove_service_route(slug: str, op: Operator = Depends(require_operator), se
     return {"slug": s.slug, "active": s.active}
 
 
-def _crawl_and_process(slug: str) -> None:
+def _crawl_and_process(slug: str, run_id: int | None = None) -> None:
     """Background job: fetch now, then run the clause pipeline on whatever changed."""
     try:
         with session_scope() as session:
             service = session.scalar(select(Service).where(Service.slug == slug))
             if service is None:
                 return
-            crawl_service(session, service, Fetcher(), trigger="manual")
+            run = session.get(CrawlRun, run_id) if run_id is not None else None
+            crawl_service(session, service, Fetcher(), trigger="manual", run=run)
+    except Exception as exc:  # pragma: no cover - background
+        log.exception("manual re-crawl of %s failed", slug)
+        if run_id is not None:
+            with session_scope() as session:
+                run = session.get(CrawlRun, run_id)
+                if run is not None:
+                    run.outcome, run.ended_at = "failed", utcnow()
+                    run.log = (run.log or "") + f"the crawl stopped with an error: {exc}\n"
+        return
+    try:
         _process()
     except Exception:  # pragma: no cover - background
-        log.exception("manual re-crawl of %s failed", slug)
+        log.exception("processing after the re-crawl of %s failed", slug)
 
 
 def _process() -> None:
@@ -222,8 +241,65 @@ def _process() -> None:
 @router.post("/services/{slug}/crawl", status_code=status.HTTP_202_ACCEPTED)
 def trigger_crawl(slug: str, background: BackgroundTasks, op: Operator = Depends(require_operator), session: Session = Depends(db_session)) -> dict:
     service = service_or_404(session, slug, active_only=True)
-    background.add_task(_crawl_and_process, service.slug)
-    return {"queued": True, "service": service.slug}
+    run = CrawlRun(service_id=service.id, trigger="manual", started_at=utcnow(), outcome="queued", log=f"queued by {op.name}\n")
+    session.add(run)
+    session.commit()  # the background job picks the run up from its own session
+    background.add_task(_crawl_and_process, service.slug, run.id)
+    return {"queued": True, "service": service.slug, "run": crawl_run_dict(session, run)}
+
+
+def _waiting_reason(session: Session, v: PolicyVersion) -> str:
+    """Why a captured version has not been processed yet, from its latest extraction attempt."""
+    last = session.scalar(select(ExtractionRun).where(ExtractionRun.version_id == v.id).order_by(ExtractionRun.id.desc()).limit(1))
+    if last is None:
+        return ""
+    if last.outcome == "error":
+        return last.report.removeprefix("LLM call failed: ")[:400]
+    if last.outcome == "invalid":
+        return f"attempt {last.attempt} failed the SHACL check; it is tried once more"
+    return ""
+
+
+def crawl_run_dict(session: Session, run: CrawlRun) -> dict:
+    service = session.get(Service, run.service_id)
+    versions = session.scalars(select(PolicyVersion).where(PolicyVersion.crawl_run_id == run.id).order_by(PolicyVersion.version_no)).all()
+    return {
+        "id": run.id,
+        "service": service.slug if service else None,
+        "serviceName": service.name if service else None,
+        "trigger": run.trigger,
+        "outcome": run.outcome,
+        "startedAt": iso(run.started_at),
+        "endedAt": iso(run.ended_at) if run.ended_at else None,
+        "lines": [line for line in (run.log or "").splitlines() if line.strip()],
+        "newVersions": [
+            {
+                "versionId": v.id,
+                "versionNo": v.version_no,
+                "sourceUrl": v.source_url,
+                "docHash": v.doc_hash,
+                "status": v.status,
+                "waitingReason": _waiting_reason(session, v) if v.status in (VersionState.CAPTURED.value, VersionState.INVALID.value) else "",
+            }
+            for v in versions
+        ],
+    }
+
+
+@router.get("/crawl-runs")
+def list_crawl_runs(service: str | None = None, limit: int = 10, op: Operator = Depends(require_operator), session: Session = Depends(db_session)) -> list[dict]:
+    q = select(CrawlRun).order_by(CrawlRun.id.desc()).limit(max(1, min(limit, 50)))
+    if service:
+        q = q.where(CrawlRun.service_id == service_or_404(session, service).id)
+    return [crawl_run_dict(session, r) for r in session.scalars(q)]
+
+
+@router.get("/crawl-runs/{run_id}")
+def get_crawl_run(run_id: int, op: Operator = Depends(require_operator), session: Session = Depends(db_session)) -> dict:
+    run = session.get(CrawlRun, run_id)
+    if run is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no such crawl run")
+    return crawl_run_dict(session, run)
 
 
 @router.post("/services/{slug}/snapshot", status_code=status.HTTP_201_CREATED)

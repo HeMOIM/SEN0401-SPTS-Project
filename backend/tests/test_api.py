@@ -166,3 +166,46 @@ def test_review_flow_over_http(client, operator_token):
     r = client.post(f"/api/operator/versions/{version_id}/publish", headers=auth(operator_token))
     assert r.status_code == 200 and r.json()["status"] == "published"
     assert client.get("/api/services/streamly").json()["timeline"][0]["status"] == "published"
+
+
+def test_recrawl_reports_what_happened(client, operator_token, monkeypatch):
+    """A manual re-crawl is a run the operator can follow: queued, then what each URL gave."""
+    import httpx
+
+    from clausetrail.api import operator as op_api
+    from clausetrail.config import get_settings
+    from clausetrail.crawler.fetch import Fetcher
+    from seed import fillers
+
+    html = "<main><h1>Streamly privacy</h1>" + "".join(f"<p>{line}</p>" for line in fillers(6)) + "</main>"
+
+    def handler(request):
+        if request.url.path.endswith("/terms"):
+            return httpx.Response(404, text="gone")
+        return httpx.Response(200, text=html)
+
+    def fake_fetcher():
+        settings = get_settings().model_copy(update={"crawl_min_delay_s": 0.0, "crawl_respect_robots": False, "headless_fallback": False})
+        return Fetcher(settings=settings, client=httpx.Client(transport=httpx.MockTransport(handler)), sleep=lambda s: None, headless=None)
+
+    monkeypatch.setattr(op_api, "Fetcher", fake_fetcher)
+    client.post("/api/operator/services", json={"service": "streamly"}, headers=auth(operator_token))
+    r = client.post("/api/operator/services/streamly/crawl", headers=auth(operator_token))
+    assert r.status_code == 202
+    queued = r.json()["run"]
+    assert queued["outcome"] == "queued" and queued["lines"] == ["queued by Club operator"]
+
+    run = client.get(f"/api/operator/crawl-runs/{queued['id']}", headers=auth(operator_token)).json()
+    assert run["outcome"] in ("ok", "partial") and run["endedAt"]
+    assert any("new version v1" in line and "words" in line for line in run["lines"])
+    assert len(run["newVersions"]) == 1 and run["newVersions"][0]["versionNo"] == 1 and run["newVersions"][0]["status"]
+
+    again = client.post("/api/operator/services/streamly/crawl", headers=auth(operator_token)).json()["run"]
+    run2 = client.get(f"/api/operator/crawl-runs/{again['id']}", headers=auth(operator_token)).json()
+    assert any("unchanged" in line for line in run2["lines"]) and run2["newVersions"] == []
+
+    history = client.get("/api/operator/crawl-runs", params={"service": "streamly"}, headers=auth(operator_token)).json()
+    assert [h["id"] for h in history][:2] == [again["id"], queued["id"]]
+    tracked = {s["slug"]: s for s in client.get("/api/operator/services", headers=auth(operator_token)).json()["tracked"]}
+    assert tracked["streamly"]["lastCrawl"]["id"] == again["id"]
+    assert client.get("/api/operator/crawl-runs/99999", headers=auth(operator_token)).status_code == 404

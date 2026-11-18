@@ -84,7 +84,9 @@ Send `Authorization: Bearer <token>` (create one with `clausetrail create-operat
 | GET | `/api/operator/services` | `tracked[]` and the `agreed[]` list from `services_agreed.csv` |
 | POST | `/api/operator/services` | body `{"service": "quickbite", "policyUrls": [...]?}`; 400 with a message if the service is not on the agreed list or a URL is not on its own domain |
 | DELETE | `/api/operator/services/{slug}` | stop tracking (retire) a service |
-| POST | `/api/operator/services/{slug}/crawl` | re-crawl now (202; runs in the background, then the clause pipeline) |
+| POST | `/api/operator/services/{slug}/crawl` | re-crawl now (202 with the queued `run`; runs in the background, then the clause pipeline) |
+| GET | `/api/operator/crawl-runs?service=&limit=10` | recent crawl runs, newest first: `{id, service, trigger, outcome (queued/running/ok/partial/failed), startedAt, endedAt, lines[], newVersions[{versionNo, status, waitingReason}]}` |
+| GET | `/api/operator/crawl-runs/{id}` | one crawl run (poll it after a re-crawl); `/api/operator/services` also gives each app's `lastCrawl` |
 | POST | `/api/operator/services/{slug}/snapshot` | multipart `source_url` + `file`: manual snapshot when a site blocks the crawler |
 
 Errors use FastAPI's `{"detail": "..."}` body; state conflicts return 409.

@@ -78,9 +78,14 @@ def _log(run: CrawlRun, message: str) -> None:
     run.log = (run.log + message + "\n") if run.log else message + "\n"
 
 
-def crawl_service(session: Session, service: Service, fetcher: Fetcher, trigger: str = "scheduled") -> CrawlOutcome:
-    run = CrawlRun(service_id=service.id, trigger=trigger, started_at=utcnow())
-    session.add(run)
+def crawl_service(session: Session, service: Service, fetcher: Fetcher, trigger: str = "scheduled", run: CrawlRun | None = None) -> CrawlOutcome:
+    """Fetch every policy URL of the service once; ``run`` is a run row created earlier (a queued manual re-crawl)."""
+    if run is None:
+        run = CrawlRun(service_id=service.id, trigger=trigger, started_at=utcnow())
+        session.add(run)
+    else:
+        run.started_at = utcnow()
+    run.outcome = "running"
     session.flush()
     outcome = CrawlOutcome(run=run)
 
@@ -106,11 +111,12 @@ def crawl_service(session: Session, service: Service, fetcher: Fetcher, trigger:
             outcome.skipped.append(url)
             continue
         version = save_if_new(session, service, url, text, run, reprocess_rejected=(trigger == "manual"))
+        how = "browser" if result.rendered_with == "headless" else "http"
         if version is None:
-            _log(run, f"{url}: unchanged")
+            _log(run, f"{url}: unchanged ({len(text.split())} words, fetched over {how})")
             outcome.unchanged.append(url)
         else:
-            _log(run, f"{url}: new version v{version.version_no} ({version.doc_hash[:12]})")
+            _log(run, f"{url}: new version v{version.version_no} ({version.doc_hash[:12]}, {len(text.split())} words, fetched over {how})")
             outcome.new_versions.append(version)
 
     run.ended_at = utcnow()
