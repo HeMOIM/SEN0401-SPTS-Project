@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conceptWords, numberQuotes, oneVersionNotice, singlePublished, singlePublishedWords } from "./answer";
+import { conceptWords, madeBy, numberQuotes, oneVersionNotice, singlePublished, singlePublishedWords } from "./answer";
 import type { Change, Clause } from "./api";
 
 const clause = (versionNo: number, position: number): Clause => ({
@@ -46,6 +46,26 @@ describe("answer quotes", () => {
     expect(marks.get("v5-c42")).toEqual([2]);
     expect(marks.get("v7-c42")).toEqual([2]);
     expect(marks.get("v5-c12")).toEqual([3]);
+  });
+
+  it("cites each change by the version that made it, across a range of versions", () => {
+    const url = "https://chatterbox.example/privacy";
+    const other = "https://chatterbox.example/terms";
+    const read = [
+      { versionNo: 3, capturedAt: "2025-11-09T03:00:00Z", sourceUrl: url },
+      { versionNo: 4, capturedAt: "2025-12-01T03:00:00Z", sourceUrl: other },
+      { versionNo: 5, capturedAt: "2026-02-02T03:00:00Z", sourceUrl: url },
+      { versionNo: 6, capturedAt: "2026-02-10T03:00:00Z", sourceUrl: other },
+      { versionNo: 7, capturedAt: "2026-03-12T03:00:00Z", sourceUrl: url },
+    ];
+    // retention 30 -> 90 days in v5, 90 -> 180 days in v7: each is its own version's change
+    expect(madeBy(change("modified", clause(3, 9), clause(5, 9)), read)).toBe(5);
+    expect(madeBy(change("modified", clause(5, 9), clause(7, 9)), read)).toBe(7);
+    expect(madeBy(change("added", null, clause(7, 41)), read)).toBe(7);
+    // a removal is made by the next version read of the same document (v4 is another document)
+    expect(madeBy(change("removed", clause(3, 12), null), read)).toBe(5);
+    expect(madeBy(change("removed", clause(7, 12), null), read)).toBeUndefined();
+    expect(madeBy(change("removed", clause(9, 12), null), read)).toBeUndefined();
   });
 
   it("names the matched concepts in words", () => {

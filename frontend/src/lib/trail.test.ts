@@ -303,7 +303,9 @@ describe("since range", () => {
       version(8, "2026-03-20T00:00:00Z", other),
       version(9, "2026-03-21T00:00:00Z", url, "in_review"),
     ];
-    expect(versionsRead(all, null)).toBe(2);
+    // Any time: the whole published history of the document (v1, v3, v5, v7)
+    expect(versionsRead(all, null)).toBe(4);
+    expect([...sinceRange(versions, null).inRange].sort()).toEqual([1, 3, 5, 7]);
     expect(versionsRead(all, "2026-02-02")).toBe(2);
     // the same number the since caption gives: 3 of 4 published versions in range
     expect(versionsRead(all, "2025-12-24")).toBe(sinceRange(versions, "2025-12-24").inRange.size);
@@ -311,9 +313,10 @@ describe("since range", () => {
     expect(versionsRead([version(8, "2026-03-20T00:00:00Z", other)], null)).toBe(0);
     const both = [...all, version(10, "2026-03-25T00:00:00Z", other)];
     expect(readByDocument(both, null)).toEqual([
-      { sourceUrl: url, count: 2 },
+      { sourceUrl: url, count: 4 },
       { sourceUrl: other, count: 2 },
     ]);
+    expect(versionsRead(both, null)).toBe(6);
   });
 });
 

@@ -1,8 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { api, type Config, type Timeline } from "../lib/api";
-import { documentName, errorMessage, firstDifference, formatDate, hashesEqual, plural, published, sha256 } from "../lib/helpers";
-import { blockTimeWords, chainName, hashGroups, sameGroups, shortHex } from "../lib/verify";
+import { api, apiUrl, type Config, type Timeline } from "../lib/api";
+import { documentName, errorMessage, formatDate, hashesEqual, plural, published, sha256 } from "../lib/helpers";
+import {
+  anchorNote,
+  blockTimeWords,
+  chainName,
+  explorerUrl,
+  hashGroups,
+  isLocalChain,
+  sameGroups,
+  shortHex,
+  versionOptionLabel,
+} from "../lib/verify";
 import { alignRow, changeInfo, docLength } from "../lib/trail";
 import { Strip } from "../components/trail/Trail";
 import { isLoaded, useTrailCache } from "../components/trail/data";
@@ -44,6 +54,19 @@ const SOURCES = [
 
 const verdictOf = (blockTime: bigint, computed: string, recorded: string): Verdict =>
   blockTime === 0n ? "unanchored" : hashesEqual(computed, recorded) ? "match" : "mismatch";
+
+/** The text ClauseTrail fingerprinted for a version, as a file to compare with one's own copy. */
+function TrackedCopyLink({ slug, versionNo }: { slug: string; versionNo: number }) {
+  return (
+    <a
+      className="vfy-download-link"
+      href={apiUrl(`/services/${encodeURIComponent(slug)}/versions/${versionNo}/text`)}
+      download={`${slug}-v${versionNo}.txt`}
+    >
+      Download the tracked copy (.txt)
+    </a>
+  );
+}
 
 /** The two fingerprints as 8 groups each, compared left to right (resolving in a 40ms stagger). */
 function HashLines({ outcome, chain }: { outcome: Outcome; chain: string }) {
@@ -103,8 +126,6 @@ function VerdictBlock({ outcome, onRetry, retrying }: { outcome: Outcome; onRetr
         </Button>
       </div>
     );
-  const text = outcome.source === "tracked" ? "tracked copy" : "file you uploaded";
-  const first = firstDifference(outcome.computed, outcome.recorded);
   return (
     <div className="vfy-verdict" data-kind={outcome.kind}>
       <h2 className="vfy-word" id="vfy-verdict">
@@ -129,10 +150,18 @@ function VerdictBlock({ outcome, onRetry, retrying }: { outcome: Outcome; onRetr
         </p>
       )}
       {outcome.kind === "mismatch" && (
-        <p className="vfy-verdict-line">
-          Changing one character changes the whole fingerprint. These first differ at character {first + 1} of 64, so
-          the {text} is not the text recorded for version {outcome.versionNo}.
-        </p>
+        <>
+          <p className="vfy-verdict-line">
+            The fingerprints differ. Any change to the text, even one character or a space, gives a completely
+            different fingerprint.
+          </p>
+          <p className="vfy-next">
+            <TrackedCopyLink slug={outcome.slug} versionNo={outcome.versionNo} />
+            {outcome.source === "upload" && (
+              <span className="vfy-next-why">Compare it with your file to find the difference.</span>
+            )}
+          </p>
+        </>
       )}
       {outcome.kind === "unanchored" && (
         <p className="vfy-verdict-line">
@@ -146,6 +175,11 @@ function VerdictBlock({ outcome, onRetry, retrying }: { outcome: Outcome; onRetr
 function Facts({ outcome, config }: { outcome: Outcome; config: Config }) {
   const record = compared(outcome) ? outcome : null;
   const tx = outcome.kind !== "unreachable" ? outcome.anchorTx : null;
+  // A local test chain (Hardhat) has no block explorer: no Etherscan links, the words instead.
+  const local = isLocalChain(config.chainId);
+  const contractUrl = explorerUrl(config, "address", config.contractAddress);
+  const txUrl = tx ? explorerUrl(config, "tx", tx) : null;
+  const localWords = local && <span className="vfy-local">local test chain</span>;
   const value = (hex: string | undefined, none: string) =>
     hex ? <dd className="vfy-mono">{hex.replace(/^0x/i, "")}</dd> : <dd className="vfy-none">{none}</dd>;
   return (
@@ -174,23 +208,34 @@ function Facts({ outcome, config }: { outcome: Outcome; config: Config }) {
             {shortHex(config.contractAddress)}
           </span>
           <CopyButton text={config.contractAddress} what="contract address" />
-          <a className="vfy-ext" href={`${config.etherscanBaseUrl}/address/${config.contractAddress}`} target="_blank" rel="noreferrer">
-            Etherscan
-            <ExternalArrow />
-            <span className="sr-only"> (contract, opens in a new tab)</span>
-          </a>
+          {contractUrl ? (
+            <a className="vfy-ext" href={contractUrl} target="_blank" rel="noreferrer">
+              Etherscan
+              <ExternalArrow />
+              <span className="sr-only"> (contract, opens in a new tab)</span>
+            </a>
+          ) : (
+            localWords
+          )}
         </dd>
       </div>
       {tx && (
         <div>
           <dt>Transaction</dt>
           <dd className="vfy-links">
-            <a className="vfy-ext vfy-mono" href={`${config.etherscanBaseUrl}/tx/${tx}`} target="_blank" rel="noreferrer" translate="no">
-              {shortHex(tx)}
-              <ExternalArrow />
-              <span className="sr-only"> (transaction on Etherscan, opens in a new tab)</span>
-            </a>
+            {txUrl ? (
+              <a className="vfy-ext vfy-mono" href={txUrl} target="_blank" rel="noreferrer" translate="no">
+                {shortHex(tx)}
+                <ExternalArrow />
+                <span className="sr-only"> (transaction on Etherscan, opens in a new tab)</span>
+              </a>
+            ) : (
+              <span className="vfy-mono" translate="no">
+                {shortHex(tx)}
+              </span>
+            )}
             <CopyButton text={tx} what="transaction hash" />
+            {!txUrl && localWords}
           </dd>
         </div>
       )}
@@ -292,8 +337,10 @@ export default function VerifyPage({ config }: { config?: Config }) {
   }));
   const versionOptions = versions.map((v) => ({
     id: String(v.versionNo),
-    label: `${formatDate(v.capturedAt)} (v${v.versionNo})${multiDoc ? `, ${documentName(v.sourceUrl)}` : ""}`,
+    label: versionOptionLabel(v, multiDoc ? documentName(v.sourceUrl) : undefined),
   }));
+  // Published but not on chain yet: said as soon as it is chosen, and the reason Verify is off.
+  const note = row ? anchorNote(row) : null;
   const versionReason = !slug
     ? "Choose an app first."
     : service.loading
@@ -366,6 +413,7 @@ export default function VerifyPage({ config }: { config?: Config }) {
     };
     if (!slug) return invalid("Choose an app first.", ".vfy-app .ui-select-trigger");
     if (!row) return invalid("Choose a published version of this app.", ".vfy-version .ui-select-trigger");
+    if (note) return;
     if (source === "upload" && !file)
       return invalid("Drop or choose a .txt or .html file to check, or use the tracked copy.", ".vfy-file .ui-drop-choose");
     void run();
@@ -410,6 +458,7 @@ export default function VerifyPage({ config }: { config?: Config }) {
             onChange={(value) => setParams({ service: slug, version: value }, { replace: true })}
             isDisabled={Boolean(versionReason)}
             hint={versionReason || undefined}
+            describedBy={note ? "vfy-anchor-note" : undefined}
           />
         </div>
         <ErrorLine
@@ -421,6 +470,11 @@ export default function VerifyPage({ config }: { config?: Config }) {
                 : undefined
           }
         />
+        {row && (
+          <p className="vfy-download">
+            <TrackedCopyLink slug={slug} versionNo={row.versionNo} />
+          </p>
+        )}
         <SegmentedChoice
           className="vfy-source"
           label="Text to check"
@@ -430,16 +484,25 @@ export default function VerifyPage({ config }: { config?: Config }) {
         />
         {source === "upload" && <FileDrop className="vfy-file" label="Your copy of the policy" file={file} onFile={setFile} />}
         <div className="vfy-submit">
-          <Button type="submit" variant="primary" isLoading={busy} loadingLabel="Verifying…">
+          <Button
+            type="submit"
+            variant="primary"
+            isLoading={busy}
+            loadingLabel="Verifying…"
+            disabledReason={note ?? undefined}
+            reasonId="vfy-anchor-note"
+          >
             Verify this version
           </Button>
-          <p className="vfy-submit-hint">
-            Your browser computes the fingerprint and reads the record from contract{" "}
-            <span className="vfy-mono" translate="no">
-              {config ? shortHex(config.contractAddress) : "…"}
-            </span>{" "}
-            on {chain}.
-          </p>
+          {!note && (
+            <p className="vfy-submit-hint">
+              Your browser computes the fingerprint and reads the record from contract{" "}
+              <span className="vfy-mono" translate="no">
+                {config ? shortHex(config.contractAddress) : "…"}
+              </span>{" "}
+              on {chain}.
+            </p>
+          )}
         </div>
         {busy && (
           <div className="vfy-busy">

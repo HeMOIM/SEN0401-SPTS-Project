@@ -48,7 +48,7 @@ def test_range_reports_each_change_in_the_version_that_made_it(chatterbox_servic
 
     r = retrieve(session, store, chatterbox_service, "What changed?", since=date(2026, 6, 1), today=TODAY)
     assert [(p.old.version_no, p.new.version_no) for p in r.pairs] == [(4, 5), (5, 6), (6, 7)]
-    modified = sorted({i.new.clause_id.split("-")[0] for i in r.items if i.change_type == "modified" and "messages for" in i.new.text})
+    modified = sorted({i.new.clause_id.split("-")[0] for i in r.items if i.change_type == "modified" and i.new and "messages for" in i.new.text})
     assert modified == ["v5", "v7"]
 
     no_date = retrieve(session, store, chatterbox_service, "What changed?", today=TODAY)

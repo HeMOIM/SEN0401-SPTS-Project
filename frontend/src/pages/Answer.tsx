@@ -3,7 +3,8 @@ import { Link, useLocation, useParams, useSearchParams } from "react-router-dom"
 import { api, type Answer, type Change, type Service, type Version } from "../lib/api";
 import { errorMessage, formatDate, plural, published, splitCitations, versionDate } from "../lib/helpers";
 import { alignRow, countWords, docLength, readPlan, sideCounts, sideInfo, splitDocuments } from "../lib/trail";
-import { conceptWords, numberQuotes, singlePublished, singlePublishedWords } from "../lib/answer";
+import { conceptWords, madeBy, numberQuotes, singlePublished, singlePublishedWords } from "../lib/answer";
+import { changeQuestionHref } from "../lib/ask";
 import { Strip, TrailKey } from "../components/trail/Trail";
 import { isLoaded, prefersReducedMotion, proofOf, useTrailCache } from "../components/trail/data";
 import { ClauseDiff, ErrorMark, ProofMark } from "../components/ui/Marks";
@@ -85,6 +86,22 @@ export default function AnswerPage() {
   if (!readUrls.length && single?.length === 1) readUrls.push(single[0].version.sourceUrl);
   const contextDoc = readUrls.length === 1 ? documents.find((d) => d.sourceUrl === readUrls[0]) : undefined;
   const back = `/service/${encodeURIComponent(slug)}`;
+  // Back on the app page with the question and Since filled in, the caret in the question.
+  const change = question.trim() ? changeQuestionHref(slug, question.trim(), since || null, contextDoc?.key) : null;
+  // Any time reads the whole published history; a date written in the question can start it later.
+  const read = answer?.versions ?? [];
+  const readNos = new Set(read.map((v) => v.versionNo));
+  const firstRead = [...read].sort((a, b) => (a.capturedAt < b.capturedAt ? -1 : 1))[0];
+  const partial =
+    firstRead &&
+    (info.service?.timeline ?? []).some(
+      (v) => published(v.status) && readUrls.includes(v.sourceUrl) && !readNos.has(v.versionNo),
+    );
+  const scope = since
+    ? `Changes since ${formatDate(since)}`
+    : partial
+      ? `Changes since ${versionDate(firstRead.capturedAt, firstRead.versionNo)}`
+      : "Changes across the whole published history";
 
   return (
     <div className="frame ans">
@@ -93,14 +110,15 @@ export default function AnswerPage() {
           <span translate="no">{serviceName}</span>
           {contextDoc ? ` · ${contextDoc.name}` : ""}
         </Link>
+        {change && (
+          <Link className="ans-change" to={change} state={{ edit: true }}>
+            Change the question
+          </Link>
+        )}
       </p>
       <h1 className="ans-question">{question || "No question asked"}</h1>
       {!single && (
-        <p className="ans-scope">
-          {since
-            ? `Changes since ${formatDate(since)}`
-            : "Changes in the newest published version of each document"}
-        </p>
+        <p className="ans-scope">{scope}</p>
       )}
 
       {!question.trim() ? (
@@ -118,7 +136,14 @@ export default function AnswerPage() {
       ) : !answer ? (
         <AnswerSkeleton />
       ) : (
-        <AnswerBody slug={slug} answer={answer} service={info.service} versions={info.versions} since={since} />
+        <AnswerBody
+          slug={slug}
+          answer={answer}
+          service={info.service}
+          versions={info.versions}
+          since={since}
+          changeHref={change}
+        />
       )}
 
       <p className="ans-disclaimer" role="note">
@@ -154,12 +179,15 @@ function AnswerBody({
   service,
   versions,
   since,
+  changeHref,
 }: {
   slug: string;
   answer: Answer;
   service?: Service;
   versions?: Version[];
   since: string;
+  /** "Change the question": the app page with this question and Since restored. */
+  changeHref: string | null;
 }) {
   const { quotes, numberOf, marks } = useMemo(() => numberQuotes(answer), [answer]);
   const [lit, setLit] = useState<number | null>(null);
@@ -256,11 +284,18 @@ function AnswerBody({
         doc && read.length >= 2
           ? `${back}?doc=${doc.key}&from=${read[0].versionNo}&to=${read[read.length - 1].versionNo}`
           : back;
-      noneNext = (
-        <>
-          Try an earlier “since” date, or see <Link to={compare}>the full comparison on the {serviceName} page</Link>.
-        </>
-      );
+      const comparison = <Link to={compare}>the full comparison on the {serviceName} page</Link>;
+      noneNext =
+        since && changeHref ? (
+          <>
+            <Link to={changeHref} state={{ edit: true }}>
+              Change the question
+            </Link>{" "}
+            to try an earlier “since” date, or see {comparison}.
+          </>
+        ) : (
+          <>See {comparison}.</>
+        );
     } else {
       const anyPublished = (service?.timeline ?? []).some((v) => published(v.status));
       const newest = [...(versions ?? [])].sort((a, b) => (a.capturedAt < b.capturedAt ? 1 : -1))[0];
@@ -288,10 +323,15 @@ function AnswerBody({
         );
       } else if (since) {
         noneWhat = `No published version of ${serviceName}’s policies is newer than ${formatDate(since)}, so there is no change to quote.`;
-        noneNext = (
+        noneNext = changeHref ? (
           <>
-            Try an earlier “since” date. <Link to={back}>Back to {serviceName}</Link>
+            <Link to={changeHref} state={{ edit: true }}>
+              Change the question
+            </Link>{" "}
+            to try an earlier “since” date.
           </>
+        ) : (
+          <Link to={back}>Back to {serviceName}</Link>
         );
       } else {
         noneWhat = `No published version of ${serviceName}’s policies could be read for this question.`;
@@ -336,7 +376,7 @@ function AnswerBody({
                   slug={slug}
                   number={number}
                   change={change}
-                  version={versionOf((change.newClause ?? change.oldClause)?.versionNo)}
+                  version={versionOf(madeBy(change, answer.versions))}
                   lit={lit === number}
                   onLight={setLit}
                   inAnswer={quotedInFull(change)}

@@ -24,6 +24,7 @@ import {
 } from "../../lib/trail";
 import { ProofMark, type ProofState } from "../ui/Marks";
 import { TextBar } from "../ui/Overlay";
+import { InfoTip } from "../ui/InfoTip";
 import { Check, Chevron } from "../ui/icons";
 
 /** Width of an element, kept current with a ResizeObserver (0 until measured). */
@@ -759,18 +760,13 @@ export function TrailKey({
           anchored on Ethereum
         </span>
       )}
-      <TooltipTrigger delay={400} closeDelay={0}>
-        <AriaButton className="tr-key-info" aria-label="How to read these rows">
-          <span aria-hidden="true">i</span>
-        </AriaButton>
-        <AriaTooltip className="ui-tooltip ui-tooltip--prose" offset={8} placement="top">
-          {map
-            ? "Rows are the versions read, newest on top. The oldest is the starting point; tall marks changed since the row below it; numbered marks are the quoted clauses. "
-            : "Each row is one version, newest on top; each mark is where a clause starts. Tall marks show what differs between the From and To versions; other rows are dimmed and show their changes since the version before. A thin line joins a changed clause to where it was in the row below. "}
-          Version numbers count all of this app’s documents, so they can skip. Anchored means the version’s
-          fingerprint is recorded on Ethereum.
-        </AriaTooltip>
-      </TooltipTrigger>
+      <InfoTip className="tr-key-info" label="How to read these rows">
+        {map
+          ? "Rows are the versions read, newest on top. The oldest is the starting point; tall marks changed since the row below it; numbered marks are the quoted clauses. "
+          : "Each row is one version, newest on top; each mark is where a clause starts. Tall marks show what differs between the From and To versions; other rows are dimmed and show their changes since the version before. A thin line joins a changed clause to where it was in the row below. "}
+        Version numbers count all of this app’s documents, so they can skip. Anchored means the version’s
+        fingerprint is recorded on Ethereum.
+      </InfoTip>
       {sinceSlot && (
         <p className="tr-key-since" aria-live="polite">
           {since}

@@ -11,11 +11,25 @@
 
 .ans-context {
   font: var(--type-label);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-lg);
 }
 
 .ans-context a {
   display: inline-block;
   padding-block: 2px;
+}
+
+/* "Change the question": quiet, beside the way back. */
+.ans-change {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ans-change:hover {
+  color: var(--ink);
 }
 
 .ans-question {

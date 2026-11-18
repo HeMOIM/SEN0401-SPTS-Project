@@ -51,6 +51,26 @@ export function conceptWords(concepts: readonly { label: string }[]): string {
 }
 
 /**
+ * The version that made a change (the newer side of its pair), for the quote's date and proof:
+ * an added or changed clause carries it (its new clause's version); a removed clause was dropped
+ * by the next version read of the same document. Undefined when that version is not known.
+ */
+export function madeBy(
+  change: Pick<Change, "oldClause" | "newClause">,
+  read: readonly Pick<TrailVersion, "versionNo" | "capturedAt" | "sourceUrl">[],
+): number | undefined {
+  if (change.newClause) return change.newClause.versionNo;
+  const old = read.find((v) => v.versionNo === change.oldClause?.versionNo);
+  if (!old) return undefined;
+  const later = (v: Pick<TrailVersion, "versionNo" | "capturedAt">) =>
+    v.capturedAt === old.capturedAt ? v.versionNo > old.versionNo : v.capturedAt > old.capturedAt;
+  return read
+    .filter((v) => v.sourceUrl === old.sourceUrl && later(v))
+    .sort((a, b) => (a.capturedAt === b.capturedAt ? a.versionNo - b.versionNo : a.capturedAt < b.capturedAt ? -1 : 1))[0]
+    ?.versionNo;
+}
+
+/**
  * When no document of the app has two published versions yet, the documents that have one (with
  * that version); otherwise null. Answers report changes between published versions, so this is
  * the honest "no change to report yet" case rather than "no supported change found".

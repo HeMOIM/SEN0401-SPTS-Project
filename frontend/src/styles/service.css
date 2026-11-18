@@ -153,9 +153,18 @@
 }
 
 .ui-tooltip--prose {
-  max-width: 360px;
+  max-width: min(360px, calc(100vw - 24px));
   padding: var(--space-sm);
   font: var(--type-small);
+}
+
+/* The (i) help's dialog: the popover box is the visible frame, so the dialog itself draws no ring. */
+.ui-infotip-dialog {
+  outline: none;
+}
+
+.ui-infotip[data-exiting] {
+  animation: fade-in 100ms linear reverse;
 }
 
 /* ---------------------------------------------------------------- trail */
@@ -869,7 +878,14 @@
     margin-top: var(--space-sm);
   }
   .tr-key-info {
+    position: relative;
     margin-left: calc(-1 * var(--space-sm));
+  }
+  /* 44px tap target around the 24px (i) without moving the key line. */
+  .tr-key-info::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
   }
   .tr-key-since {
     flex-basis: 100%;

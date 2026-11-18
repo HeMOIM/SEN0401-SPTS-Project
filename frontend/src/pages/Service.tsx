@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, apiUrl, type Comparison, type Service, type Timeline, type Version } from "../lib/api";
 import { errorMessage, formatDate, plural, published, shortUrl, versionDate } from "../lib/helpers";
 import {
@@ -21,6 +21,7 @@ import {
   type TrailDocument,
 } from "../lib/trail";
 import { oneVersionNotice, singlePublished } from "../lib/answer";
+import { answerHref, choiceFor, sinceFor, sinceOptions as sinceOptionsOf, withAsk } from "../lib/ask";
 import { changeRows, groupByCategory, type ChangeRow } from "../lib/changes";
 import { initialPick, pickedPair, pickRole, togglePick, type PickState } from "../lib/pick";
 import { Trail, TrailKey, TrailSkeleton, type RowView } from "../components/trail/Trail";
@@ -61,8 +62,6 @@ const PROOF_SPOKEN: Record<ProofState, string> = {
   mismatch: "mismatch",
 };
 
-const day = (iso: string) => iso.slice(0, 10);
-
 /* ------------------------------------------------------------------ data */
 
 interface PageData {
@@ -98,7 +97,8 @@ export default function ServicePage() {
   const { slug = "" } = useParams();
   const page = usePageData(slug);
   const [params, setParams] = useSearchParams();
-  const [question, setQuestion] = useState("");
+  // The question asked last (?q=), so Back from the answer and "Change the question" restore it.
+  const [question, setQuestion] = useState(() => params.get("q") ?? "");
   const cache = useTrailCache(slug);
 
   const service = page.data?.service;
@@ -247,28 +247,14 @@ function DocumentView({
   const fromRow = rows.find((r) => r.versionNo === pair.from?.versionNo);
   const toRow = rows.find((r) => r.versionNo === pair.to?.versionNo);
 
-  // Since: "Any time", one option per published version except the newest, or "A date…".
-  const [sinceChoice, setSinceChoice] = useState("any");
-  const [sinceDate, setSinceDate] = useState("");
-  const sinceOptions = useMemo(
-    () => [
-      { id: "any", label: "Any time" },
-      ...publishedRows.slice(1).map((r) => ({
-        id: `v${r.versionNo}`,
-        label: versionDate(r.capturedAt, r.versionNo),
-      })),
-      { id: "date", label: "A date…" },
-    ],
-    [publishedRows],
-  );
+  // Since: "Any time", one option per published version except the newest, or "A date…"; the
+  // choice asked last comes back from ?since= (Back from the answer, "Change the question").
+  const [askedSince] = useState(() => choiceFor(params.get("since"), publishedRows));
+  const [sinceChoice, setSinceChoice] = useState(askedSince.choice);
+  const [sinceDate, setSinceDate] = useState(askedSince.date);
+  const sinceOptions = useMemo(() => sinceOptionsOf(publishedRows), [publishedRows]);
   const sinceUsable = publishedRows.length >= 2;
-  const since = !sinceUsable
-    ? null
-    : sinceChoice === "date"
-      ? sinceDate || null
-      : sinceChoice.startsWith("v")
-        ? day(rows.find((r) => `v${r.versionNo}` === sinceChoice)?.capturedAt ?? "") || null
-        : null;
+  const since = sinceUsable ? sinceFor(sinceChoice, sinceDate, publishedRows) : null;
   const range = since ? sinceRange(publishedRows, since) : null;
 
   // Fetch clauses for every published version and the comparison with its previous published version.
@@ -444,6 +430,13 @@ function DocumentView({
 
   const onPick = (versionNo: number) => writePair(togglePick(pick, versionNo, pickables));
 
+  // Asking keeps the question and Since in this page's address, so Back from the answer restores them.
+  const rememberAsk = useCallback(
+    (q: string, asked: string | null) =>
+      setParams((now) => withAsk(now, q, asked), { replace: true, preventScrollReset: true }),
+    [setParams],
+  );
+
   // A changed tick jumps to its row in the change list; when the list shows another pair, the
   // pair switches to (the version before, this version) first and the jump follows when it loads.
   const [pendingJump, setPendingJump] = useState<string | null>(null);
@@ -550,6 +543,7 @@ function DocumentView({
         notice={single ? oneVersionNotice(service.name, single) : undefined}
         docName={doc.name}
         docPublished={publishedRows.length}
+        onAsk={rememberAsk}
       />
 
       {comparable && (
@@ -592,6 +586,7 @@ function AskBar({
   notice,
   docName,
   docPublished,
+  onAsk,
 }: {
   slug: string;
   appName: string;
@@ -614,8 +609,11 @@ function AskBar({
   /** The selected document and how many of its versions are published. */
   docName: string;
   docPublished: number;
+  /** Called as a question is sent: the page keeps it (and Since) in its address. */
+  onAsk: (question: string, since: string | null) => void;
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState("");
   const [questionError, setQuestionError] = useState("");
@@ -628,6 +626,11 @@ function AskBar({
     },
     [],
   );
+  // "Change the question" on the Answer page lands here with the question restored: put the caret in it.
+  useEffect(() => {
+    if ((location.state as { edit?: boolean } | null)?.edit) inputRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
 
   const locked = !anyPublished;
   const blocked = locked || Boolean(notice);
@@ -653,6 +656,7 @@ function AskBar({
     setQuestionError("");
     setError("");
     setAsking(true);
+    onAsk(q, since);
     const id = ++run.current;
     try {
       const answer = await Promise.race([
@@ -662,9 +666,7 @@ function AskBar({
         ),
       ]);
       if (id !== run.current) return;
-      const search = new URLSearchParams({ q });
-      if (since) search.set("since", since);
-      navigate(`/service/${slug}/answer?${search}`, { state: { answer, q, since: since ?? "" } });
+      navigate(answerHref(slug, q, since), { state: { answer, q, since: since ?? "" } });
     } catch (failure: unknown) {
       if (id !== run.current) return;
       setAsking(false);

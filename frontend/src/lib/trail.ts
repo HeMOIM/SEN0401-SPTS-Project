@@ -484,9 +484,10 @@ export function defaultDocument<V extends TrailVersion>(
 const day = (iso: string) => iso.slice(0, 10);
 
 /**
- * The versions an answer reads for one document, mirroring the API's rule: the newest published
- * version against a baseline = the last version captured on or before `since` (else the oldest);
- * with no `since`, the version before the newest. Everything from the baseline up is "in range".
+ * The versions an answer reads for one document, mirroring the API's rule: every adjacent pair from
+ * a baseline = the last version captured on or before `since` (else the oldest) up to the newest;
+ * with no `since` ("Any time"), the whole published history (baseline = the oldest). Everything
+ * from the baseline up is "in range".
  */
 export function sinceRange<V extends TrailVersion>(publishedVersions: readonly V[], since: string | null) {
   const asc = [...publishedVersions].sort(byDateAsc);
@@ -501,7 +502,7 @@ export function sinceRange<V extends TrailVersion>(publishedVersions: readonly V
   if (since) {
     const earlier = asc.filter((v) => day(v.capturedAt) <= since);
     baseline = earlier.length ? earlier[earlier.length - 1] : asc.length > 1 ? asc[0] : undefined;
-  } else if (asc.length > 1) baseline = asc[asc.length - 2];
+  } else if (asc.length > 1) baseline = asc[0];
   const from = baseline ? asc.indexOf(baseline) : asc.length - 1;
   return { inRange: new Set(asc.slice(from).map((v) => v.versionNo)), baseline, target };
 }

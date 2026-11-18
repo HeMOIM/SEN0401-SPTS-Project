@@ -1,5 +1,5 @@
 /** Verify page helpers: hash groups, group-by-group comparison, chain and address wording. Pure. */
-import { normaliseHash } from "./helpers";
+import { formatDate, normaliseHash } from "./helpers";
 
 /** A 64-hex fingerprint as 8 groups of 8 characters (shorter or malformed input gives fewer). */
 export function hashGroups(hash: string): string[] {
@@ -32,6 +32,44 @@ export function chainName(chainId: number | undefined): string {
 export function shortHex(value: string): string {
   const body = value.replace(/^0x/i, "");
   return body.length > 10 ? `0x${body.slice(0, 4)}…${body.slice(-4)}` : value;
+}
+
+/** Chain ids of local development chains (Hardhat, Ganache): no block explorer can show them. */
+const LOCAL_CHAINS = new Set([31337, 1337]);
+
+export const isLocalChain = (chainId: number | undefined) => chainId !== undefined && LOCAL_CHAINS.has(chainId);
+
+/**
+ * The block-explorer page for a contract address or transaction, or null when there is none to
+ * link: a local test chain (Etherscan cannot know it) or no explorer configured.
+ */
+export function explorerUrl(
+  config: { chainId: number; etherscanBaseUrl: string },
+  kind: "address" | "tx",
+  value: string,
+): string | null {
+  if (isLocalChain(config.chainId) || !config.etherscanBaseUrl || !value) return null;
+  return `${config.etherscanBaseUrl.replace(/\/$/, "")}/${kind}/${value}`;
+}
+
+/** Anchored: the fingerprint is on chain (the same rule as the trail's proof mark). */
+const isAnchored = (version: { status: string; anchorTx?: string | null }) =>
+  Boolean(version.anchorTx) && version.status !== "anchor_pending" && version.status !== "anchoring";
+
+/** A published version as the Verify page lists it; unanchored ones say so before anyone submits. */
+export function versionOptionLabel(
+  version: { versionNo: number; capturedAt: string; status: string; anchorTx?: string | null },
+  documentName?: string,
+): string {
+  const date = formatDate(version.capturedAt);
+  return `${date} (v${version.versionNo})${documentName ? `, ${documentName}` : ""}${isAnchored(version) ? "" : " (not anchored yet)"}`;
+}
+
+/** Why a published version cannot be verified yet (null when it is anchored). */
+export function anchorNote(version: { status: string; anchorTx?: string | null }): string | null {
+  if (isAnchored(version)) return null;
+  if (version.status === "anchor_pending") return "Anchor pending: the last attempt failed and will be retried.";
+  return "This version is published but its fingerprint is not on Ethereum yet, so it cannot be verified. Anchoring usually takes a few minutes.";
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
