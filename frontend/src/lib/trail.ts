@@ -2,7 +2,8 @@
  * The clause trail model (DESIGN.md "trail"): one row per version, one thin tick per clause at the
  * position where the clause starts, on ONE character scale per document (the longest published
  * version fills the strip), so shorter versions end earlier and the gaps show clause length.
- * Clauses added or changed since the previous published version stand tall in the accent.
+ * Accented (tall) ticks always describe the comparison on screen (accentPlan, readPlan), and
+ * connectors join a changed clause to its old position in the row below (connectorPairs).
  * Pure functions; the Service and Answer pages draw them.
  */
 import type { Change, Status } from "./api";
@@ -22,11 +23,16 @@ export interface ClauseLike {
   concepts?: readonly { label: string }[];
 }
 
-export type DrawnChange = "added" | "modified";
+export type DrawnChange = "added" | "modified" | "removed";
+
+/** Which version of a comparison a row draws: the newer one ("new") or the older one ("old"). */
+export type Side = "new" | "old";
 
 export interface ChangeInfo {
   changeType: DrawnChange;
   concepts: string[];
+  /** Tooltip words after the change word: "since v5" (new side of a pair) or "in v7" (old side). */
+  relative?: string;
 }
 
 export interface TrailClause {
@@ -37,6 +43,8 @@ export interface TrailClause {
   changeType?: DrawnChange;
   /** Concept labels of the change (for the tick tooltip). */
   concepts?: string[];
+  /** "since v5" / "in v7": which comparison the accent belongs to (tooltip). */
+  relative?: string;
   /** First words of the clause (for the tick tooltip). */
   excerpt?: string;
 }
@@ -95,19 +103,142 @@ export function changedIds(changes: readonly ChangeLike[]): Set<string> {
   return ids;
 }
 
-/** Change type and concept labels per clause id of the newer version (for tick tooltips). */
-export function changeInfo(
-  changes: readonly (ChangeLike & { concepts?: readonly { label: string }[] })[],
+type ChangeWithConcepts = ChangeLike & { concepts?: readonly { label: string }[] };
+
+/**
+ * The accents of one side of a comparison, keyed by clause id of that side's version: the new
+ * side draws the clauses added or changed (new ids), the old side the clauses removed or changed
+ * (old ids). Each carries its change type and concept labels for the tick tooltip.
+ */
+export function sideInfo(
+  changes: readonly ChangeWithConcepts[],
+  side: Side,
+  relative?: string,
 ): Map<string, ChangeInfo> {
   const info = new Map<string, ChangeInfo>();
   for (const change of changes) {
-    if (change.changeType === "removed" || !change.newClause) continue;
-    const entry = info.get(change.newClause.id) ?? { changeType: change.changeType, concepts: [] };
+    const clause = side === "new" ? change.newClause : change.oldClause;
+    const skip = side === "new" ? "removed" : "added";
+    if (!clause || change.changeType === skip) continue;
+    const entry: ChangeInfo = info.get(clause.id) ?? {
+      changeType: change.changeType,
+      concepts: [],
+      ...(relative ? { relative } : {}),
+    };
     for (const concept of change.concepts ?? [])
       if (!entry.concepts.includes(concept.label)) entry.concepts.push(concept.label);
-    info.set(change.newClause.id, entry);
+    info.set(clause.id, entry);
   }
   return info;
+}
+
+/** Change type and concept labels per clause id of the newer version (for tick tooltips). */
+export const changeInfo = (changes: readonly ChangeWithConcepts[]) => sideInfo(changes, "new");
+
+/** Counts of one side: the new side counts added + changed, the old side removed + changed. */
+export function sideCounts(changes: readonly ChangeLike[], side: Side): ChangeCounts {
+  const counts = changeCounts(changes);
+  return side === "new" ? { ...counts, removed: 0 } : { ...counts, added: 0 };
+}
+
+/** Where a row's accents come from: the comparison `from` -> `to`, drawn on its `side`. */
+export interface AccentSource {
+  from: number;
+  to: number;
+  side: Side;
+}
+
+export interface RowAccent {
+  /** null: nothing to compare against (the first published version). */
+  source: AccentSource | null;
+  /** Outside the picked pair: ticks drawn at 30%, words stay readable. */
+  dim: boolean;
+}
+
+/**
+ * Service trail accents (DESIGN.md "trail"). With a From/To pair picked, the To row accents the
+ * clauses added or changed in From -> To and the From row the clauses removed or changed there
+ * (old side); every other row keeps its own changes since the version before, dimmed. With no
+ * full pair, every row accents its changes since the version before, undimmed.
+ */
+export function accentPlan(
+  rows: readonly { versionNo: number; previousVersionNo?: number | null }[],
+  pair: { from?: number; to?: number },
+): Map<number, RowAccent> {
+  const plan = new Map<number, RowAccent>();
+  const { from, to } = pair;
+  const comparing = from != null && to != null && from !== to;
+  for (const row of rows) {
+    if (comparing && row.versionNo === to) plan.set(row.versionNo, { source: { from, to, side: "new" }, dim: false });
+    else if (comparing && row.versionNo === from)
+      plan.set(row.versionNo, { source: { from, to, side: "old" }, dim: false });
+    else
+      plan.set(row.versionNo, {
+        source:
+          row.previousVersionNo != null ? { from: row.previousVersionNo, to: row.versionNo, side: "new" } : null,
+        dim: comparing,
+      });
+  }
+  return plan;
+}
+
+/**
+ * Answer map accents: the versions read of one document, newest first. The oldest is the
+ * baseline (no accents); each later row accents its changes against the next older row read.
+ */
+export function readPlan(versions: readonly { versionNo: number }[]): Map<number, AccentSource | null> {
+  return new Map(
+    versions.map((version, i) => [
+      version.versionNo,
+      i + 1 < versions.length ? { from: versions[i + 1].versionNo, to: version.versionNo, side: "new" as const } : null,
+    ]),
+  );
+}
+
+export interface LinkRow {
+  versionNo: number;
+  /** The previous published version of the same document (from the timeline). */
+  previousVersionNo?: number | null;
+  published: boolean;
+  /** Dimmed (outside the picked pair or outside "since"): never linked. */
+  dim: boolean;
+  /** Behind "Show N earlier versions": never linked. */
+  hidden?: boolean;
+}
+
+export interface RowLinks {
+  /** Indexes into the rows: the newer row and the row directly below it. */
+  upper: number;
+  lower: number;
+  /** One per changed clause: its id in the upper row and its old id in the lower row. */
+  links: { newId: string; oldId: string }[];
+}
+
+/**
+ * Connectors between adjacent rows only: the upper row's comparison with the row directly below
+ * (which must be its previous published version, both shown and undimmed) maps each changed
+ * clause to its old clause. Added and removed clauses have no partner, so no connector.
+ */
+export function connectorPairs(
+  rows: readonly LinkRow[],
+  changesOf: (from: number, to: number) => readonly ChangeLike[] | undefined,
+): RowLinks[] {
+  const out: RowLinks[] = [];
+  for (let i = 0; i + 1 < rows.length; i++) {
+    const upper = rows[i];
+    const lower = rows[i + 1];
+    if (!upper.published || !lower.published || upper.dim || lower.dim || upper.hidden || lower.hidden) continue;
+    if (upper.previousVersionNo !== lower.versionNo) continue;
+    const changes = changesOf(lower.versionNo, upper.versionNo);
+    if (!changes) continue;
+    const links = uniqueChanges(changes).flatMap((change) =>
+      change.changeType === "modified" && change.oldClause && change.newClause
+        ? [{ newId: change.newClause.id, oldId: change.oldClause.id }]
+        : [],
+    );
+    if (links.length) out.push({ upper: i, lower: i + 1, links });
+  }
+  return out;
 }
 
 /** "3 added, 2 removed, 9 changed" (zero counts left out); "" when nothing changed. */
@@ -145,7 +276,9 @@ export function alignRow(
         id: clause.id,
         length: clause.text.length,
         changed: isChanged,
-        ...(isChanged && info ? { changeType: info.changeType, concepts: info.concepts } : {}),
+        ...(isChanged && info
+          ? { changeType: info.changeType, concepts: info.concepts, ...(info.relative ? { relative: info.relative } : {}) }
+          : {}),
         ...(isChanged ? { excerpt: excerptOf(clause.text) } : {}),
       };
     });
@@ -198,6 +331,23 @@ export function layoutTicks(clauses: readonly TrailClause[], scale: number): { t
 export function tickX(tick: Tick, width: number): number {
   const w = tick.changed ? TICK_WIDTH_CHANGED : TICK_WIDTH;
   return Math.max(0, Math.min(tick.x, width - w));
+}
+
+/** The drawn tick holding clause `id`: its centre x and whether it is accented, or null. */
+export function tickAt(ticks: readonly Tick[], id: string, width: number): { x: number; changed: boolean } | null {
+  const tick = ticks.find((t) => t.ids.includes(id));
+  if (!tick) return null;
+  return { x: tickX(tick, width) + (tick.changed ? TICK_WIDTH_CHANGED : TICK_WIDTH) / 2, changed: tick.changed };
+}
+
+/**
+ * Where a tick tooltip of width `tip` sits inside a strip of width `strip`: centred on the tick,
+ * clamped to the strip's x-range. Returns the shift of the tooltip's centre from the strip's centre.
+ */
+export function tipShift(tickCentre: number, strip: number, tip: number): number {
+  const w = Math.min(tip, strip);
+  const left = Math.max(0, Math.min(tickCentre - w / 2, strip - w));
+  return left + w / 2 - strip / 2;
 }
 
 export interface TickTarget {
@@ -356,19 +506,31 @@ export function sinceRange<V extends TrailVersion>(publishedVersions: readonly V
   return { inRange: new Set(asc.slice(from).map((v) => v.versionNo)), baseline, target };
 }
 
-/** How many published versions an ask compares across all of an app's documents (baseline + newest each). */
+/**
+ * The published versions an ask reads, per document: everything in range (baseline up to the
+ * newest) of each document that has something to compare. The trail's since caption counts the
+ * same set, so the screen gives one number.
+ */
 export function versionsRead<V extends TrailVersion>(
   allVersions: readonly V[],
   since: string | null,
 ): number {
+  return readByDocument(allVersions, since).reduce((sum, doc) => sum + doc.count, 0);
+}
+
+/** Per document with something to compare: its source URL and how many versions are in range. */
+export function readByDocument<V extends TrailVersion>(
+  allVersions: readonly V[],
+  since: string | null,
+): { sourceUrl: string; count: number }[] {
   const pub = allVersions.filter((v) => published(v.status));
-  let count = 0;
+  const out: { sourceUrl: string; count: number }[] = [];
   for (const url of new Set(pub.map((v) => v.sourceUrl))) {
-    const { baseline, target } = sinceRange(
+    const { baseline, target, inRange } = sinceRange(
       pub.filter((v) => v.sourceUrl === url),
       since,
     );
-    if (baseline && target && baseline.versionNo !== target.versionNo) count += 2;
+    if (baseline && target && baseline.versionNo !== target.versionNo) out.push({ sourceUrl: url, count: inRange.size });
   }
-  return count;
+  return out;
 }

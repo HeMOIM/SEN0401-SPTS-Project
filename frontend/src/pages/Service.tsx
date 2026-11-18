@@ -1,20 +1,26 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, apiUrl, type Comparison, type Service, type Timeline, type Version } from "../lib/api";
-import { errorMessage, formatDate, plural, published, shortUrl } from "../lib/helpers";
+import { errorMessage, formatDate, plural, published, shortUrl, versionDate } from "../lib/helpers";
 import {
+  accentPlan,
   alignRow,
   changeCounts,
   changeInfo,
+  connectorPairs,
   countWords,
   defaultDocument,
   docLength,
+  readByDocument,
+  sideCounts,
+  sideInfo,
   sinceRange,
   splitDocuments,
   topConcepts,
-  versionsRead,
+  type Side,
   type TrailDocument,
 } from "../lib/trail";
+import { oneVersionNotice, singlePublished } from "../lib/answer";
 import { changeRows, groupByCategory, type ChangeRow } from "../lib/changes";
 import { initialPick, pickedPair, pickRole, togglePick, type PickState } from "../lib/pick";
 import { Trail, TrailKey, TrailSkeleton, type RowView } from "../components/trail/Trail";
@@ -249,7 +255,7 @@ function DocumentView({
       { id: "any", label: "Any time" },
       ...publishedRows.slice(1).map((r) => ({
         id: `v${r.versionNo}`,
-        label: `${formatDate(r.capturedAt)} (v${r.versionNo})`,
+        label: versionDate(r.capturedAt, r.versionNo),
       })),
       { id: "date", label: "A date…" },
     ],
@@ -293,10 +299,18 @@ function DocumentView({
     [pairComparison],
   );
 
-  // Hovering a change row lifts its tick in the To row and the old clause's tick in the From row.
+  // Hovering a change row selects its tick in the To row and the old clause's tick in the From row.
   const [lift, setLift] = useState<{ to?: string; from?: string } | null>(null);
   const liftTo = useMemo(() => new Set(lift?.to ? [lift.to] : []), [lift]);
   const liftFrom = useMemo(() => new Set(lift?.from ? [lift.from] : []), [lift]);
+
+  // Accents describe the comparison on screen (lib/trail accentPlan): From/To from the pair, the
+  // other rows their own changes since the version before, dimmed.
+  const comparing = Boolean(pair.from && pair.to);
+  const plan = accentPlan(
+    publishedRows,
+    comparing ? { from: pair.from?.versionNo, to: pair.to?.versionNo } : {},
+  );
 
   const views: RowView[] = rows.map((row) => {
     const date = formatDate(row.capturedAt);
@@ -316,10 +330,17 @@ function DocumentView({
       };
     }
     const detail = details.get(row.versionNo);
-    const prevKey = row.previousVersionNo != null ? `${row.previousVersionNo}-${row.versionNo}` : null;
-    const comparison = prevKey ? comparisons.get(prevKey) : undefined;
+    const accent = plan.get(row.versionNo) ?? { source: null, dim: false };
+    const source = accent.source;
+    const comparison = source ? comparisons.get(`${source.from}-${source.to}`) : undefined;
+    const inPair = comparing && !accent.dim;
+    const side: Side = source?.side ?? "new";
+    const relative = inPair && source ? (side === "new" ? `since v${source.from}` : `in v${source.to}`) : undefined;
     const clauses = isLoaded(detail)
-      ? alignRow(detail.clauses, isLoaded(comparison) ? changeInfo(comparison.changes) : new Map())
+      ? alignRow(
+          detail.clauses,
+          isLoaded(comparison) ? (inPair ? sideInfo(comparison.changes, side, relative) : changeInfo(comparison.changes)) : new Map(),
+        )
       : undefined;
     const outside = Boolean(range && !range.inRange.has(row.versionNo));
     let size: string | undefined;
@@ -328,27 +349,43 @@ function DocumentView({
     if (detail instanceof Error) changes = "Clauses could not load.";
     else if (detail) {
       size = plural(detail.clauses.length, "clause");
-      if (!prevKey) {
-        changes = "First published version";
+      if (!source) {
+        changes = "No earlier published version";
         const covers = topConcepts(detail.clauses);
         under = covers.length ? `Covers: ${covers.join(", ")}` : undefined;
       } else if (comparison instanceof Error) changes = "Changes could not load.";
       else if (comparison) {
-        changes = countWords(changeCounts(comparison.changes)) || "No clause changed";
-        const names = [
-          ...new Set(
-            (row.changedCategories?.length ? row.changedCategories : comparison.categories).map((c) => c.label),
-          ),
-        ];
-        under = names.join(", ") || undefined;
+        if (inPair) {
+          // From/To: the counts of this side of the pair, so the words match the accents.
+          const words = countWords(sideCounts(comparison.changes, side));
+          const which = side === "new" ? `since v${source.from}` : `by v${source.to}`;
+          changes = words
+            ? `${words} ${which}`
+            : side === "new"
+              ? `No clause added or changed ${which}`
+              : `No clause removed or changed ${which}`;
+          const skip = side === "new" ? "removed" : "added";
+          under =
+            [
+              ...new Set(
+                comparison.categories
+                  .filter((c) => c.changes.some((change) => change.changeType !== skip))
+                  .map((c) => c.label),
+              ),
+            ].join(", ") || undefined;
+        } else {
+          changes = countWords(changeCounts(comparison.changes)) || "No clause changed";
+          const names = [
+            ...new Set(
+              (row.changedCategories?.length ? row.changedCategories : comparison.categories).map((c) => c.label),
+            ),
+          ];
+          under = names.join(", ") || undefined;
+        }
       }
     }
-    const loading = !detail || Boolean(prevKey && !comparison);
+    const loading = !detail || Boolean(source && !comparison);
     const role = pickRole(pick, row.versionNo, pickables);
-    const cut =
-      range && range.baseline?.versionNo === row.versionNo && since
-        ? `Since ${formatDate(since)}: ${range.inRange.size} of ${plural(publishedRows.length, "published version")} in range`
-        : undefined;
     const said = [size, changes, under].filter(Boolean).join(", ");
     return {
       ...base,
@@ -366,10 +403,25 @@ function DocumentView({
       summary: `${date}, version ${row.versionNo}, ${PROOF_SPOKEN[proof]}${said ? `, ${said}` : ""}${outside ? ", outside “since”" : ""}.`,
       role,
       outside,
-      cut,
-      lifted: role === "To" ? liftTo : role === "From" ? liftFrom : undefined,
+      dim: accent.dim,
+      cut: Boolean(range && since && range.baseline?.versionNo === row.versionNo),
+      selected: role === "To" ? liftTo : role === "From" ? liftFrom : undefined,
     };
   });
+
+  // Connectors between adjacent, undimmed published rows (the comparison with the row below).
+  const links = connectorPairs(
+    rows.map((row, i) => ({
+      versionNo: row.versionNo,
+      previousVersionNo: row.previousVersionNo,
+      published: published(row.status),
+      dim: Boolean(views[i].dim || views[i].outside),
+    })),
+    (from, to) => {
+      const comparison = comparisons.get(`${from}-${to}`);
+      return isLoaded(comparison) ? comparison.changes : undefined;
+    },
+  );
 
   const writePair = useCallback(
     (next: PickState) => {
@@ -407,7 +459,10 @@ function DocumentView({
     return true;
   }, []);
   const onJump = (versionNo: number, ids: string[]) => {
-    const inList = ids.find((id) => listRows?.some((r) => r.id === id));
+    // A From-row tick is an old clause: its change row is the one whose old side it is.
+    const inList = ids
+      .map((id) => listRows?.find((r) => r.id === id || r.oldClause?.id === id)?.id)
+      .find((id): id is string => Boolean(id));
     if (inList && jumpTo(inList)) return;
     const row = rows.find((r) => r.versionNo === versionNo);
     if (row?.previousVersionNo == null) return;
@@ -426,12 +481,30 @@ function DocumentView({
 
   const anyVersion = allRows.length > 0;
   const anyPublished = allRows.some((r) => published(r.status));
+  // Ask answers once any document of the app has two published versions; until then it says so.
+  const single = anyPublished ? singlePublished(service.policyUrls, allRows) : null;
+  const read = readByDocument(allRows, since);
+  const readCount = read.reduce((sum, d) => sum + d.count, 0);
+  const sinceCaption =
+    range && since
+      ? `Since ${formatDate(since)}: ${range.inRange.size} of ${plural(publishedRows.length, "published version")} in range`
+      : undefined;
 
   return (
     <>
       {rows.length > 0 ? (
         <>
-          <TrailKey compareHint={comparable} />
+          <TrailKey
+            changed={
+              publishedRows.length < 2
+                ? null
+                : comparing
+                  ? "differs between From and To"
+                  : "changed since the version before"
+            }
+            sinceSlot={sinceUsable}
+            since={sinceCaption}
+          />
           <Trail
             rows={views}
             longestChars={longestChars}
@@ -439,6 +512,8 @@ function DocumentView({
             onJump={onJump}
             label={`${doc.name} versions, newest first`}
             cap={phone ? 3 : 5}
+            instruction={comparable ? "Select two versions to compare them." : undefined}
+            links={links}
             footer={
               publishedRows.length === 1
                 ? "Compare needs a second published version of this document."
@@ -468,9 +543,11 @@ function DocumentView({
         sinceOptions={sinceOptions}
         sinceUsable={sinceUsable}
         since={since}
-        readCount={versionsRead(allRows, since)}
+        readCount={readCount}
+        readDocs={read.length}
         anyVersion={anyVersion}
         anyPublished={anyPublished}
+        notice={single ? oneVersionNotice(service.name, single) : undefined}
         docName={doc.name}
         docPublished={publishedRows.length}
       />
@@ -509,8 +586,10 @@ function AskBar({
   sinceUsable,
   since,
   readCount,
+  readDocs,
   anyVersion,
   anyPublished,
+  notice,
   docName,
   docPublished,
 }: {
@@ -525,9 +604,13 @@ function AskBar({
   sinceOptions: { id: string; label: string }[];
   sinceUsable: boolean;
   since: string | null;
+  /** Published versions the ask reads (the since caption's count) and how many documents they span. */
   readCount: number;
+  readDocs: number;
   anyVersion: boolean;
   anyPublished: boolean;
+  /** No document has two published versions yet: what Ask would say, said before it is pressed. */
+  notice?: string;
   /** The selected document and how many of its versions are published. */
   docName: string;
   docPublished: number;
@@ -546,19 +629,21 @@ function AskBar({
     [],
   );
 
+  const locked = !anyPublished;
+  const blocked = locked || Boolean(notice);
   const help = !anyVersion
     ? `Nothing to ask about yet: no version of ${appName}’s policies has been captured.`
     : !anyPublished
       ? "Nothing published yet: answers can only quote published versions."
-      : docPublished < 2
-        ? `Answers report changes between published versions. ${appName} has ${
-            docPublished === 1 ? "one published version" : "no published version"
-          } of its ${docName.toLowerCase()} so far, so there is no change to report yet.`
-        : "Answers quote the clauses they rely on.";
+      : notice
+        ? ""
+        : docPublished < 2
+          ? `The ${docName.toLowerCase()} has ${docPublished === 1 ? "one published version" : "no published version"} so far, so answers cover ${appName}’s other documents.`
+          : "";
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (asking || !anyPublished) return;
+    if (asking || blocked) return;
     const q = question.trim();
     if (!q) {
       setQuestionError("Type a question first.");
@@ -588,14 +673,20 @@ function AskBar({
     }
   };
 
+  // The same count as the since caption: every published version in range.
   const reading =
     readCount > 0
-      ? `Reading ${plural(readCount, "published version")}…`
+      ? `Reading ${plural(readCount, "published version")}${readDocs > 1 ? ` of ${readDocs} documents` : ""}…`
       : `Looking for published versions of ${appName}’s policies…`;
-  const locked = !anyPublished;
+  const describedBy = notice ? "ask-notice" : "ask-help";
 
   return (
-    <form className="askbar" onSubmit={submit} noValidate aria-describedby="ask-help">
+    <form className="askbar" onSubmit={submit} noValidate aria-describedby={describedBy}>
+      {notice && (
+        <p className="askbar-notice" id="ask-notice">
+          <strong>No change to report yet.</strong> {notice}
+        </p>
+      )}
       <TextField
         className="askbar-question"
         label={`Ask about ${appName}`}
@@ -612,7 +703,7 @@ function AskBar({
         autoComplete="off"
         name="question"
         slashFocus
-        aria-describedby="ask-help"
+        aria-describedby={describedBy}
       />
       <div className="askbar-side">
         <Select
@@ -621,8 +712,8 @@ function AskBar({
           options={sinceOptions}
           value={sinceChoice}
           onChange={setSinceChoice}
-          isDisabled={!sinceUsable || asking || locked}
-          describedBy="ask-help"
+          isDisabled={!sinceUsable || asking || blocked}
+          describedBy={describedBy}
         />
         <Button
           type="submit"
@@ -630,9 +721,9 @@ function AskBar({
           className="askbar-submit"
           isLoading={asking}
           loadingLabel="Asking…"
-          isDisabled={locked}
+          isDisabled={blocked}
           buttonRef={askRef}
-          aria-describedby="ask-help"
+          aria-describedby={describedBy}
         >
           Ask
         </Button>
@@ -694,7 +785,7 @@ function ComparePanel({
   setOrderBy: (value: string) => void;
   onLift: (lift: { to?: string; from?: string } | null) => void;
 }) {
-  const label = (row: Row) => `${formatDate(row.capturedAt)} (v${row.versionNo})`;
+  const label = (row: Row) => versionDate(row.capturedAt, row.versionNo);
   const message =
     count === 0
       ? "Pick two published versions in the trail to compare."
@@ -730,15 +821,6 @@ function ComparePanel({
               Changes from {label(from)} to {label(to)}
             </h2>
             {said && <p className="cmp-counts">{said}</p>}
-            <a
-              className="cmp-export"
-              download
-              href={apiUrl(
-                `/services/${encodeURIComponent(slug)}/compare.ttl?from=${from.versionNo}&to=${to.versionNo}`,
-              )}
-            >
-              Export Turtle (RDF)
-            </a>
           </div>
           {comparison instanceof Error ? (
             <p className="ui-error" role="alert">
@@ -792,6 +874,17 @@ function ComparePanel({
                   ))}
                 </ol>
               )}
+              <p className="cmp-export">
+                <a
+                  download
+                  href={apiUrl(
+                    `/services/${encodeURIComponent(slug)}/compare.ttl?from=${from.versionNo}&to=${to.versionNo}`,
+                  )}
+                >
+                  Download this comparison
+                </a>{" "}
+                (RDF Turtle file)
+              </p>
             </>
           )}
         </>

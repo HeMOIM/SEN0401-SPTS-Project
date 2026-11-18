@@ -48,13 +48,14 @@ describe("tokens.css mirrors DESIGN.md", () => {
         "ink",
         "muted",
         "tick",
+        "tick-clause",
         "accent",
         "accent-tint",
         "dark-page",
         "dark-accent",
       ]),
     );
-    expect(Object.keys(colors).length).toBe(21);
+    expect(Object.keys(colors).length).toBe(22);
     for (const [name, value] of Object.entries(colors))
       expect(cssValue(`color-${name}`), name).toBe(value.toLowerCase());
   });
@@ -91,6 +92,7 @@ describe("tokens.css mirrors DESIGN.md", () => {
       "label",
       "data",
       "hash-group",
+      "notice",
     ]);
     const families: Record<string, string> = {
       "Atkinson Hyperlegible Next": "font-next",
@@ -117,6 +119,10 @@ describe("tokens.css mirrors DESIGN.md", () => {
     expect(cssValue("height-tick-changed")).toBe(components["tick-changed"].height);
     expect(cssValue("width-tick")).toBe(components.tick.width);
     expect(cssValue("width-tick-changed")).toBe(components["tick-changed"].width);
+    expect(components.tick.backgroundColor).toBe("{colors.tick-clause}");
+    expect(components["trail-baseline"]).toMatchObject({ backgroundColor: "{colors.tick}", height: "1px" });
+    expect(components["tick-selected"].backgroundColor).toBe("{colors.shade}");
+    expect(cssValue("padding-notice")).toBe(components.notice.padding);
     expect(cssValue("width-field-border")).toBe(components["field-border"].width);
     expect(components["field-border"].backgroundColor).toBe("{colors.tick}");
     expect(cssValue("color-field-border")).toBe("var(--color-tick)");
@@ -138,6 +144,7 @@ describe("tokens.css mirrors DESIGN.md", () => {
       ["ink", "ink", "dark-ink"],
       ["muted", "muted", "dark-muted"],
       ["tick", "tick", "dark-tick"],
+      ["tick-clause", "tick-clause", "dark-tick"],
       ["accent", "accent", "dark-accent"],
       ["accent-tint", "accent-tint", "dark-accent-tint"],
     ];

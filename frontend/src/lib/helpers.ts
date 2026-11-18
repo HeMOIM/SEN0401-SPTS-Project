@@ -51,6 +51,7 @@ export function splitCitations(text: string): CitationPart[] {
   }
   return out;
 }
+/** "5 Oct 2026" (UTC) with non-breaking spaces, so a date never wraps; or the UTC time stamp. */
 export function formatDate(
   value: string | null | undefined,
   includeTime = false,
@@ -65,8 +66,14 @@ export function formatDate(
         month: "short",
         year: "numeric",
         timeZone: "UTC",
-      }).format(date);
+      })
+        .format(date)
+        .replace(/ /g, NBSP);
 }
+/** Joins a date to what follows it so the pair never breaks across lines ("5 Oct 2026 (v7)"). */
+export const NBSP = "\u00a0";
+/** "5 Oct 2026 (v7)", unbreakable. */
+export const versionDate = (capturedAt: string, versionNo: number) => `${formatDate(capturedAt)}${NBSP}(v${versionNo})`;
 /** Block time from the contract (seconds) as "YYYY-MM-DD HH:MM:SS UTC". */
 export const formatBlockTime = (seconds: bigint) =>
   formatDate(new Date(Number(seconds) * 1000).toISOString(), true);

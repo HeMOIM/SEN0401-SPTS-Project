@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conceptWords, numberQuotes, singlePublished, singlePublishedWords } from "./answer";
+import { conceptWords, numberQuotes, oneVersionNotice, singlePublished, singlePublishedWords } from "./answer";
 import type { Change, Clause } from "./api";
 
 const clause = (versionNo: number, position: number): Clause => ({
@@ -72,7 +72,13 @@ describe("one published version", () => {
     );
     expect(docs?.map((d) => [d.name, d.version.versionNo])).toEqual([["Terms of service", 2]]);
     expect(singlePublishedWords("WhatsApp", docs ?? [])).toBe(
-      "WhatsApp has one published version of its terms of service (published 17 Nov 2026)",
+      "WhatsApp has one published version of its terms of service (published 17\u00a0Nov\u00a02026)",
+    );
+    expect(oneVersionNotice("WhatsApp", docs ?? [])).toBe(
+      "WhatsApp has one published version of its terms of service; questions get answers once a second version is published.",
+    );
+    expect(oneVersionNotice("Telegram", [{ name: "Privacy policy" }, { name: "Terms of service" }])).toBe(
+      "Telegram has one published version of its privacy policy and one of its terms of service; questions get answers once one of them has a second published version.",
     );
   });
   it("keeps the generic wording once a document has two published versions, or none is published", () => {

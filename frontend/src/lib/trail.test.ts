@@ -18,6 +18,14 @@ import {
   topConcepts,
   uniqueChanges,
   versionsRead,
+  readByDocument,
+  sideInfo,
+  sideCounts,
+  accentPlan,
+  readPlan,
+  connectorPairs,
+  tickAt,
+  tipShift,
   type TrailClause,
   type TrailVersion,
 } from "./trail";
@@ -288,7 +296,7 @@ describe("since range", () => {
     expect(sinceRange(versions, "2020-01-01").baseline?.versionNo).toBe(1);
   });
 
-  it("counts the versions an ask compares across documents", () => {
+  it("counts the versions an ask reads: every published version in range, per document", () => {
     const other = "https://chatterbox.example/terms";
     const all = [
       ...versions,
@@ -297,6 +305,125 @@ describe("since range", () => {
     ];
     expect(versionsRead(all, null)).toBe(2);
     expect(versionsRead(all, "2026-02-02")).toBe(2);
+    // the same number the since caption gives: 3 of 4 published versions in range
+    expect(versionsRead(all, "2025-12-24")).toBe(sinceRange(versions, "2025-12-24").inRange.size);
+    expect(versionsRead(all, "2025-12-24")).toBe(3);
     expect(versionsRead([version(8, "2026-03-20T00:00:00Z", other)], null)).toBe(0);
+    const both = [...all, version(10, "2026-03-25T00:00:00Z", other)];
+    expect(readByDocument(both, null)).toEqual([
+      { sourceUrl: url, count: 2 },
+      { sourceUrl: other, count: 2 },
+    ]);
+  });
+});
+
+describe("accents follow the comparison on screen", () => {
+  // chatterbox: v5 -> v7 = 3 added (c41, c44, c45) and 1 changed (v5-c41 -> v7-c42)
+  const v5v7 = [
+    change("added", null, "v7-c41"),
+    change("added", null, "v7-c44"),
+    change("added", null, "v7-c45"),
+    change("modified", "v5-c41", "v7-c42"),
+    change("removed", "v5-c30", null),
+  ];
+  const rows = [
+    { versionNo: 7, previousVersionNo: 6 },
+    { versionNo: 6, previousVersionNo: 5 },
+    { versionNo: 5, previousVersionNo: 4 },
+    { versionNo: 4, previousVersionNo: null },
+  ];
+
+  it("draws added + changed on the To row and removed + changed (old side) on the From row", () => {
+    const to = sideInfo(v5v7, "new", "since v5");
+    const from = sideInfo(v5v7, "old", "in v7");
+    expect([...to.keys()].sort()).toEqual(["v7-c41", "v7-c42", "v7-c44", "v7-c45"]);
+    expect([...from.keys()].sort()).toEqual(["v5-c30", "v5-c41"]);
+    expect(from.get("v5-c41")).toMatchObject({ changeType: "modified", relative: "in v7" });
+    expect(from.get("v5-c30")?.changeType).toBe("removed");
+    // the To row's accents equal the header's added + changed count
+    const counts = sideCounts(v5v7, "new");
+    expect(counts.added + counts.modified).toBe(to.size);
+    expect(sideCounts(v5v7, "old")).toEqual({ added: 0, removed: 1, modified: 1 });
+  });
+
+  it("takes From/To accents from the pair and dims every other row", () => {
+    const plan = accentPlan(rows, { from: 5, to: 7 });
+    expect(plan.get(7)).toEqual({ source: { from: 5, to: 7, side: "new" }, dim: false });
+    expect(plan.get(5)).toEqual({ source: { from: 5, to: 7, side: "old" }, dim: false });
+    expect(plan.get(6)).toEqual({ source: { from: 5, to: 6, side: "new" }, dim: true });
+    expect(plan.get(4)).toEqual({ source: null, dim: true });
+  });
+
+  it("shows changes since the version before, undimmed, without a full pair", () => {
+    for (const pair of [{}, { from: 6 }]) {
+      const plan = accentPlan(rows, pair);
+      expect(plan.get(7)).toEqual({ source: { from: 6, to: 7, side: "new" }, dim: false });
+      expect(plan.get(4)).toEqual({ source: null, dim: false });
+    }
+  });
+
+  it("makes the oldest version read the Answer map's baseline", () => {
+    const plan = readPlan([{ versionNo: 7 }, { versionNo: 5 }]);
+    expect(plan.get(7)).toEqual({ from: 5, to: 7, side: "new" });
+    expect(plan.get(5)).toBeNull();
+    expect(readPlan([{ versionNo: 2 }]).get(2)).toBeNull();
+    const three = readPlan([{ versionNo: 9 }, { versionNo: 7 }, { versionNo: 5 }]);
+    expect([three.get(9), three.get(7), three.get(5)]).toEqual([
+      { from: 7, to: 9, side: "new" },
+      { from: 5, to: 7, side: "new" },
+      null,
+    ]);
+  });
+});
+
+describe("connectors", () => {
+  const v6v7 = [change("added", null, "v7-c41"), change("modified", "v6-c41", "v7-c42")];
+  const v5v6 = [change("added", null, "v6-c43")];
+  const v4v5 = [change("modified", "v4-c41", "v5-c41")];
+  const compare = new Map([
+    ["6-7", v6v7],
+    ["5-6", v5v6],
+    ["4-5", v4v5],
+  ]);
+  const changesOf = (from: number, to: number) => compare.get(`${from}-${to}`);
+  const row = (versionNo: number, previousVersionNo: number | null, extra: object = {}) => ({
+    versionNo,
+    previousVersionNo,
+    published: true,
+    dim: false,
+    ...extra,
+  });
+
+  it("joins only changed clauses, between a row and the row directly below it", () => {
+    const pairs = connectorPairs([row(7, 6), row(6, 5), row(5, 4), row(4, null)], changesOf);
+    expect(pairs).toEqual([
+      { upper: 0, lower: 1, links: [{ newId: "v7-c42", oldId: "v6-c41" }] },
+      { upper: 2, lower: 3, links: [{ newId: "v5-c41", oldId: "v4-c41" }] },
+    ]);
+  });
+
+  it("never links across non-adjacent rows, dimmed rows or hidden rows", () => {
+    // an unpublished row between v7 and v6 breaks adjacency
+    const dashed = { versionNo: 8, previousVersionNo: null, published: false, dim: false };
+    expect(connectorPairs([row(7, 6), dashed, row(6, 5)], changesOf)).toEqual([]);
+    // compare v5 -> v7: v6 between them is dimmed, so nothing is linked
+    expect(connectorPairs([row(7, 6), row(6, 5, { dim: true }), row(5, 4)], changesOf)).toEqual([]);
+    // v5's previous version is behind "Show earlier versions"
+    expect(connectorPairs([row(5, 4), row(4, null, { hidden: true })], changesOf)).toEqual([]);
+    // rows that are next to each other but not consecutive versions
+    expect(connectorPairs([row(7, 5), row(4, null)], changesOf)).toEqual([]);
+  });
+
+  it("finds the drawn tick of a clause and keeps tooltips inside the strip column", () => {
+    const clauses: TrailClause[] = ["a", "b", "c"].map((id, i) => ({ id, length: 50, changed: i === 1 }));
+    const { ticks } = layoutTicks(clauses, 2);
+    expect(tickAt(ticks, "b", 300)).toEqual({ x: 101.5, changed: true });
+    expect(tickAt(ticks, "zz", 300)).toBeNull();
+    // a 360px tooltip in an 896px strip: centred on a middle tick, clamped at either end
+    expect(tipShift(448, 896, 360)).toBe(0);
+    expect(tipShift(2, 896, 360)).toBe(180 - 448);
+    expect(tipShift(894, 896, 360)).toBe(896 - 180 - 448);
+    // never wider than the strip
+    expect(tipShift(10, 300, 360)).toBe(0);
   });
 });

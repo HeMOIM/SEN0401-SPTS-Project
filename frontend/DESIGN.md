@@ -13,6 +13,7 @@ colors:
   ink: "#16191C"
   muted: "#5B6166"
   tick: "#7A8185"
+  tick-clause: "#6E757A"
   accent: "#B93C0B"
   accent-tint: "#FBE6DC"
   on-accent: "#FFFFFF"
@@ -75,6 +76,11 @@ typography:
     fontSize: 1.125rem
     fontWeight: 600
     lineHeight: 1.44
+  notice:
+    fontFamily: Atkinson Hyperlegible Next
+    fontSize: 0.9375rem
+    fontWeight: 400
+    lineHeight: 1.47
 rounded:
   control: 2px
   popover: 4px
@@ -147,13 +153,23 @@ components:
     textColor: "{colors.ink}"
     padding: 8px 12px
   tick:
-    backgroundColor: "{colors.tick}"
+    backgroundColor: "{colors.tick-clause}"
     width: 2px
-    height: 16px
+    height: 20px
   tick-changed:
     backgroundColor: "{colors.accent}"
     width: 3px
-    height: 40px
+    height: 44px
+  trail-baseline:
+    backgroundColor: "{colors.tick}"
+    height: 1px
+  tick-selected:
+    backgroundColor: "{colors.shade}"
+    textColor: "{colors.ink}"
+  notice:
+    backgroundColor: "{colors.band}"
+    textColor: "{colors.ink}"
+    padding: 12px 16px
   in-range:
     backgroundColor: "{colors.shade}"
     textColor: "{colors.ink}"
@@ -207,13 +223,21 @@ document's history is one picture made of its own clauses; every change, answer 
 place on that picture, and every place is also said in plain words.
 
 The **trail** is the identity and the working surface: one row per version (newest on top);
-one character scale per document, so each row's hairline baseline ends where its document ends;
-every clause is a thin 2px tick at the position where it starts, so the gaps show clause length.
-Clauses that changed since the previous published version stand tall (40px) in the accent and are
-focusable: each names its clause in a tooltip and jumps to its row in the change list. A 2px ink
-bracket in the left gutter joins the two versions being compared. The trail appears full on the Service page, as a
-one-line strip per app on Home, as a cropped evidence map on Answer and as a single row with an
-end-cap on Verify.
+one character scale per document, so each row's 1px baseline (#7A8185) ends where its document
+ends; every clause is a 2x20px tick (#6E757A, 4.2:1 on band) at the position where it starts, so
+the gaps show clause length. Accented ticks (3x44px) always describe the comparison on screen:
+with a From/To pair picked, the To row accents the clauses added or changed in that comparison and
+the From row the clauses removed or changed (their old side); rows outside the pair dim their
+ticks to 30% and keep their own changes since the version before. With no pair, every row accents
+its changes since the version before. On Answer the oldest version read is the baseline (no
+accents) and each later row accents its changes against the row below it. A 1px accent connector
+joins a changed clause to its old position in the row directly below (adjacent, undimmed rows
+only), so a change reads as one trail across versions. Accented ticks are focusable: each names
+its clause in a tooltip and jumps to its row in the change list. A selected tick keeps its accent
+and gains a 2px ink cap and a shade column the height of its row. Each published row of a
+comparable document carries an 18px compare toggle; a 2px ink bracket in the left gutter joins
+From and To. The trail appears full on the Service page, as a one-line strip per app on Home, as
+a cropped evidence map on Answer and as a single row with an end-cap on Verify.
 
 Tone: quiet, precise, medium-dense, serious. A tool, laptop first (1440x900), complete on phones
 (375). The first screen of every tool page is the content itself; no explanatory hero.
@@ -226,9 +250,12 @@ progress, autofill and text selection are all styled or replaced (see Components
 
 - **Ink (#16191C)** text, primary buttons, focus ring, selection bar. **Muted (#5B6166)** dates,
   counts, hints (6.3:1 on white, 5.57:1 on band). **Page (#FFFFFF)**, **band (#F0F2EF)** behind
-  the trail, quotes and hover, **shade (#E3E6E2)** for in-range and selected options,
-  **hairline (#D5D9DD)** dividers and control borders at rest.
-- **Accent (#B93C0B)** means one thing: *this differs* - changed ticks, the added-word tint
+  the trail, quotes and hover, **shade (#E3E6E2)** for in-range and selected options and the
+  selected tick's column, **hairline (#D5D9DD)** dividers and control borders at rest.
+  **Tick (#7A8185)** trail baselines and field borders; **tick-clause (#6E757A)** clause ticks
+  (4.2:1 on band).
+- **Accent (#B93C0B)** means one thing: *this differs* - changed ticks and their connectors (a
+  selected changed tick stays accent; it is never recoloured ink), the added-word tint
   (#FBE6DC with ink text), mismatching hash groups. Never on buttons, links or decoration; never
   as text on shade (4.49:1).
 - Proof states are words plus a square: Anchored = ink filled square; Anchor pending = dashed
@@ -243,6 +270,9 @@ progress, autofill and text selection are all styled or replaced (see Components
 - **Atkinson Hyperlegible Mono** (@fontsource-variable/atkinson-hyperlegible-mono) for ids
   (`v7-c41`), version numbers, dates in data, counts and hashes: 13/20; Verify hash groups 18/26
   semibold. Tabular figures everywhere numbers line up.
+- Notice 15/22 regular (the ask bar's one-version notice). Prose uses proportional figures; mono
+  and data cells keep tabular figures. Dates never break: day, month and year are joined by
+  non-breaking spaces, and so is a following "(v7)".
 - Sentence case. No all-caps labels, no tracked eyebrows.
 
 ## Layout
@@ -250,13 +280,16 @@ progress, autofill and text selection are all styled or replaced (see Components
 - 48px page margins (16px on phones), content up to 1344px, left aligned, 8px grid.
 - Top bar 56px: wordmark, app search (280px), "Verify" and "Review" links; current page marked
   by a 3px ink underline.
-- Service: header (app name, document tabs, policy link) -> one-line key -> trail (newest 5 rows,
-  3 on phones, older behind "Show N earlier versions") -> ask bar directly under the trail ->
-  change list. Trail row (72px): meta 200 (date, vN, From/To) | strip (flex, ~65% of the width)
-  | counts 200 (clause count, change counts, proof word, Verify link); a 16px gutter on the left
-  holds the From/To bracket. Three alignment lines: content left, strip start, strip end. At 390 a
-  row is <= 96px: date line with proof word and a quiet Verify text link (44px hit area), full-width
-  strip, one line of counts and categories.
+- Service: header (app name, document tabs, policy link) -> one-line key with the fixed since
+  slot -> trail (instruction line, then the newest 5 rows, 3 on phones, older behind "Show N
+  earlier versions") -> ask bar directly under the trail (the one-version notice directly above
+  its field) -> change list (rows separated by 24px of space; by category, one 1px rule above
+  each heading). Trail row (76px): meta 200 (toggle, date, From/To; vN) | strip (flex, ~65% of
+  the width) | counts 200 (clause count, change counts, proof word, Verify link); a 16px gutter on
+  the left holds the From/To bracket. Three alignment lines: content left, strip start, strip end.
+  At 390 a row is <= 96px: toggle + date line with proof word and a quiet Verify text link (44px
+  hit area), full-width strip, one line of counts and categories; rows 16px apart, the bracket 8px
+  in from the screen edge.
 - Answer: context link, question (h1), answer sentences, quoted clauses, disclaimer; evidence map
   as a 420px sticky right column at 1440, after the quotes at 375.
 - Verify: one instrument column (max 760px) then the result. Review: one queue column (max
@@ -299,13 +332,25 @@ no native browser rendering is visible.
 - Dialog - confirm and reject-reason dialogs: centered, 4px radius, title, body, two buttons,
   focus trapped, Escape closes. Toast - ink background, white text, bottom-left, 4s, aria-live.
 - Tooltip - for truncated hashes and shortcut hints: ink background, 13px, appears on hover and
-  focus after 400ms. Disclosure - "Show report" rows with a drawn chevron that rotates 90 degrees.
+  focus after 400ms. Tick tooltips sit 8px above their row's strip column (above the whole row on
+  phones, where the date line is over the strip), inside the strip column's x-range, and flip
+  below only when there is no room: they never cover their own row label or a link.
+- `notice` - the one honest blocking state of the ask bar (one published version, nothing to
+  compare yet): band background, 4px ink bar at the left, 15/22 ink text, directly above the
+  question field; Ask is disabled with the notice as its reason.
+- Disclosure - "Show report" rows with a drawn chevron that rotates 90 degrees.
 - Progress - 2px ink line under the ask bar; review progress = two segments (decided / pending).
 - Skeleton - dashed placeholder rows in the trail and grey bars for text while loading.
 - Scrollbars - thin, tick-coloured thumb on band track (scrollbar-color + webkit fallback).
 - ::selection - shade background with ink text. Focus - 2px ink ring, 2px offset, everywhere.
-- `trail`, `tick`, `tick-changed`, `in-range` - see Overview; the SVG is aria-hidden and each row
-  carries a text summary.
+- `trail`, `tick`, `tick-changed`, `trail-baseline`, `tick-selected`, `in-range` - see Overview;
+  the SVG is aria-hidden and each row carries a text summary. Compare toggle - the Checkbox look
+  (18px, 1.5px ink stroke; picked = ink fill + drawn check) at the left of each published row's
+  meta column, "From"/"To" next to the date when picked; the whole date cell is the hit area
+  (>= 24px, 44px on phones), Enter/Space on the focused row toggles it. "Select two versions to
+  compare them." sits directly above the rows on the toggle column. The since range never
+  reflows: its caption has a fixed slot in the key line and its cut is a 2px ink line drawn
+  between rows.
 - `word-added` / `word-removed` - inside modified clauses: added words on accent tint with a 2px
   ink underline and hidden "Added:"; removed words struck, muted, hidden "Removed:".
 - `quote` - quoted clause: band background, 3px ink rule at left, meta line in data type.

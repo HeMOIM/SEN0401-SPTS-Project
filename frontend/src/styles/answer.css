@@ -151,8 +151,19 @@ a.ans-cite:hover {
 }
 
 .ans-quote-meta .ui-proof {
-  font: var(--type-data);
+  font: var(--type-small);
   color: var(--muted);
+}
+
+/* The anchored square is ink everywhere, here too. */
+.ans-quote-meta .ui-proof-square {
+  color: var(--ink);
+}
+
+/* Dates are words, not data: the sans face with proportional figures. */
+.ans-quote-date {
+  font: var(--type-small);
+  font-variant-numeric: proportional-nums;
 }
 
 .ans-quote-meta a {
@@ -166,6 +177,12 @@ a.ans-cite:hover {
 .ans-quote-text {
   margin-top: var(--space-xs);
   font: var(--type-clause);
+}
+
+.ans-quote-same {
+  margin-top: var(--space-xs);
+  font: var(--type-small);
+  color: var(--muted);
 }
 
 .ans-quote-concepts {
@@ -223,13 +240,24 @@ a.ans-cite:hover {
   color: var(--muted);
 }
 
-.ans-map-tx {
+.ans-map-head .ui-proof-square {
+  color: var(--ink);
+}
+
+.ans-map-verify {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
   min-height: 24px;
   margin-left: auto;
   font: var(--type-label);
+}
+
+/* Map rows: the selected tick's column spans the row (date line, strip and counts). */
+.ans-map-row {
+  --strip-above: 28px;
+  --strip-below: 24px;
+  position: relative;
+  isolation: isolate;
 }
 
 .ans-map-strip {
@@ -260,7 +288,6 @@ a.ans-cite:hover {
   animation: quote-in var(--duration-tick) linear both;
 }
 
-.tr-tick.is-lit,
 .tr-cap.is-lit {
   fill: var(--ink);
 }
@@ -321,7 +348,7 @@ a.ans-cite:hover {
   }
   .ans-context a,
   .ans-quote-meta a,
-  .ans-map-tx {
+  .ans-map-verify {
     min-height: 44px;
   }
 }

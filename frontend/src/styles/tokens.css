@@ -18,6 +18,7 @@
   --color-ink: #16191c;
   --color-muted: #5b6166;
   --color-tick: #7a8185;
+  --color-tick-clause: #6e757a;
   --color-accent: #b93c0b;
   --color-accent-tint: #fbe6dc;
   --color-on-accent: #ffffff;
@@ -73,6 +74,10 @@
   --type-hash-group-size: 1.125rem;
   --type-hash-group-weight: 600;
   --type-hash-group-line: 1.44;
+  --type-notice-family: var(--font-next);
+  --type-notice-size: 0.9375rem;
+  --type-notice-weight: 400;
+  --type-notice-line: 1.47;
   /* shorthands */
   --type-display: var(--type-display-weight) var(--type-display-size) / var(--type-display-line) var(--type-display-family);
   --type-verdict: var(--type-verdict-weight) var(--type-verdict-size) / var(--type-verdict-line) var(--type-verdict-family);
@@ -84,6 +89,7 @@
   --type-label: var(--type-label-weight) var(--type-label-size) / var(--type-label-line) var(--type-label-family);
   --type-data: var(--type-data-weight) var(--type-data-size) / var(--type-data-line) var(--type-data-family);
   --type-hash-group: var(--type-hash-group-weight) var(--type-hash-group-size) / var(--type-hash-group-line) var(--type-hash-group-family);
+  --type-notice: var(--type-notice-weight) var(--type-notice-size) / var(--type-notice-line) var(--type-notice-family);
   /* 14/20 regular: legend, row words, hints (the label size without the weight) */
   --type-small: 400 var(--type-label-size) / var(--type-label-line) var(--font-next);
 
@@ -103,8 +109,8 @@
   --height-button: 44px;
   --height-field: 48px;
   --size-checkbox: 18px;
-  --height-tick: 16px;
-  --height-tick-changed: 40px;
+  --height-tick: 20px;
+  --height-tick-changed: 44px;
   --width-tick: 2px;
   --width-tick-changed: 3px;
   --stroke-control: 1.5px;
@@ -114,6 +120,7 @@
   --padding-button: 12px 20px;
   --padding-trail: 8px 12px;
   --padding-quote: 12px 16px;
+  --padding-notice: 12px 16px;
   --padding-popover: 4px;
 
   /* layout */
@@ -135,6 +142,7 @@
   --ink: light-dark(var(--color-ink), var(--color-dark-ink));
   --muted: light-dark(var(--color-muted), var(--color-dark-muted));
   --tick: light-dark(var(--color-tick), var(--color-dark-tick));
+  --tick-clause: light-dark(var(--color-tick-clause), var(--color-dark-tick));
   --field-border: light-dark(var(--color-field-border), var(--color-dark-tick));
   --accent: light-dark(var(--color-accent), var(--color-dark-accent));
   --accent-tint: light-dark(var(--color-accent-tint), var(--color-dark-accent-tint));
@@ -155,6 +163,7 @@
     --ink: var(--color-ink);
     --muted: var(--color-muted);
     --tick: var(--color-tick);
+    --tick-clause: var(--color-tick-clause);
     --field-border: var(--color-field-border);
     --accent: var(--color-accent);
     --accent-tint: var(--color-accent-tint);
@@ -173,6 +182,7 @@
       --ink: var(--color-dark-ink);
       --muted: var(--color-dark-muted);
       --tick: var(--color-dark-tick);
+      --tick-clause: var(--color-dark-tick);
       --field-border: var(--color-dark-tick);
       --accent: var(--color-dark-accent);
       --accent-tint: var(--color-dark-accent-tint);

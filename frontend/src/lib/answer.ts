@@ -70,3 +70,15 @@ export function singlePublishedWords(app: string, docs: readonly { name: string;
     `its ${doc.name.toLowerCase()} (published ${formatDate(doc.version.capturedAt)})`;
   return `${app} has one published version of ${docs.map(part).join(" and one of ")}`;
 }
+
+/**
+ * The ask bar's notice when no document of the app has two published versions yet (DESIGN.md
+ * `notice`): "WhatsApp has one published version of its terms of service; questions get answers
+ * once a second version is published."
+ */
+export function oneVersionNotice(app: string, docs: readonly { name: string }[]): string {
+  const names = docs.map((doc) => doc.name.toLowerCase());
+  const what = names.length === 1 ? `its ${names[0]}` : `its ${names.slice(0, -1).join(", its ")} and one of its ${names[names.length - 1]}`;
+  const second = names.length === 1 ? "a second version is published" : "one of them has a second published version";
+  return `${app} has one published version of ${what}; questions get answers once ${second}.`;
+}

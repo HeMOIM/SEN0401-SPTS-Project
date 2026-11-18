@@ -5,6 +5,7 @@ import {
   documentName,
   firstDifference,
   formatDate,
+  versionDate,
   hashesEqual,
   sha256,
   shortUrl,
@@ -119,7 +120,8 @@ describe("document names", () => {
 });
 describe("UTC dates", () => {
   it("formats a capture date", () => {
-    expect(formatDate("2026-10-05T03:00:00Z")).toBe("5 Oct 2026");
+    expect(formatDate("2026-10-05T03:00:00Z")).toBe("5\u00a0Oct\u00a02026");
+    expect(versionDate("2026-10-05T03:00:00Z", 7)).toBe("5\u00a0Oct\u00a02026\u00a0(v7)");
   });
   it("formats the UTC block time", () => {
     expect(formatDate("2026-10-05T03:00:00Z", true)).toBe(

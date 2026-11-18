@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { api, type Answer, type Change, type Service, type Version } from "../lib/api";
-import { errorMessage, formatDate, plural, published, splitCitations } from "../lib/helpers";
-import { alignRow, changeCounts, changeInfo, countWords, docLength, splitDocuments } from "../lib/trail";
+import { errorMessage, formatDate, plural, published, splitCitations, versionDate } from "../lib/helpers";
+import { alignRow, countWords, docLength, readPlan, sideCounts, sideInfo, splitDocuments } from "../lib/trail";
 import { conceptWords, numberQuotes, singlePublished, singlePublishedWords } from "../lib/answer";
 import { Strip, TrailKey } from "../components/trail/Trail";
 import { isLoaded, prefersReducedMotion, proofOf, useTrailCache } from "../components/trail/data";
 import { ClauseDiff, ErrorMark, ProofMark } from "../components/ui/Marks";
 import { TextBar } from "../components/ui/Overlay";
-import { ExternalArrow } from "../components/ui/icons";
 
 type Sentence = Answer["sentences"][number];
 
@@ -78,6 +77,12 @@ export default function AnswerPage() {
     [info.service],
   );
   const readUrls = [...new Set((answer?.versions ?? []).map((v) => v.sourceUrl))];
+  // "No change to report yet" (one published version per document): no subtitle promising changes.
+  const single =
+    answer && !answer.supported && !answer.versions.length && info.service
+      ? singlePublished(info.service.policyUrls, info.service.timeline)
+      : null;
+  if (!readUrls.length && single?.length === 1) readUrls.push(single[0].version.sourceUrl);
   const contextDoc = readUrls.length === 1 ? documents.find((d) => d.sourceUrl === readUrls[0]) : undefined;
   const back = `/service/${encodeURIComponent(slug)}`;
 
@@ -90,11 +95,13 @@ export default function AnswerPage() {
         </Link>
       </p>
       <h1 className="ans-question">{question || "No question asked"}</h1>
-      <p className="ans-scope">
-        {since
-          ? `Changes since ${formatDate(since)}`
-          : "Changes in the newest published version of each document"}
-      </p>
+      {!single && (
+        <p className="ans-scope">
+          {since
+            ? `Changes since ${formatDate(since)}`
+            : "Changes in the newest published version of each document"}
+        </p>
+      )}
 
       {!question.trim() ? (
         <p className="ans-line">
@@ -157,6 +164,17 @@ function AnswerBody({
   const { quotes, numberOf, marks } = useMemo(() => numberQuotes(answer), [answer]);
   const [lit, setLit] = useState<number | null>(null);
   const hasMap = answer.versions.length > 0;
+  // One published version per document: no versions were read, but there is a picture to point at.
+  const singleDocs = !hasMap && !answer.supported && service ? singlePublished(service.policyUrls, service.timeline) : null;
+  const mapVersions = hasMap
+    ? answer.versions
+    : (singleDocs ?? []).flatMap((doc) => service?.timeline.filter((v) => v.versionNo === doc.version.versionNo) ?? []);
+  // A quote whose whole clause the answer already quotes is not printed twice.
+  const answered = answer.sentences.map((sentence) => sentence.text).join(" ").replace(/\s+/g, " ");
+  const quotedInFull = (change: Change) =>
+    change.changeType === "added" &&
+    Boolean(change.newClause?.text) &&
+    answered.includes((change.newClause?.text ?? "").replace(/\s+/g, " ").trim());
   const serviceName = answer.serviceName || service?.name || slug;
   const back = `/service/${encodeURIComponent(slug)}`;
   const versionOf = (no: number | undefined) =>
@@ -217,10 +235,10 @@ function AnswerBody({
 
   // Versions read, oldest and newest, for the "no supported change" sentence and its next step.
   const read = [...answer.versions].sort((a, b) => (a.capturedAt < b.capturedAt ? -1 : 1));
-  const span = (v: Version) => `${formatDate(v.capturedAt)} (v${v.versionNo})`;
+  const span = (v: Version) => versionDate(v.capturedAt, v.versionNo);
   const readUrls = new Set(read.map((v) => v.sourceUrl));
   const about = conceptWords(answer.matchedConcepts);
-  let noneTitle: ReactNode = "No supported change found";
+  let noneTitle: ReactNode = "No change found for this question";
   let noneWhat: ReactNode = null;
   let noneNext: ReactNode = null;
   if (!answer.supported) {
@@ -283,7 +301,7 @@ function AnswerBody({
   }
 
   return (
-    <div className="ans-grid" data-map={hasMap || undefined}>
+    <div className="ans-grid" data-map={mapVersions.length > 0 || undefined}>
       <div className="ans-main">
         <section aria-labelledby="ans-answer-title" aria-live="polite">
           <h2 className="sr-only" id="ans-answer-title">
@@ -321,6 +339,7 @@ function AnswerBody({
                   version={versionOf((change.newClause ?? change.oldClause)?.versionNo)}
                   lit={lit === number}
                   onLight={setLit}
+                  inAnswer={quotedInFull(change)}
                 />
               ))}
             </ol>
@@ -328,8 +347,16 @@ function AnswerBody({
         )}
       </div>
 
-      {hasMap && (
-        <EvidenceMap slug={slug} answer={answer} service={service} marks={marks} lit={lit} numbered={quotes.length > 0} />
+      {mapVersions.length > 0 && (
+        <EvidenceMap
+          slug={slug}
+          versions={mapVersions}
+          title={hasMap ? "Versions read" : mapVersions.length === 1 ? "The published version" : "The published versions"}
+          service={service}
+          marks={marks}
+          lit={lit}
+          numbered={quotes.length > 0}
+        />
       )}
     </div>
   );
@@ -342,6 +369,7 @@ function QuoteItem({
   version,
   lit,
   onLight,
+  inAnswer,
 }: {
   slug: string;
   number: number;
@@ -349,6 +377,8 @@ function QuoteItem({
   version?: Version;
   lit: boolean;
   onLight: (n: number | null) => void;
+  /** The answer above already quotes this whole (added) clause: say so instead of repeating it. */
+  inAnswer?: boolean;
 }) {
   const clause = change.newClause ?? change.oldClause;
   const proof = version ? proofOf(version) : "none";
@@ -374,9 +404,7 @@ function QuoteItem({
         {version && (
           <>
             <span aria-hidden="true">·</span>
-            <span>
-              {formatDate(version.capturedAt)} (v{version.versionNo})
-            </span>
+            <span className="ans-quote-date">{versionDate(version.capturedAt, version.versionNo)}</span>
             <span aria-hidden="true">·</span>
             <ProofMark state={proof} />
             {proof === "anchored" && (
@@ -390,9 +418,13 @@ function QuoteItem({
           </>
         )}
       </p>
-      <p className="ans-quote-text">
-        <ClauseDiff before={change.oldClause?.text} after={change.newClause?.text} />
-      </p>
+      {inAnswer ? (
+        <p className="ans-quote-same">The answer above quotes this clause in full.</p>
+      ) : (
+        <p className="ans-quote-text">
+          <ClauseDiff before={change.oldClause?.text} after={change.newClause?.text} />
+        </p>
+      )}
       {change.concepts.length > 0 && (
         <p className="ans-quote-concepts">{[...new Set(change.concepts.map((c) => c.label))].join(", ")}</p>
       )}
@@ -401,20 +433,23 @@ function QuoteItem({
 }
 
 /**
- * The versions read, drawn exactly like trail rows (one character scale per document, tall accent
- * ticks for changes since the version before); quoted ticks carry their number and an ink cap and
- * rise in citation order once the map is on screen.
+ * The versions read, drawn like trail rows (one character scale per document). The oldest version
+ * read of each document is the baseline (no accents); each later row accents its changes against
+ * the row below it (lib/trail readPlan). Quoted ticks carry their number and an ink cap and rise in
+ * citation order once the map is on screen.
  */
 function EvidenceMap({
   slug,
-  answer,
+  versions,
+  title,
   service,
   marks,
   lit,
   numbered,
 }: {
   slug: string;
-  answer: Answer;
+  versions: Version[];
+  title: string;
   service?: Service;
   marks: ReadonlyMap<string, number[]>;
   lit: number | null;
@@ -422,15 +457,22 @@ function EvidenceMap({
 }) {
   const cache = useTrailCache(slug);
   const { details, comparisons, needDetail, needComparison } = cache;
-  const previous = (no: number) => service?.timeline.find((v) => v.versionNo === no)?.previousVersionNo ?? null;
+
+  const docs = service ? splitDocuments(service.policyUrls, versions) : [];
+  const groups = docs.length
+    ? docs.filter((d) => d.versions.length)
+    : [{ key: "all", name: "", sourceUrl: "", versions: [...versions].reverse() }];
+  const plans = groups.map((group) => readPlan(group.versions));
+  const planKey = plans.map((plan) => [...plan.entries()].map(([no, src]) => `${no}:${src?.from ?? ""}`).join()).join("|");
+
   useEffect(() => {
-    for (const version of answer.versions) {
-      if (!details.has(version.versionNo)) needDetail(version.versionNo);
-      const prev = previous(version.versionNo);
-      if (prev != null && !comparisons.has(`${prev}-${version.versionNo}`)) needComparison(prev, version.versionNo);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- previous() reads the service timeline
-  }, [answer.versions, service, details, comparisons, needDetail, needComparison]);
+    for (const plan of plans)
+      for (const [no, source] of plan) {
+        if (!details.has(no)) needDetail(no);
+        if (source && !comparisons.has(`${source.from}-${source.to}`)) needComparison(source.from, source.to);
+      }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- planKey covers the plans
+  }, [planKey, details, comparisons, needDetail, needComparison]);
 
   const ref = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
@@ -450,18 +492,16 @@ function EvidenceMap({
     return () => observer.disconnect();
   }, []);
 
-  const docs = service ? splitDocuments(service.policyUrls, answer.versions) : [];
-  const groups = docs.length
-    ? docs.filter((d) => d.versions.length)
-    : [{ key: "all", name: "", sourceUrl: "", versions: [...answer.versions].reverse() }];
+  const single = versions.length === groups.length && groups.every((group) => group.versions.length === 1);
 
   return (
     <aside className="ans-map" ref={ref} data-seen={seen || undefined} aria-labelledby="ans-map-title">
       <h2 className="ans-h2" id="ans-map-title">
-        Versions read
+        {title}
       </h2>
-      <TrailKey map numbered={numbered} />
-      {groups.map((group) => {
+      <TrailKey map numbered={numbered} changed={single ? null : undefined} />
+      {groups.map((group, g) => {
+        const plan = plans[g];
         const longest = Math.max(
           0,
           ...group.versions.map((v) => {
@@ -475,19 +515,24 @@ function EvidenceMap({
             <ol className="ans-map-rows">
               {group.versions.map((version) => {
                 const detail = details.get(version.versionNo);
-                const prev = previous(version.versionNo);
-                const comparison = prev != null ? comparisons.get(`${prev}-${version.versionNo}`) : undefined;
+                const source = plan.get(version.versionNo) ?? null;
+                const comparison = source ? comparisons.get(`${source.from}-${source.to}`) : undefined;
                 const clauses = isLoaded(detail)
-                  ? alignRow(detail.clauses, isLoaded(comparison) ? changeInfo(comparison.changes) : new Map())
+                  ? alignRow(detail.clauses, isLoaded(comparison) ? sideInfo(comparison.changes, "new", `since v${source?.from}`) : new Map())
                   : undefined;
                 const proof = proofOf(version);
+                const changed = isLoaded(comparison) ? countWords(sideCounts(comparison.changes, "new")) : "";
                 const counts = isLoaded(detail)
                   ? [
                       plural(detail.clauses.length, "clause"),
-                      prev == null
-                        ? "first published version"
+                      !source
+                        ? single
+                          ? "nothing to compare it with yet"
+                          : "the oldest version read"
                         : isLoaded(comparison)
-                          ? countWords(changeCounts(comparison.changes)) || "no clause changed"
+                          ? changed
+                            ? `${changed} since v${source.from}`
+                            : `no clause changed since v${source.from}`
                           : "",
                     ]
                       .filter(Boolean)
@@ -502,22 +547,18 @@ function EvidenceMap({
                       <span className="ans-map-date">{formatDate(version.capturedAt)}</span>
                       <span className="ans-map-vno">v{version.versionNo}</span>
                       <ProofMark state={proof} />
-                      {version.anchorUrl && (
-                        <a className="ans-map-tx" href={version.anchorUrl} target="_blank" rel="noreferrer">
-                          Transaction
-                          <ExternalArrow />
-                          <span className="sr-only"> for version {version.versionNo} (opens in a new tab)</span>
-                        </a>
+                      {proof === "anchored" && (
+                        <Link
+                          className="ans-map-verify"
+                          to={`/verify?service=${encodeURIComponent(slug)}&version=${version.versionNo}`}
+                        >
+                          Verify<span className="sr-only"> version {version.versionNo}</span>
+                        </Link>
                       )}
                     </p>
                     <div className="ans-map-strip">
                       {clauses ? (
-                        <Strip
-                          clauses={clauses}
-                          longestChars={longest}
-                          numbers={marks.size ? marks : undefined}
-                          lit={lit}
-                        />
+                        <Strip clauses={clauses} longestChars={longest} numbers={marks.size ? marks : undefined} lit={lit} />
                       ) : (
                         <div className="tr-loading" aria-hidden="true">
                           <span>{detail instanceof Error ? "Clauses could not load" : "Reading clauses…"}</span>

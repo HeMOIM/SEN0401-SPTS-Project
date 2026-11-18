@@ -16,7 +16,7 @@
 
 @media (max-width: 1100px) {
   .svc {
-    --col-meta: 160px;
+    --col-meta: 176px;
     --col-counts: 176px;
     --col-gap: var(--space-md);
   }
@@ -103,7 +103,7 @@
 }
 
 .tr-key-tick {
-  fill: var(--tick);
+  fill: var(--tick-clause);
 }
 
 .tr-key-changed {
@@ -141,8 +141,15 @@
   outline-offset: 2px;
 }
 
-.tr-key-hint {
-  font-weight: 600;
+/* The since caption's fixed slot: the same box whether empty or not (one line, at least as wide as
+   the caption), so the key line wraps the same way and picking a date reflows nothing. */
+.tr-key-since {
+  min-height: 20px;
+  min-width: min(100%, 25rem);
+  margin-left: auto;
+  font: var(--type-label);
+  white-space: nowrap;
+  text-align: right;
 }
 
 .ui-tooltip--prose {
@@ -160,18 +167,73 @@
   background: var(--band);
 }
 
+/* "Select two versions to compare them.": directly above the rows, on the toggle column. */
+.tr-instruction {
+  padding-block: var(--space-xs);
+  font: var(--type-label);
+}
+
+/* Each row is its own stacking context: the selected tick's column sits behind the row's content. */
 .tr-row {
+  --strip-above: var(--space-xs);
+  --strip-below: 28px;
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: var(--col-meta) minmax(0, 1fr) var(--col-counts);
   grid-template-areas:
     "label strip counts"
     "label under proof";
-  grid-template-rows: 40px 20px;
+  grid-template-rows: 44px 20px;
   column-gap: var(--col-gap);
   row-gap: var(--space-xs);
   padding-block: var(--space-xs);
-  min-height: 72px;
+  min-height: 76px;
+}
+
+/* The since cut: a 2px ink line between the oldest row in range and the next one (no reflow). */
+.tr-row[data-cut]::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--bleed));
+  right: calc(-1 * var(--bleed));
+  bottom: var(--cut-at, -1px);
+  height: 2px;
+  background: var(--ink);
+  pointer-events: none;
+  animation: cut-in var(--duration-state) linear both;
+}
+
+@keyframes cut-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Connectors: 1px accent lines from a changed clause to its old position in the row below. */
+.tr-links {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tr-links path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1px;
+  stroke-dasharray: 1;
+  animation: link-draw var(--duration-tick) linear 200ms both;
+}
+
+@keyframes link-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 .tr-row[hidden] {
@@ -218,6 +280,80 @@
   outline-offset: 0;
 }
 
+/* Line 1: toggle, date, From/To; line 2: vN under the date. */
+.tr-line {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-sm);
+}
+
+.tr-line .tr-check {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.tr-line .tr-date {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.tr-line .tr-role {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.tr-line .tr-vno {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+}
+
+.tr-line[data-plain] {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.tr-line[data-plain] .tr-date,
+.tr-line[data-plain] .tr-vno {
+  grid-column: 1;
+}
+
+.tr-line[data-plain] .tr-role {
+  grid-column: 2;
+}
+
+/* The compare toggle: the Checkbox look (18px, 1.5px ink stroke; picked = ink fill + drawn check). */
+.tr-check {
+  display: grid;
+  place-items: center;
+  width: var(--size-checkbox);
+  height: var(--size-checkbox);
+  border: var(--stroke-control) solid var(--ink);
+  border-radius: var(--rounded-control);
+  background: var(--page);
+  color: var(--on-primary);
+  transition: background-color 120ms linear;
+}
+
+.tr-check[data-picked] {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.tr-label:not([aria-disabled="true"]):hover .tr-check[data-picked] {
+  background: var(--primary-hover);
+}
+
+.tr-label:active .tr-check {
+  transform: translateY(1px);
+}
+
+/* Unpublished rows of a comparable document: no toggle, the date stays on the same line. */
+.tr-check--none {
+  visibility: hidden;
+}
+
 .tr-label--skeleton {
   gap: var(--space-xs);
 }
@@ -241,6 +377,7 @@
 .tr-role {
   font: var(--type-label);
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .tr-strip-cell {
@@ -261,13 +398,15 @@
 
 .tr-base {
   fill: var(--tick);
-}
-
-.tr-tick {
-  fill: var(--tick);
   transition: opacity var(--duration-state) linear;
 }
 
+.tr-tick {
+  fill: var(--tick-clause);
+  transition: opacity var(--duration-state) linear;
+}
+
+/* Accented ticks keep the accent in every state, selected included (never recoloured ink). */
 .tr-tick.is-changed {
   fill: var(--accent);
   transform-box: fill-box;
@@ -275,31 +414,50 @@
   animation: tick-rise var(--duration-tick) linear both;
 }
 
-.tr-tick.is-lifted {
-  fill: var(--ink);
-  animation: none;
-}
-
 @keyframes tick-rise {
   from {
     transform: scaleY(0.4);
-    fill: var(--tick);
+    fill: var(--tick-clause);
   }
   to {
     transform: scaleY(1);
   }
 }
 
-.tr-row[data-outside] .tr-tick,
-.tr-row[data-outside] .tr-base {
+/* Selected: a 2px ink cap above the tick and a shade column the height of the row behind it. */
+.tr-cap.is-selected {
+  fill: var(--ink);
+}
+
+.tr-column {
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--strip-above, 0px));
+  bottom: calc(-1 * var(--strip-below, 0px));
+  background: var(--shade);
+  pointer-events: none;
+}
+
+/* The tooltip anchor: the strip column (raised over the date line on phones). */
+.tr-tip-anchor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--tip-rise, 0px));
+  bottom: 0;
+  pointer-events: none;
+}
+
+/* Outside the picked pair or outside "since": ticks at 30%, words stay readable. */
+.tr-row:is([data-outside], [data-dim]) :is(.tr-tick, .tr-base, .tr-cap) {
   opacity: 0.3;
 }
 
 /* Changed ticks are buttons: a 24px target over each, named, with a tooltip. */
 .tr-hit {
   position: absolute;
-  top: 0;
-  height: 40px;
+  bottom: 0;
+  height: 44px;
   cursor: pointer;
   border-radius: var(--rounded-control);
 }
@@ -316,7 +474,7 @@
 .tr-tip {
   display: grid;
   gap: var(--space-xs);
-  max-width: 360px;
+  max-width: none;
   padding: var(--space-sm);
 }
 
@@ -333,7 +491,7 @@
 .tr-loading {
   display: flex;
   align-items: center;
-  height: 40px;
+  height: 44px;
   padding: 0 var(--space-sm);
   border-radius: var(--rounded-control);
   font: var(--type-small);
@@ -344,6 +502,10 @@
 .tr-dashed {
   justify-content: center;
   border: var(--stroke-control) dashed var(--tick);
+}
+
+.tr-under-text {
+  position: relative;
 }
 
 .tr-loading {
@@ -423,24 +585,6 @@
   inset: -2px -4px;
 }
 
-/* The since cut: one unit (2px ink line + its words) directly below the oldest row read. */
-.tr-cut {
-  grid-column: 1 / -1;
-  margin-top: var(--space-sm);
-  margin-inline: calc(-1 * var(--bleed));
-  padding: var(--space-xs) var(--bleed) 0;
-  border-top: 2px solid var(--ink);
-  font: var(--type-label);
-  animation: cut-drop var(--duration-state) linear both;
-}
-
-@keyframes cut-drop {
-  from {
-    transform: translateY(-8px);
-    opacity: 0;
-  }
-}
-
 .tr-more {
   margin-top: var(--space-xs);
   font: var(--type-label);
@@ -455,27 +599,50 @@
 
 /* ---------------------------------------------------------------- ask bar */
 
-/* Input from L1 to L3; Since and Ask in the counts column. */
+/* Input from L1 to L3; Since and Ask in the counts column; the one-version notice above both. */
 .askbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--col-counts);
+  grid-template-areas:
+    "notice notice"
+    "question side"
+    "notes date";
   column-gap: var(--col-gap);
   align-items: start;
   margin-top: var(--space-lg);
 }
 
+/* Same weight as the field it sits on: band, a 4px ink bar, 15/22 ink text. */
+.askbar-notice {
+  grid-area: notice;
+  margin-bottom: var(--space-md);
+  padding: var(--padding-notice);
+  background: var(--band);
+  box-shadow: inset 4px 0 0 var(--ink);
+  font: var(--type-notice);
+  color: var(--ink);
+  max-width: calc(100% - var(--col-counts) - var(--col-gap));
+}
+
+.askbar-notice strong {
+  font-weight: 700;
+}
+
 .askbar-question {
-  grid-column: 1;
-  grid-row: 1;
+  grid-area: question;
+}
+
+/* Both label lines are 24px, so "Since" sits on "Ask about ..." and Ask aligns with the input. */
+.askbar-question .ui-label,
+.askbar-since .ui-label {
+  line-height: 24px;
 }
 
 .askbar-side {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  grid-area: side;
+  display: grid;
+  grid-template-rows: 24px var(--height-field);
+  row-gap: var(--space-sm);
 }
 
 /* "Since" sits on the label line: label and a compact trigger side by side. */
@@ -486,7 +653,7 @@
 }
 
 .askbar-since .ui-select-trigger {
-  height: 28px;
+  height: 24px;
   padding: 0 var(--space-xs) 0 var(--space-sm);
   font: var(--type-small);
 }
@@ -497,14 +664,12 @@
 }
 
 .askbar-date {
-  grid-column: 2;
-  grid-row: 2;
+  grid-area: date;
   margin-top: var(--space-sm);
 }
 
 .askbar-notes {
-  grid-column: 1;
-  grid-row: 2;
+  grid-area: notes;
 }
 
 .askbar-progress {
@@ -558,11 +723,18 @@
   font: var(--type-small);
 }
 
+/* The RDF download: a quiet line after the list, not a heading-level action. */
 .cmp-export {
+  margin-top: var(--space-lg);
+  font: var(--type-small);
+  color: var(--muted);
+}
+
+.cmp-export a {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  font: var(--type-label);
+  color: var(--ink);
 }
 
 .cmp-message {
@@ -574,29 +746,39 @@
   margin-top: var(--space-md);
 }
 
+/* By category: one 1px rule above each heading, none between its rows. */
 .cmp-groups {
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
-  margin-top: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.cmp-group {
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--hairline);
 }
 
 .cmp-group-title {
   font: var(--type-h3);
 }
 
+/* Rows are separated by 24px of space only; the flash area bleeds 8px without moving text. */
 .cmp-list {
-  margin-top: var(--space-sm);
+  display: grid;
+  row-gap: var(--space-lg);
+  margin-top: var(--space-lg);
+}
+
+.cmp-group .cmp-list {
+  margin-top: var(--space-md);
 }
 
 .chg {
-  padding-block: var(--space-md);
-  border-top: 1px solid var(--hairline);
-  outline-offset: 4px;
-}
-
-.cmp-list > .chg:last-child {
-  border-bottom: 1px solid var(--hairline);
+  margin: calc(-1 * var(--space-sm));
+  padding: var(--space-sm);
+  border-radius: var(--rounded-control);
+  outline-offset: 0;
 }
 
 .chg.is-flash {
@@ -689,18 +871,31 @@
   .tr-key-info {
     margin-left: calc(-1 * var(--space-sm));
   }
-  .tr-key-hint {
-    display: none;
+  .tr-key-since {
+    flex-basis: 100%;
+    margin-left: 0;
+    /* regular weight keeps the caption on one line down to 375px (331px of 343px) */
+    font: var(--type-small);
+    white-space: normal;
+    text-align: left;
   }
 
-  /* Rows <= 96px: date + vN + proof + Verify / strip / counts and categories. */
+  /* Rows <= 96px, 16px apart: toggle + date + vN + proof + Verify / strip / counts and categories. */
+  .tr-rows {
+    display: grid;
+    row-gap: var(--space-md);
+  }
   .tr-row {
+    --strip-above: 28px;
+    --strip-below: 28px;
+    --tip-rise: 28px;
+    --cut-at: -9px;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "label proof"
       "strip strip"
       "under under";
-    grid-template-rows: 24px 40px 20px;
+    grid-template-rows: 24px 44px 20px;
     column-gap: var(--space-sm);
     row-gap: var(--space-xs);
     padding-block: 0 var(--space-xs);
@@ -708,10 +903,17 @@
   }
   .tr-label {
     flex-direction: row;
-    align-items: baseline;
+    align-items: center;
     justify-content: flex-start;
     gap: var(--space-sm);
     padding: 0 var(--space-sm);
+    min-width: 0;
+  }
+  .tr-line,
+  .tr-line[data-plain] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
     min-width: 0;
   }
   /* 44px target without growing the row. */
@@ -739,20 +941,38 @@
   .tr-verify::after {
     inset: -12px -8px;
   }
+  /* The bracket sits 8px in from the screen edge, inside the 16px margin. */
   .tr-bracket {
-    left: 2px;
+    left: var(--space-sm);
+    width: var(--space-xs);
   }
   .tr-more {
     min-height: 44px;
+    margin-top: var(--space-md);
+  }
+  /* Two lines at most, so the tooltip fits between the key line and the row it explains. */
+  .tr-tip-title,
+  .tr-tip-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .askbar {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "notice"
+      "question"
+      "side"
+      "date"
+      "notes";
     margin-top: var(--space-md);
   }
+  .askbar-notice {
+    max-width: none;
+  }
   .askbar-side {
-    grid-column: 1;
-    grid-row: 2;
+    display: flex;
     flex-direction: row;
     align-items: stretch;
     gap: var(--space-sm);
@@ -769,19 +989,11 @@
     flex: none;
     min-width: 104px;
   }
-  .askbar-date {
-    grid-column: 1;
-    grid-row: 3;
-  }
-  .askbar-notes {
-    grid-column: 1;
-    grid-row: 4;
-  }
 
   .cmp {
     max-width: none;
   }
-  .cmp-export {
+  .cmp-export a {
     min-height: 44px;
   }
 }

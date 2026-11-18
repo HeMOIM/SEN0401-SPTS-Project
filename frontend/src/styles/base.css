@@ -30,12 +30,16 @@ body {
   display: flex;
   flex-direction: column;
   font: var(--type-body);
-  font-variant-numeric: tabular-nums;
   color: var(--ink);
   background: var(--page);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* Prose keeps proportional figures (dates read as words); counts that line up use tabular ones. */
+:is(.tr-counts, .tr-under, .ans-map-under, .rvw-count, .ui-two-seg-text) {
+  font-variant-numeric: tabular-nums;
 }
 
 #root {
