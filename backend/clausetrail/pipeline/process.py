@@ -177,8 +177,8 @@ def process_version(
         session.add(run)
         session.flush()
         try:
-            # the retry bypasses the cache so the model gets a fresh chance
-            result = extract(version.text, llm, session=session, use_cache=(attempt == 1))
+            # the retry gets fresh answers (its own cache tag) and resumes from them if a run is cut short
+            result = extract(version.text, llm, session=session, cache_tag="" if attempt == 1 else f"attempt{attempt}")
         except LLMError as exc:
             run.outcome = "error"
             run.report = f"LLM call failed: {exc}"

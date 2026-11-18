@@ -141,12 +141,12 @@ def _fuzzy_span(clause: str, doc: str) -> tuple[int, int] | None:
     return best[1], best[2]
 
 
-def segment(text: str, llm: LLM, session: Session | None, use_cache: bool) -> tuple[list[ClauseDraft], list[str]]:
+def segment(text: str, llm: LLM, session: Session | None, use_cache: bool, cache_tag: str = "") -> tuple[list[ClauseDraft], list[str]]:
     system = load_prompt("segment")
     drafts: list[ClauseDraft] = []
     unlocated: list[str] = []
     for offset, chunk in chunk_text(text):
-        data = llm.complete_json("segment", system, chunk, session=session, use_cache=use_cache)
+        data = llm.complete_json("segment", system, chunk, session=session, use_cache=use_cache, cache_tag=cache_tag)
         raw = data.get("clauses")
         if not isinstance(raw, list):
             raise LLMError("segmentation output has no 'clauses' list")
@@ -167,12 +167,12 @@ def segment(text: str, llm: LLM, session: Session | None, use_cache: bool) -> tu
     return drafts, unlocated
 
 
-def classify(drafts: list[ClauseDraft], llm: LLM, session: Session | None, use_cache: bool) -> None:
+def classify(drafts: list[ClauseDraft], llm: LLM, session: Session | None, use_cache: bool, cache_tag: str = "") -> None:
     system = load_prompt("classify").replace("{catalogue}", get_ontology().prompt_catalogue())
     for b in range(0, len(drafts), CLASSIFY_BATCH):
         batch = drafts[b : b + CLASSIFY_BATCH]
         user = "\n".join(f"{i + 1}. {d.text}" for i, d in enumerate(batch))
-        data = llm.complete_json("classify", system, user, session=session, use_cache=use_cache)
+        data = llm.complete_json("classify", system, user, session=session, use_cache=use_cache, cache_tag=cache_tag)
         results = data.get("results")
         if not isinstance(results, list):
             raise LLMError("classification output has no 'results' list")
@@ -190,8 +190,8 @@ def classify(drafts: list[ClauseDraft], llm: LLM, session: Session | None, use_c
                 d.confidence = -1.0  # malformed -> SHACL rejects it
 
 
-def extract(text: str, llm: LLM, session: Session | None = None, use_cache: bool = True) -> ExtractionResult:
-    drafts, unlocated = segment(text, llm, session, use_cache)
+def extract(text: str, llm: LLM, session: Session | None = None, use_cache: bool = True, cache_tag: str = "") -> ExtractionResult:
+    drafts, unlocated = segment(text, llm, session, use_cache, cache_tag)
     # de-duplicate identical spans the model may have repeated
     seen: set[tuple[int, int, str]] = set()
     unique = []
@@ -200,7 +200,7 @@ def extract(text: str, llm: LLM, session: Session | None = None, use_cache: bool
         if key not in seen:
             seen.add(key)
             unique.append(d)
-    classify(unique, llm, session, use_cache)
+    classify(unique, llm, session, use_cache, cache_tag)
     kept = [d for d in unique if d.concepts]
     dropped = len(unique) - len(kept)
     kept.sort(key=lambda d: (d.span_start if d.span_start >= 0 else 10**12))

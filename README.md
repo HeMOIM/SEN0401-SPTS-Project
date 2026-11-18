@@ -140,8 +140,11 @@ NEW_ANCHOR_ADDRESS=0x... npx hardhat run scripts/rotate-anchor-key.js --network 
 
 All settings are environment variables; see [`.env.example`](.env.example). The LLM is any
 OpenAI-compatible chat-completions API (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`), with an optional
-smaller fallback model for segmentation (`LLM_FALLBACK_*`). Results are cached per input and prompt
-version, and only changed versions are processed.
+fallback model, possibly at another provider, used when the first one fails or is rate limited
+(`LLM_FALLBACK_*`; `LLM_FALLBACK_STAGES` picks the stages, segmentation by default). Each version records
+which model processed it. Results are cached per input and prompt version (a retry attempt keeps its own
+cache, so a run cut short by a rate limit resumes instead of starting over), and only changed versions
+are processed.
 
 ## Objectives and evaluation
 

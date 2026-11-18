@@ -76,7 +76,7 @@ class FakeLLM:
     def models_used(self) -> str:
         return self.model_name
 
-    def complete_json(self, stage, system, user, *, session=None, use_cache=True, timeout=None):
+    def complete_json(self, stage, system, user, *, session=None, use_cache=True, timeout=None, cache_tag=""):
         self.calls.append(stage)
         if stage in self.fail_stages:
             raise LLMError(f"{stage}: simulated outage")
@@ -137,7 +137,7 @@ class CorruptingLLM(FakeLLM):
 
     def complete_json(self, stage, system, user, **kw):
         data = super().complete_json(stage, system, user, **kw)
-        first_attempt = kw.get("use_cache", True)
+        first_attempt = kw.get("use_cache", True) and not kw.get("cache_tag")
         if stage == "classify" and (self.mode == "always" or first_attempt):
             for r in data["results"]:
                 if r["concepts"]:

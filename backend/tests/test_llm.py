@@ -104,3 +104,29 @@ def test_segmentation_falls_back_to_the_second_model():
     assert client.models_used() == "main-model (fallback: segment=small-model)"
     with pytest.raises(LLMError):  # classification has no fallback model
         client.complete_json("classify", "sys", "text")
+
+
+def test_fallback_stages_are_configurable():
+    def handler(req):
+        if json.loads(req.content)["model"] == "main-model":
+            return httpx.Response(401, json={"error": "bad key"})
+        return ok({"results": []})
+
+    client = OpenAICompatibleLLM(settings(llm_fallback_model="small-model", llm_fallback_stages="segment,classify"), transport=httpx.MockTransport(handler))
+    assert client.complete_json("classify", "sys", "text") == {"results": []}
+
+
+def test_retry_attempt_has_its_own_cache_and_resumes_from_it(session):
+    """A retry must not reuse the first attempt's answers, but a cut-short retry must not start over."""
+    calls = []
+
+    def handler(req):
+        calls.append(1)
+        return ok({"n": len(calls)})
+
+    client = OpenAICompatibleLLM(settings(), transport=httpx.MockTransport(handler))
+    assert client.complete_json("segment", "sys", "chunk", session=session) == {"n": 1}
+    assert client.complete_json("segment", "sys", "chunk", session=session) == {"n": 1}  # first attempt: cached
+    assert client.complete_json("segment", "sys", "chunk", session=session, cache_tag="attempt2") == {"n": 2}  # fresh
+    assert client.complete_json("segment", "sys", "chunk", session=session, cache_tag="attempt2") == {"n": 2}  # resumed
+    assert len(calls) == 2

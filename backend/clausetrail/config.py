@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     llm_fallback_base_url: str = ""
     llm_fallback_api_key: str = ""
     llm_fallback_model: str = ""
+    llm_fallback_stages: str = "segment"  # comma-separated pipeline stages that may use the fallback model
     # e.g. "low" for reasoning models such as gpt-oss on Groq; empty = not sent
     llm_reasoning_effort: str = ""
     confidence_threshold: float = 0.75

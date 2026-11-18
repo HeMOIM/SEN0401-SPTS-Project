@@ -77,6 +77,7 @@ class LLM(Protocol):
         session: Session | None = None,
         use_cache: bool = True,
         timeout: float | None = None,
+        cache_tag: str = "",
     ) -> dict: ...
 
     def models_used(self) -> str: ...
@@ -154,16 +155,20 @@ class OpenAICompatibleLLM:
         session: Session | None = None,
         use_cache: bool = True,
         timeout: float | None = None,
+        cache_tag: str = "",
     ) -> dict:
+        """``cache_tag`` separates the cache of a retry attempt from the first attempt's answers, so a
+        retry gets fresh answers but still resumes where it stopped when a run is cut short."""
         s = self.settings
         timeout = timeout or s.llm_timeout_s
         targets = [(s.llm_base_url, s.llm_api_key, s.llm_model)]
-        if stage == "segment" and s.llm_fallback_model:
+        fallback_stages = {x.strip() for x in s.llm_fallback_stages.split(",") if x.strip()}
+        if stage in fallback_stages and s.llm_fallback_model:
             targets.append((s.llm_fallback_base_url or s.llm_base_url, s.llm_fallback_api_key or s.llm_api_key, s.llm_fallback_model))
 
         errors = []
         for i, (base_url, key, model) in enumerate(targets):
-            cache_key = self._cache_key(model, stage, system, user)
+            cache_key = self._cache_key(model, f"{stage}#{cache_tag}" if cache_tag else stage, system, user)
             if session is not None and use_cache:
                 hit = session.get(LLMCache, cache_key)
                 if hit is not None:
