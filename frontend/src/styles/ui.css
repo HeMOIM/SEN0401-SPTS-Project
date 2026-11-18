@@ -639,87 +639,76 @@ a.ui-button--quiet:hover {
 
 /* ---------------------------------------------------------------- segmented choice and radios */
 
-/* A joined set inside the field border (document tabs, by contrast, are bare text). */
+/* A joined set of keys inside the field border (document tabs, by contrast, are bare text). The
+   selected key is ink with page-coloured text; one ink thumb slides between the keys. */
 .ui-segments {
   position: relative;
+  isolation: isolate;
   align-self: flex-start;
-  display: inline-flex;
-  flex-wrap: wrap;
+  /* equal keys, so the thumb keeps one width and only slides */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--page);
   border: var(--width-field-border) solid var(--field-border);
   border-radius: var(--rounded-control);
 }
 
 .ui-segment {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
   padding: var(--space-sm) var(--space-md);
   font: 500 1rem/1.5 var(--font-next);
   color: var(--muted);
+  text-align: center;
   cursor: pointer;
 }
 
 .ui-segment + .ui-segment {
-  box-shadow: inset 1px 0 0 var(--field-border);
+  border-left: 1px solid var(--field-border);
 }
 
-.ui-segment::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: transparent;
-}
-
-.ui-segment:is([data-hovered], .is-hover):not([data-selected]) {
+.ui-segment:is([data-hovered], .is-hover):not([data-selected], [data-disabled]) {
   color: var(--ink);
   background: var(--band);
 }
 
 .ui-segment[data-selected] {
-  color: var(--ink);
+  color: var(--page);
   font-weight: 600;
 }
 
-/* Without the sliding background (not measured yet) the selected segment draws its own. */
+/* Before the thumb is measured (first paint, no JS layout yet) the selected key fills itself. */
 .ui-segments:not([data-slide]) .ui-segment[data-selected] {
-  background: var(--shade);
-}
-
-.ui-segments:not([data-slide]) .ui-segment[data-selected]::after {
   background: var(--ink);
 }
 
-/* One selected background (shade + 3px ink bar) slides between the segments. */
-.ui-segment-fill,
-.ui-segment-bar {
+.ui-segment-thumb {
   position: absolute;
-  left: 0;
+  z-index: 0;
   top: 0;
-  width: 1px;
-  height: 1px;
-  transform-origin: 0 0;
+  bottom: 0;
+  left: 0;
+  background: var(--ink);
   pointer-events: none;
 }
 
-.ui-segment-fill {
-  background: var(--shade);
-}
-
-.ui-segment-bar {
-  height: 3px;
-  background: var(--ink);
-}
-
-.ui-segments[data-slide="move"] :is(.ui-segment-fill, .ui-segment-bar) {
+.ui-segments[data-slide="move"] .ui-segment-thumb {
   transition: transform var(--duration-state) var(--ease-enter);
 }
 
+/* The group clips its keys, so the focus ring is drawn around the whole group. */
 .ui-segment:is([data-focus-visible], .is-focus) {
-  z-index: 1;
+  outline: none;
+}
+
+.ui-segments:has(.ui-segment:is([data-focus-visible], .is-focus)) {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -728,10 +717,6 @@ a.ui-button--quiet:hover {
   color: var(--muted);
   cursor: not-allowed;
   background: var(--band);
-}
-
-.ui-segment[data-disabled]::after {
-  background: none;
 }
 
 .ui-radios {

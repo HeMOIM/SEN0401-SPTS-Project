@@ -79,18 +79,11 @@ export function SegmentedChoice({
       <Label className={hideLabel ? "sr-only" : "ui-label"}>{label}</Label>
       <div className="ui-segments" ref={frame} data-slide={mode}>
         {box && (
-          <>
-            <span
-              className="ui-segment-fill"
-              aria-hidden="true"
-              style={{ transform: `translate(${box.x}px, ${box.y}px) scale(${box.w}, ${box.h})` }}
-            />
-            <span
-              className="ui-segment-bar"
-              aria-hidden="true"
-              style={{ transform: `translate(${box.x}px, ${box.y + box.h - 3}px) scaleX(${box.w})` }}
-            />
-          </>
+          <span
+            className="ui-segment-thumb"
+            aria-hidden="true"
+            style={{ width: `${box.w}px`, transform: `translateX(${box.x}px)` }}
+          />
         )}
         {options.map((option) => (
           <Radio

@@ -325,8 +325,9 @@ no native browser rendering is visible.
 - Date field - segmented date input with a calendar popover (grid of days, month switch, today
   marked by an underline, selected day ink fill). Used for the "A date..." choice of "since".
 - Checkbox - 18px square, 1.5px ink stroke; checked = ink fill with a drawn check; indeterminate
-  bar. Radio / segmented choice - two or more 44px segments with a 3px ink underline on the
-  selected one (Verify source: Tracked copy | Upload a file).
+  bar. Radio / segmented choice - two or more 44px keys joined inside the 1.5px field border, 1px
+  dividers; the selected key is ink with page-coloured text (Verify source: Tracked copy | Upload
+  a file; change list order).
 - Tabs - document switch: text tabs with a 3px ink underline; arrow keys move between tabs.
 - File drop zone - dashed 1.5px band area, "Drop a .txt or .html file, or choose one"; the
   file name and size appear as a row with a remove button.
@@ -400,7 +401,7 @@ except while something is genuinely in progress.
   the rows that stay; leaving rows fade and collapse. A jump to a change or quote sweeps a band
   across it from left to right.
 - Controls: checks draw, radio dots scale from the centre, one tab underline and one segmented
-  background slide between options, popovers drop 4px into place, dialogs scale from 0.98, toasts
+  ink thumb slide between options, popovers drop 4px into place, dialogs scale from 0.98, toasts
   rise 8px, chevrons rotate, Copy swaps to a drawn check and "Copied" for 1.5s.
 - Review's tracked apps: a followed re-crawl's status rises 4px into place under its row with the
   progress line running while the run is queued or fetching; each document's new result fades in
