@@ -21,7 +21,7 @@ advice.
 | `frontend/` | React web app: home, service timeline + Q&A + compare/export, answer view, verify page, review page |
 | `eval/` | labelled evaluation set (175 clauses / 7 policies), macro-F1 script, answer review, task-test material |
 | `services_agreed.csv` | the 10 services agreed with the customer (capture is limited to these and their own domains) |
-| `docs/` | [API reference](docs/api.md), [ontology requirements (LOT)](docs/ontology/ORSD.md), [demo with fictional apps](docs/demo.md) |
+| `docs/` | [complete guide (PDF)](docs/ClauseTrail_Guide.pdf), [API reference](docs/api.md), [ontology requirements (LOT)](docs/ontology/ORSD.md), [demo with fictional apps](docs/demo.md) |
 
 ## Architecture
 
