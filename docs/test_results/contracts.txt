@@ -1,0 +1,16 @@
+
+  PolicyAnchor
+    ✔ registers the deployer as owner and the given anchoring key
+    ✔ anchors a version from the registered key and emits Anchored
+    ✔ reverts with NotAuthorised when another address calls anchor()
+    ✔ reverts with AlreadyAnchored on a second anchor and keeps the first one
+    ✔ keeps slots independent per service and version
+    ✔ rejects empty hashes
+    ✔ returns an empty slot for versions that were never anchored
+    ✔ lets only the owner rotate the anchoring key
+    ✔ refuses the zero address as anchoring key
+    ✔ anchors for well under 100k gas
+
+
+  10 passing (9s)
+
