@@ -1,7 +1,7 @@
 {
   "measured": "2026-12-09",
   "command": "clausetrail objectives --check-chain",
-  "database": "live tracker: 10 services tracked, 17 versions captured, 2 published and anchored",
+  "database": "live tracker: 10 services tracked; 18 versions captured: 2 published and anchored, 15 waiting for the AI step, 1 rejected by the SHACL gate",
   "contract": "0xDF3DB91777037C5416A32B55638acb9F0bFDD930 (Sepolia)",
   "servicesOutsideAgreedList": {
     "count": 0,
