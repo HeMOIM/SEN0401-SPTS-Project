@@ -1,0 +1,100 @@
+{
+ "results": [
+  {
+   "check": "Home lists every demo app",
+   "ok": true,
+   "detail": "ChatterBox, FitTrack, QuickBite, Streamly"
+  },
+  {
+   "check": "Home search 'messaging' narrows the list",
+   "ok": true,
+   "detail": "ChatterBox / 1 of 4 apps matches “messaging” / typed: messaging"
+  },
+  {
+   "check": "Service page shows the version timeline",
+   "ok": true,
+   "detail": "Skip to content  Demo with fictional apps. Not real companies’ terms.  Go to the live tracker ClauseTrail Find an app Verify Review ChatterBox Privacy policy Te"
+  },
+  {
+   "check": "S1 in the browser: location question gives a cited answer",
+   "ok": true,
+   "detail": "http://127.0.0.1:5178/demo/service/chatterbox/answer?q=What+changed+about+my+location+data%3F Skip to content  Demo with fictional apps. Not real companies’ terms.  Go to the live tracker ClauseTrail Find an app Verify Review  ChatterBox Change the question  What changed about my location data"
+  },
+  {
+   "check": "S1 in the browser: answer shown within 5 s",
+   "ok": true,
+   "detail": "1586 ms"
+  },
+  {
+   "check": "Answer page says it is not legal advice",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "S8 in the browser: contacts question gives no change (UI: No change found for this question)",
+   "ok": true,
+   "detail": "Skip to content  Demo with fictional apps. Not real companies’ terms.  Go to the live tracker ClauseTrail Find an app Verify Review  ChatterBox Change the quest"
+  },
+  {
+   "check": "S5 in the browser: tracked copy of ChatterBox v7 verifies as Match",
+   "ok": true,
+   "detail": "Match"
+  },
+  {
+   "check": "S5 in the browser: a copy with one edited character gives Mismatch",
+   "ok": true,
+   "detail": "Mismatch"
+  },
+  {
+   "check": "Review: operator signs in with the demo token and sees the queue",
+   "ok": true,
+   "detail": "0 options available. 3 options available. Skip to content  Demo with fictional apps. Not real companies’ terms.  Go to the live tracker ClauseTrail Find an app Verify Review Review Operator token Oper"
+  },
+  {
+   "check": "Phone width 375px: page does not scroll sideways on /demo/",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Phone width 375px: no unclipped element past the screen edge on /demo/",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Phone width 375px: page does not scroll sideways on /demo/service/chatterbox",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Phone width 375px: no unclipped element past the screen edge on /demo/service/chatterbox",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Phone width 375px: page does not scroll sideways on /demo/verify?service=chatterbox&version=7",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Phone width 375px: no unclipped element past the screen edge on /demo/verify?service=chatterbox&version=7",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Phone width 375px: page does not scroll sideways on /demo/review",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Phone width 375px: no unclipped element past the screen edge on /demo/review",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "No JavaScript errors in the browser console",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}

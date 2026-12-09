@@ -1,0 +1,415 @@
+{
+ "checks": 81,
+ "passed": 81,
+ "failed": [],
+ "all": [
+  {
+   "check": "GET /health",
+   "ok": true,
+   "detail": "{\"ok\":true}"
+  },
+  {
+   "check": "GET /config names the deployed contract",
+   "ok": true,
+   "detail": "{'chainId': 31337, 'contractAddress': '0x5FbDB2315678afecb367f032d93F642f64180aa3', 'publicRpcUrl': 'http://127.0.0.1:8545', 'etherscanBaseUrl': 'https://sepolia.etherscan.io', 'publicBaseIri': 'https://w3id.org/clausetrail/demo/id/', 'disclaimer': \"ClauseTrail reports what a service's published ter"
+  },
+  {
+   "check": "GET /concepts",
+   "ok": true,
+   "detail": "96 entries"
+  },
+  {
+   "check": "GET /services lists the 4 demo apps",
+   "ok": true,
+   "detail": "['chatterbox', 'fittrack', 'quickbite', 'streamly']"
+  },
+  {
+   "check": "GET /services/recent",
+   "ok": true,
+   "detail": "[{\"slug\":\"streamly\",\"name\":\"Streamly\",\"category\":\"Video\",\"version\":{\"id\":15,\"versionNo\":5,\"capturedAt\":\"2026-10-30T03:00"
+  },
+  {
+   "check": "GET /services/chatterbox",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "chatterbox v1: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "57f26d8c5e215e0b vs 57f26d8c5e215e0b"
+  },
+  {
+   "check": "chatterbox v1: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 6"
+  },
+  {
+   "check": "chatterbox v1: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "chatterbox v1: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "57f26d8c5e215e0bf01845efdd626020d26fa6a5aa7d84d019a299b7b8c80516"
+  },
+  {
+   "check": "chatterbox v2: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "8b95325ac9e89255 vs 8b95325ac9e89255"
+  },
+  {
+   "check": "chatterbox v2: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 5"
+  },
+  {
+   "check": "chatterbox v2: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "chatterbox v2: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "8b95325ac9e89255ca341125c82c3309ff916c38ba22a6f5701874564254fa7a"
+  },
+  {
+   "check": "chatterbox v3: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "5311bc38f235f4a1 vs 5311bc38f235f4a1"
+  },
+  {
+   "check": "chatterbox v3: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 6"
+  },
+  {
+   "check": "chatterbox v3: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "chatterbox v3: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "5311bc38f235f4a10e9c7e945eef58cb084de286b41545bd65bbc60220b8901a"
+  },
+  {
+   "check": "chatterbox v4: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "132665045573db2d vs 132665045573db2d"
+  },
+  {
+   "check": "chatterbox v4: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 6"
+  },
+  {
+   "check": "chatterbox v4: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "chatterbox v4: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "132665045573db2d0ba603607719cb54245b96280f19deffd2b338c50266c8c5"
+  },
+  {
+   "check": "chatterbox v5: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "eab83ffe92eab47e vs eab83ffe92eab47e"
+  },
+  {
+   "check": "chatterbox v5: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 6"
+  },
+  {
+   "check": "chatterbox v5: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "chatterbox v5: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "eab83ffe92eab47eb52fd1c63bd0b27c94726482ccd2b423268bd83db61ec20c"
+  },
+  {
+   "check": "chatterbox v6: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "32bd990b8a425d9c vs 32bd990b8a425d9c"
+  },
+  {
+   "check": "chatterbox v6: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 5"
+  },
+  {
+   "check": "chatterbox v6: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "chatterbox v6: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "32bd990b8a425d9c99fafc7b8738a98a3ee3636f936bee08e39d391df9fd5d69"
+  },
+  {
+   "check": "chatterbox v7: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "ebf31e520d8240d6 vs ebf31e520d8240d6"
+  },
+  {
+   "check": "chatterbox v7: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 6"
+  },
+  {
+   "check": "chatterbox v7: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "chatterbox v7: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "ebf31e520d8240d6725d33ca8673850ae4dfc319d0cb9bde3cb3d676c1ad8dbf"
+  },
+  {
+   "check": "GET /services/fittrack",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "fittrack v1: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "1b12c4f2c81a9b91 vs 1b12c4f2c81a9b91"
+  },
+  {
+   "check": "fittrack v1: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 6"
+  },
+  {
+   "check": "fittrack v1: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "fittrack v1: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "1b12c4f2c81a9b916aef9e790b88e468064e5bef21ce6f73350b60e1b9bcbe79"
+  },
+  {
+   "check": "GET /services/quickbite",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "quickbite v1: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "30f62d5eb4055d85 vs 30f62d5eb4055d85"
+  },
+  {
+   "check": "quickbite v1: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 5"
+  },
+  {
+   "check": "quickbite v1: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "quickbite v1: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "30f62d5eb4055d85034cf411f5b14ce0bc9af8504afbebfc710fb984636ff121"
+  },
+  {
+   "check": "quickbite v2: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "5f7202f958237bcb vs 5f7202f958237bcb"
+  },
+  {
+   "check": "quickbite v2: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 5"
+  },
+  {
+   "check": "quickbite v2: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "quickbite v2: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "5f7202f958237bcbf4b30292b8ea6cfff114638b489db9f7a0f56d0451705ae6"
+  },
+  {
+   "check": "quickbite v3: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "f67828797148e90c vs f67828797148e90c"
+  },
+  {
+   "check": "quickbite v3: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 5"
+  },
+  {
+   "check": "quickbite v3: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "quickbite v3: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "f67828797148e90c1e0a16eeb50d8f628bac5f89c1981e310dd2c573b8661b6a"
+  },
+  {
+   "check": "GET /services/streamly",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "streamly v1: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "50d0654f965badc7 vs 50d0654f965badc7"
+  },
+  {
+   "check": "streamly v1: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 5"
+  },
+  {
+   "check": "streamly v1: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "streamly v1: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "50d0654f965badc70021081c7656ab4f508cace2b1230e494b23d50a6ae540eb"
+  },
+  {
+   "check": "streamly v2: published but not anchored (shown as Not anchored)",
+   "ok": true,
+   "detail": "anchor_pending"
+  },
+  {
+   "check": "streamly v3: sha256(text) equals the on-chain docHash",
+   "ok": true,
+   "detail": "64174001caa550a4 vs 64174001caa550a4"
+  },
+  {
+   "check": "streamly v3: clause 1 Merkle proof reaches the on-chain clauseRoot",
+   "ok": true,
+   "detail": "proof steps 6"
+  },
+  {
+   "check": "streamly v3: one edited character gives a different hash",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "streamly v3: /normalise of the tracked text keeps its hash",
+   "ok": true,
+   "detail": "64174001caa550a4a4de5988f8121ac30f939a8dc606fa614d0ab1ad8b401756"
+  },
+  {
+   "check": "streamly v5: published but not anchored (shown as Not anchored)",
+   "ok": true,
+   "detail": "anchor_pending"
+  },
+  {
+   "check": "anchored versions re-checked on chain",
+   "ok": true,
+   "detail": "13"
+  },
+  {
+   "check": "compare chatterbox v1->v3 and its Turtle export parses",
+   "ok": true,
+   "detail": "4 change records, 92 triples"
+  },
+  {
+   "check": "compare chatterbox v3->v4 and its Turtle export parses",
+   "ok": true,
+   "detail": "3 change records, 67 triples"
+  },
+  {
+   "check": "compare chatterbox v4->v5 and its Turtle export parses",
+   "ok": true,
+   "detail": "8 change records, 124 triples"
+  },
+  {
+   "check": "compare chatterbox v5->v7 and its Turtle export parses",
+   "ok": true,
+   "detail": "2 change records, 68 triples"
+  },
+  {
+   "check": "compare chatterbox v2->v6 and its Turtle export parses",
+   "ok": true,
+   "detail": "6 change records, 114 triples"
+  },
+  {
+   "check": "compare quickbite v1->v3 and its Turtle export parses",
+   "ok": true,
+   "detail": "6 change records, 114 triples"
+  },
+  {
+   "check": "compare streamly v1->v3 and its Turtle export parses",
+   "ok": true,
+   "detail": "7 change records, 123 triples"
+  },
+  {
+   "check": "compare streamly v3->v5 and its Turtle export parses",
+   "ok": true,
+   "detail": "6 change records, 102 triples"
+  },
+  {
+   "check": "S1: location question answered with clause citations",
+   "ok": true,
+   "detail": "Added in version 5 (approximate location): \u201cWe use your approximate location, based on your IP address, to suggest nearby places and to show you local offers from our partners.\u201d [v5-c17].\nAdded in ver"
+  },
+  {
+   "check": "S1: answer in under 5 s",
+   "ok": true,
+   "detail": "0.55s"
+  },
+  {
+   "check": "S8: absent case answers No supported change found",
+   "ok": true,
+   "detail": "No supported change found"
+  },
+  {
+   "check": "operator API refuses requests without a token",
+   "ok": true,
+   "detail": "401"
+  },
+  {
+   "check": "GET /operator/me with the demo token",
+   "ok": true,
+   "detail": "{\"id\":1,\"name\":\"Demo presenter\",\"role\":\"operator\"}"
+  },
+  {
+   "check": "GET /operator/queue",
+   "ok": true,
+   "detail": "{\"lowConfidence\":[],\"inReview\":[],\"rejected\":[{\"id\":14,\"service\":\"streamly\",\"serviceName\":\"Streamly\",\"versionNo\":4,\"sourceUrl\":\"https://streamly.examp"
+  },
+  {
+   "check": "GET /operator/services",
+   "ok": true,
+   "detail": "{\"tracked\":[{\"slug\":\"chatterbox\",\"name\":\"ChatterBox\",\"category\":\"Messaging\",\"pol"
+  },
+  {
+   "check": "S7: adding an app that is not on the agreed list is refused",
+   "ok": true,
+   "detail": "{\"detail\":\"'notanapp' is not on the agreed service list (services_agreed.csv); new services must be agreed with the customer first.\"}"
+  },
+  {
+   "check": "re-crawl of chatterbox leaves a run that finishes",
+   "ok": true,
+   "detail": "ok: ['queued by Demo presenter', 'https://chatterbox.example/privacy: unchanged (880 words, fetched over http)', 'https://chatterbox.example/terms: unchanged (521 words, fetched over http)']"
+  }
+ ],
+ "anchoredVersionsChecked": 13,
+ "proofsChecked": 13,
+ "pairs": 8
+}

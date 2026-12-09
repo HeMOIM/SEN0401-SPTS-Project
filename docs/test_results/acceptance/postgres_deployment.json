@@ -1,0 +1,62 @@
+{
+ "checks": 11,
+ "passed": 11,
+ "failed": [],
+ "all": [
+  {
+   "check": "health",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "10 agreed services served from PostgreSQL",
+   "ok": true,
+   "detail": "10"
+  },
+  {
+   "check": "telegram detail",
+   "ok": true,
+   "detail": "{'slug': 'telegram', 'name': 'Telegram', 'category': 'Messaging', 'active': True, 'serviceId': 10, 'policyUrls': ['https"
+  },
+  {
+   "check": "telegram versions endpoint",
+   "ok": true,
+   "detail": "[{\"id\":1,\"versionNo\":1,\"capturedAt\":\"2026-12-09T16:54:51.873881Z\",\"sourceUrl\":\"https://telegram.org/privacy\",\"docHash\":\"57727f8b07638e65dc01961442b86c1e0dcf5bf8"
+  },
+  {
+   "check": "operator API needs a token",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "operator signs in",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "operator queue",
+   "ok": true,
+   "detail": "{\"lowConfidence\":[],\"inReview\":[],\"rejected\":[],\"anchorPending\":[]}"
+  },
+  {
+   "check": "non-agreed service refused",
+   "ok": true,
+   "detail": "{\"detail\":\"'notanapp' is not on the agreed service list (services_agreed.csv); new services must be agreed with the customer first.\"}"
+  },
+  {
+   "check": "ask with nothing published answers No supported change found",
+   "ok": true,
+   "detail": "No supported change found"
+  },
+  {
+   "check": "captured versions stored in PostgreSQL",
+   "ok": true,
+   "detail": "{'captured': 2}"
+  },
+  {
+   "check": "crawl run recorded in PostgreSQL",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

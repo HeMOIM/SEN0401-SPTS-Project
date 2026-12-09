@@ -1,337 +1,337 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="150" failures="0" errors="0" time="5.332276807">
-    <testsuite name="src/lib/answer.test.ts" timestamp="2026-12-09T15:30:13.434Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.042659728">
-        <testcase classname="src/lib/answer.test.ts" name="answer quotes &gt; numbers quotes in the order the sentences first cite them" time="0.005858895">
+<testsuites name="vitest tests" tests="150" failures="0" errors="0" time="2.895761431">
+    <testsuite name="src/lib/answer.test.ts" timestamp="2026-12-09T18:03:49.174Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.073759229">
+        <testcase classname="src/lib/answer.test.ts" name="answer quotes &gt; numbers quotes in the order the sentences first cite them" time="0.009375433">
         </testcase>
-        <testcase classname="src/lib/answer.test.ts" name="answer quotes &gt; marks both sides of a changed clause and the old side of a removed one" time="0.001279031">
+        <testcase classname="src/lib/answer.test.ts" name="answer quotes &gt; marks both sides of a changed clause and the old side of a removed one" time="0.001543092">
         </testcase>
-        <testcase classname="src/lib/answer.test.ts" name="answer quotes &gt; cites each change by the version that made it, across a range of versions" time="0.00124829">
+        <testcase classname="src/lib/answer.test.ts" name="answer quotes &gt; cites each change by the version that made it, across a range of versions" time="0.002107513">
         </testcase>
-        <testcase classname="src/lib/answer.test.ts" name="answer quotes &gt; names the matched concepts in words" time="0.000517785">
+        <testcase classname="src/lib/answer.test.ts" name="answer quotes &gt; names the matched concepts in words" time="0.000845721">
         </testcase>
-        <testcase classname="src/lib/answer.test.ts" name="one published version &gt; finds the documents with exactly one published version when none has two" time="0.029912026">
+        <testcase classname="src/lib/answer.test.ts" name="one published version &gt; finds the documents with exactly one published version when none has two" time="0.053913386">
         </testcase>
-        <testcase classname="src/lib/answer.test.ts" name="one published version &gt; keeps the generic wording once a document has two published versions, or none is published" time="0.000735527">
-        </testcase>
-    </testsuite>
-    <testsuite name="src/lib/ask.test.ts" timestamp="2026-12-09T15:30:13.441Z" hostname="local" tests="5" failures="0" errors="0" skipped="0" time="0.676061032">
-        <testcase classname="src/lib/ask.test.ts" name="ask state in the address &gt; offers Any time, every published version but the newest, and a date" time="0.656744175">
-        </testcase>
-        <testcase classname="src/lib/ask.test.ts" name="ask state in the address &gt; round-trips the question and every Since choice through ?q=&amp;since=" time="0.008850787">
-        </testcase>
-        <testcase classname="src/lib/ask.test.ts" name="ask state in the address &gt; clears an old Since when the question is asked for any time" time="0.000980332">
-        </testcase>
-        <testcase classname="src/lib/ask.test.ts" name="ask state in the address &gt; restores Any time for a missing or malformed date" time="0.001292447">
-        </testcase>
-        <testcase classname="src/lib/ask.test.ts" name="ask state in the address &gt; builds the Answer and Change-the-question addresses from the same values" time="0.002438779">
+        <testcase classname="src/lib/answer.test.ts" name="one published version &gt; keeps the generic wording once a document has two published versions, or none is published" time="0.001234926">
         </testcase>
     </testsuite>
-    <testsuite name="src/lib/changes.test.ts" timestamp="2026-12-09T15:30:13.446Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.015128398">
-        <testcase classname="src/lib/changes.test.ts" name="change list &gt; has one row per changed clause, so the header count equals the row count" time="0.005961594">
+    <testsuite name="src/lib/ask.test.ts" timestamp="2026-12-09T18:03:49.179Z" hostname="local" tests="5" failures="0" errors="0" skipped="0" time="0.169621733">
+        <testcase classname="src/lib/ask.test.ts" name="ask state in the address &gt; offers Any time, every published version but the newest, and a date" time="0.151035187">
         </testcase>
-        <testcase classname="src/lib/changes.test.ts" name="change list &gt; lists rows in document order, a removed clause before the clause now at its place" time="0.001642891">
+        <testcase classname="src/lib/ask.test.ts" name="ask state in the address &gt; round-trips the question and every Since choice through ?q=&amp;since=" time="0.007476176">
         </testcase>
-        <testcase classname="src/lib/changes.test.ts" name="change list &gt; keeps every concept of a repeated clause once" time="0.000700191">
+        <testcase classname="src/lib/ask.test.ts" name="ask state in the address &gt; clears an old Since when the question is asked for any time" time="0.001201789">
         </testcase>
-        <testcase classname="src/lib/changes.test.ts" name="by category &gt; shows each clause once, in its first category, with the other categories as Also" time="0.001771967">
+        <testcase classname="src/lib/ask.test.ts" name="ask state in the address &gt; restores Any time for a missing or malformed date" time="0.001740661">
         </testcase>
-        <testcase classname="src/lib/changes.test.ts" name="by category &gt; puts clauses outside every category in a last group, in document order" time="0.000829354">
-        </testcase>
-        <testcase classname="src/lib/changes.test.ts" name="by category &gt; drops empty categories" time="0.000735049">
+        <testcase classname="src/lib/ask.test.ts" name="ask state in the address &gt; builds the Answer and Change-the-question addresses from the same values" time="0.002180158">
         </testcase>
     </testsuite>
-    <testsuite name="src/lib/concepts.test.ts" timestamp="2026-12-09T15:30:13.452Z" hostname="local" tests="7" failures="0" errors="0" skipped="0" time="0.058119051">
-        <testcase classname="src/lib/concepts.test.ts" name="filterConcepts &gt; groups matches by kind in a fixed order and sorts by label" time="0.039321307">
+    <testsuite name="src/lib/changes.test.ts" timestamp="2026-12-09T18:03:49.181Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.013378776">
+        <testcase classname="src/lib/changes.test.ts" name="change list &gt; has one row per changed clause, so the header count equals the row count" time="0.005586952">
         </testcase>
-        <testcase classname="src/lib/concepts.test.ts" name="filterConcepts &gt; matches labels, alternative labels and ids, ignoring case and accents" time="0.005626299">
+        <testcase classname="src/lib/changes.test.ts" name="change list &gt; lists rows in document order, a removed clause before the clause now at its place" time="0.001358169">
         </testcase>
-        <testcase classname="src/lib/concepts.test.ts" name="toggleConcept &gt; adds and removes" time="0.001324735">
+        <testcase classname="src/lib/changes.test.ts" name="change list &gt; keeps every concept of a repeated clause once" time="0.000601391">
         </testcase>
-        <testcase classname="src/lib/concepts.test.ts" name="toggleConcept &gt; stops at the maximum" time="0.00143784">
+        <testcase classname="src/lib/changes.test.ts" name="by category &gt; shows each clause once, in its first category, with the other categories as Also" time="0.001558036">
         </testcase>
-        <testcase classname="src/lib/concepts.test.ts" name="kindKey &gt; normalises kind names and labels" time="0.001224649">
+        <testcase classname="src/lib/changes.test.ts" name="by category &gt; puts clauses outside every category in a last group, in document order" time="0.000690013">
         </testcase>
-        <testcase classname="src/lib/concepts.test.ts" name="exampleQuestions &gt; uses the newest changed categories first, at most four, without repeats" time="0.002133693">
-        </testcase>
-        <testcase classname="src/lib/concepts.test.ts" name="exampleQuestions &gt; dedupes chips" time="0.000916928">
+        <testcase classname="src/lib/changes.test.ts" name="by category &gt; drops empty categories" time="0.000638323">
         </testcase>
     </testsuite>
-    <testsuite name="src/lib/crawl.test.ts" timestamp="2026-12-09T15:30:13.458Z" hostname="local" tests="15" failures="0" errors="0" skipped="0" time="0.701552343">
-        <testcase classname="src/lib/crawl.test.ts" name="crawl run lines &gt; reads every kind of line the crawler writes" time="0.013846455">
+    <testsuite name="src/lib/concepts.test.ts" timestamp="2026-12-09T18:03:49.184Z" hostname="local" tests="7" failures="0" errors="0" skipped="0" time="0.037662055">
+        <testcase classname="src/lib/concepts.test.ts" name="filterConcepts &gt; groups matches by kind in a fixed order and sorts by label" time="0.026607613">
         </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="crawl run lines &gt; says why a page was not fetched, in plain words" time="0.627455349">
+        <testcase classname="src/lib/concepts.test.ts" name="filterConcepts &gt; matches labels, alternative labels and ids, ignoring case and accents" time="0.003594216">
         </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="a run, document by document &gt; shows every policy link as queued until the run starts" time="0.002515379">
+        <testcase classname="src/lib/concepts.test.ts" name="toggleConcept &gt; adds and removes" time="0.000679089">
         </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="a run, document by document &gt; marks the first document without a result as the one being fetched" time="0.001841961">
+        <testcase classname="src/lib/concepts.test.ts" name="toggleConcept &gt; stops at the maximum" time="0.000699012">
         </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="a run, document by document &gt; joins a new version to where it stands now" time="0.002119159">
+        <testcase classname="src/lib/concepts.test.ts" name="kindKey &gt; normalises kind names and labels" time="0.000583087">
         </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="a run, document by document &gt; covers only the stored page for a snapshot, even without log lines" time="0.002040315">
+        <testcase classname="src/lib/concepts.test.ts" name="exampleQuestions &gt; uses the newest changed categories first, at most four, without repeats" time="0.00158033">
         </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="the quiet last-check line &gt; reads both documents unchanged" time="0.02588035">
-        </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="the quiet last-check line &gt; names a new version by its document" time="0.001852507">
-        </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="the quiet last-check line &gt; says which document could not be fetched" time="0.003149228">
-        </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="the quiet last-check line &gt; keeps the year only when it is not this year, and covers runs not finished or missing" time="0.002178072">
-        </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="the quiet last-check line &gt; says what started a run and how it went" time="0.003317069">
-        </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="a captured version, in words &gt; names each state the way the queue does" time="0.000944829">
-        </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="a captured version, in words &gt; turns the waiting reason into a sentence" time="0.002790104">
-        </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="a captured version, in words &gt; keeps the raw reason in the log" time="0.001152331">
-        </testcase>
-        <testcase classname="src/lib/crawl.test.ts" name="following a run &gt; polls every 1.5s until the run finishes, then every 5s for 2 minutes while a version waits" time="0.002137346">
+        <testcase classname="src/lib/concepts.test.ts" name="exampleQuestions &gt; dedupes chips" time="0.000794739">
         </testcase>
     </testsuite>
-    <testsuite name="src/lib/demo.test.ts" timestamp="2026-12-09T15:30:13.470Z" hostname="local" tests="10" failures="0" errors="0" skipped="0" time="0.013300883">
-        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; is the demo only under /demo" time="0.003747774">
+    <testsuite name="src/lib/crawl.test.ts" timestamp="2026-12-09T18:03:49.188Z" hostname="local" tests="15" failures="0" errors="0" skipped="0" time="0.165363551">
+        <testcase classname="src/lib/crawl.test.ts" name="crawl run lines &gt; reads every kind of line the crawler writes" time="0.01112466">
         </testcase>
-        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; routes under /demo in the demo and from the root on the live tracker" time="0.000494218">
+        <testcase classname="src/lib/crawl.test.ts" name="crawl run lines &gt; says why a page was not fetched, in plain words" time="0.059706854">
         </testcase>
-        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; calls the demo API under /demo-api and the live API under /api" time="0.000741729">
+        <testcase classname="src/lib/crawl.test.ts" name="a run, document by document &gt; shows every policy link as queued until the run starts" time="0.001837003">
         </testcase>
-        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; keeps the demo&apos;s operator token apart from the live one" time="0.00124202">
+        <testcase classname="src/lib/crawl.test.ts" name="a run, document by document &gt; marks the first document without a result as the one being fetched" time="0.001315171">
         </testcase>
-        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; opens a fictional app&apos;s policy on the demo website, never a real address" time="0.000675421">
+        <testcase classname="src/lib/crawl.test.ts" name="a run, document by document &gt; joins a new version to where it stands now" time="0.001798728">
         </testcase>
-        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; labels itself as fictional" time="0.000370367">
+        <testcase classname="src/lib/crawl.test.ts" name="a run, document by document &gt; covers only the stored page for a snapshot, even without log lines" time="0.001590464">
         </testcase>
-        <testcase classname="src/lib/demo.test.ts" name="demo panel words &gt; names the page and says which version the website shows" time="0.000558668">
+        <testcase classname="src/lib/crawl.test.ts" name="the quiet last-check line &gt; reads both documents unchanged" time="0.065436942">
         </testcase>
-        <testcase classname="src/lib/demo.test.ts" name="demo panel words &gt; says what the next version changes, or that none is prepared" time="0.000383002">
+        <testcase classname="src/lib/crawl.test.ts" name="the quiet last-check line &gt; names a new version by its document" time="0.001628104">
         </testcase>
-        <testcase classname="src/lib/demo.test.ts" name="demo panel words &gt; tells the presenter to re-crawl after the website changed" time="0.000592569">
+        <testcase classname="src/lib/crawl.test.ts" name="the quiet last-check line &gt; says which document could not be fetched" time="0.002666794">
         </testcase>
-        <testcase classname="src/lib/demo.test.ts" name="demo panel words &gt; puts the reset in words" time="0.001302387">
+        <testcase classname="src/lib/crawl.test.ts" name="the quiet last-check line &gt; keeps the year only when it is not this year, and covers runs not finished or missing" time="0.001886429">
         </testcase>
-    </testsuite>
-    <testsuite name="src/lib/diff.test.ts" timestamp="2026-12-09T15:30:13.478Z" hostname="local" tests="7" failures="0" errors="0" skipped="0" time="0.018242952">
-        <testcase classname="src/lib/diff.test.ts" name="tokenize &gt; keeps every character, including whitespace and punctuation" time="0.00959103">
+        <testcase classname="src/lib/crawl.test.ts" name="the quiet last-check line &gt; says what started a run and how it went" time="0.00157096">
         </testcase>
-        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; marks a single changed word" time="0.001167413">
+        <testcase classname="src/lib/crawl.test.ts" name="a captured version, in words &gt; names each state the way the queue does" time="0.000927973">
         </testcase>
-        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; groups neighbouring changed words into one struck and one inserted phrase" time="0.00104289">
+        <testcase classname="src/lib/crawl.test.ts" name="a captured version, in words &gt; turns the waiting reason into a sentence" time="0.002746086">
         </testcase>
-        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; preserves whitespace and punctuation on both sides" time="0.000763987">
+        <testcase classname="src/lib/crawl.test.ts" name="a captured version, in words &gt; keeps the raw reason in the log" time="0.00111825">
         </testcase>
-        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; treats a whole new or removed clause as one part" time="0.000751581">
-        </testcase>
-        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; returns one equal part for identical text" time="0.000654705">
-        </testcase>
-        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; falls back to a whole-clause change for very long inputs" time="0.001406019">
+        <testcase classname="src/lib/crawl.test.ts" name="following a run &gt; polls every 1.5s until the run finishes, then every 5s for 2 minutes while a version waits" time="0.001762352">
         </testcase>
     </testsuite>
-    <testsuite name="src/lib/evidence.test.ts" timestamp="2026-12-09T15:30:13.484Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.020112061">
-        <testcase classname="src/lib/evidence.test.ts" name="citations and quotes &gt; collects every id of a change" time="0.005872296">
+    <testsuite name="src/lib/demo.test.ts" timestamp="2026-12-09T18:03:49.195Z" hostname="local" tests="10" failures="0" errors="0" skipped="0" time="0.015950572">
+        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; is the demo only under /demo" time="0.003694752">
         </testcase>
-        <testcase classname="src/lib/evidence.test.ts" name="citations and quotes &gt; finds quoted text and its range in the clause" time="0.001288827">
+        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; routes under /demo in the demo and from the root on the live tracker" time="0.000466989">
         </testcase>
-        <testcase classname="src/lib/evidence.test.ts" name="markParts &gt; splits parts at range boundaries and merges equal neighbours" time="0.001218881">
+        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; calls the demo API under /demo-api and the live API under /api" time="0.001990758">
         </testcase>
-        <testcase classname="src/lib/evidence.test.ts" name="evidenceParts &gt; highlights the changed words of a modified clause when nothing is quoted" time="0.006288249">
+        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; keeps the demo&apos;s operator token apart from the live one" time="0.001505643">
         </testcase>
-        <testcase classname="src/lib/evidence.test.ts" name="evidenceParts &gt; highlights only the quoted words of an added clause" time="0.000828263">
+        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; opens a fictional app&apos;s policy on the demo website, never a real address" time="0.000672673">
         </testcase>
-        <testcase classname="src/lib/evidence.test.ts" name="evidenceParts &gt; highlights a whole added clause when the answer does not quote it" time="0.00055104">
+        <testcase classname="src/lib/demo.test.ts" name="demo mode: /demo base and API prefix &gt; labels itself as fictional" time="0.000724477">
         </testcase>
-    </testsuite>
-    <testsuite name="src/lib/helpers.test.ts" timestamp="2026-12-09T15:30:13.489Z" hostname="local" tests="16" failures="0" errors="0" skipped="0" time="0.657543412">
-        <testcase classname="src/lib/helpers.test.ts" name="sha256 &gt; hashes UTF-8 text using WebCrypto" time="0.011362334">
+        <testcase classname="src/lib/demo.test.ts" name="demo panel words &gt; names the page and says which version the website shows" time="0.000557166">
         </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="sha256 &gt; hashes empty text" time="0.001509784">
+        <testcase classname="src/lib/demo.test.ts" name="demo panel words &gt; says what the next version changes, or that none is prepared" time="0.000497377">
         </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="sha256 &gt; preserves Unicode and whitespace" time="0.004574589">
+        <testcase classname="src/lib/demo.test.ts" name="demo panel words &gt; tells the presenter to re-crawl after the website changed" time="0.00048257">
         </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="sha256 without crypto.subtle (plain http, insecure context) &gt; hashes &apos;&apos; and &apos;abc&apos; to the standard digests" time="0.003847844">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="sha256 without crypto.subtle (plain http, insecure context) &gt; matches node:crypto on a 1000-character Unicode string and around block boundaries" time="0.013227752">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="sha256 without crypto.subtle (plain http, insecure context) &gt; is what the helper uses when crypto.subtle is missing" time="0.008794718">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="citations &gt; splits multiple and adjacent references" time="0.002736144">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="citations &gt; splits a comma-separated citation group into one part per id" time="0.001157994">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="citations &gt; leaves other brackets intact" time="0.001124383">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="hash comparison &gt; ignores prefixes and case" time="0.001511401">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="hash comparison &gt; rejects different and malformed hashes" time="0.001050363">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="first differing character &gt; returns -1 for equal hashes and the index otherwise" time="0.001273467">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="document names &gt; names policy documents without meta strings" time="0.003088499">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="UTC dates &gt; formats a capture date" time="0.588618634">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="UTC dates &gt; formats the UTC block time" time="0.001345334">
-        </testcase>
-        <testcase classname="src/lib/helpers.test.ts" name="UTC dates &gt; handles unavailable dates" time="0.001379951">
+        <testcase classname="src/lib/demo.test.ts" name="demo panel words &gt; puts the reset in words" time="0.001378473">
         </testcase>
     </testsuite>
-    <testsuite name="src/lib/home.test.ts" timestamp="2026-12-09T15:30:13.502Z" hostname="local" tests="9" failures="0" errors="0" skipped="0" time="0.078636391">
-        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; names a recent change, the strip version and the version before it in the same document" time="0.009789926">
+    <testsuite name="src/lib/diff.test.ts" timestamp="2026-12-09T18:03:49.201Z" hostname="local" tests="7" failures="0" errors="0" skipped="0" time="0.027132359">
+        <testcase classname="src/lib/diff.test.ts" name="tokenize &gt; keeps every character, including whitespace and punctuation" time="0.015392419">
         </testcase>
-        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; a first published version is published, not changed, and never recent" time="0.001829604">
+        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; marks a single changed word" time="0.00153455">
         </testcase>
-        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; a change older than 30 days is not recent" time="0.00124192">
+        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; groups neighbouring changed words into one struck and one inserted phrase" time="0.001406376">
         </testcase>
-        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; does not take the previous version from another document" time="0.001425021">
+        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; preserves whitespace and punctuation on both sides" time="0.000997314">
         </testcase>
-        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; says the waiting state in words when nothing is published" time="0.003767511">
+        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; treats a whole new or removed clause as one part" time="0.000939094">
         </testcase>
-        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; never says 0 versions or Not available" time="0.002578224">
+        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; returns one equal part for identical text" time="0.000877777">
         </testcase>
-        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; falls back to the published summary when the version list cannot load" time="0.001426958">
-        </testcase>
-        <testcase classname="src/lib/home.test.ts" name="sortApps and matchApps &gt; sorts by latest change, published apps first, then waiting, then the rest by name" time="0.043889373">
-        </testcase>
-        <testcase classname="src/lib/home.test.ts" name="sortApps and matchApps &gt; filters on name, slug and category, every word, ignoring case and accents" time="0.004440131">
+        <testcase classname="src/lib/diff.test.ts" name="diffWords &gt; falls back to a whole-clause change for very long inputs" time="0.001929989">
         </testcase>
     </testsuite>
-    <testsuite name="src/lib/keyboard.test.ts" timestamp="2026-12-09T15:30:13.511Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.009274385">
-        <testcase classname="src/lib/keyboard.test.ts" name="moveIndex &gt; clamps to the list" time="0.003418358">
+    <testsuite name="src/lib/evidence.test.ts" timestamp="2026-12-09T18:03:49.204Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.016595777">
+        <testcase classname="src/lib/evidence.test.ts" name="citations and quotes &gt; collects every id of a change" time="0.004230163">
         </testcase>
-        <testcase classname="src/lib/keyboard.test.ts" name="moveIndex &gt; can step back out to the input" time="0.000606577">
+        <testcase classname="src/lib/evidence.test.ts" name="citations and quotes &gt; finds quoted text and its range in the clause" time="0.001112099">
         </testcase>
-        <testcase classname="src/lib/keyboard.test.ts" name="queueCommand &gt; maps J/K, arrows and action letters" time="0.000824706">
+        <testcase classname="src/lib/evidence.test.ts" name="markParts &gt; splits parts at range boundaries and merges equal neighbours" time="0.001031541">
         </testcase>
-        <testcase classname="src/lib/keyboard.test.ts" name="queueCommand &gt; ignores modified keys and other letters" time="0.000491408">
+        <testcase classname="src/lib/evidence.test.ts" name="evidenceParts &gt; highlights the changed words of a modified clause when nothing is quoted" time="0.006016982">
         </testcase>
-        <testcase classname="src/lib/keyboard.test.ts" name="editable targets &gt; recognises text fields but not buttons or checkboxes" time="0.000655905">
+        <testcase classname="src/lib/evidence.test.ts" name="evidenceParts &gt; highlights only the quoted words of an added clause" time="0.000720184">
         </testcase>
-        <testcase classname="src/lib/keyboard.test.ts" name="editable targets &gt; only treats a bare slash outside fields as the shortcut" time="0.0004529">
-        </testcase>
-    </testsuite>
-    <testsuite name="src/lib/memo.test.ts" timestamp="2026-12-09T15:30:13.516Z" hostname="local" tests="5" failures="0" errors="0" skipped="0" time="0.018239067">
-        <testcase classname="src/lib/memo.test.ts" name="session memo &gt; remembers a loaded value and hands it back synchronously" time="0.004790247">
-        </testcase>
-        <testcase classname="src/lib/memo.test.ts" name="session memo &gt; shares a load that is already running instead of repeating it" time="0.005338744">
-        </testcase>
-        <testcase classname="src/lib/memo.test.ts" name="session memo &gt; never remembers a failure, so the next call tries again" time="0.003574178">
-        </testcase>
-        <testcase classname="src/lib/memo.test.ts" name="session memo &gt; serves a remembered value without loading again (cached), while remember refreshes it" time="0.000820167">
-        </testcase>
-        <testcase classname="src/lib/memo.test.ts" name="session memo &gt; lists the remembered values of one app by key prefix" time="0.001038057">
+        <testcase classname="src/lib/evidence.test.ts" name="evidenceParts &gt; highlights a whole added clause when the answer does not quote it" time="0.000462952">
         </testcase>
     </testsuite>
-    <testsuite name="src/lib/motion.test.ts" timestamp="2026-12-09T15:30:13.521Z" hostname="local" tests="8" failures="0" errors="0" skipped="0" time="0.064370095">
-        <testcase classname="src/lib/motion.test.ts" name="motion timing &gt; caps every stagger so a sequence ends by 400ms" time="0.012350736">
+    <testsuite name="src/lib/helpers.test.ts" timestamp="2026-12-09T18:03:49.207Z" hostname="local" tests="16" failures="0" errors="0" skipped="0" time="0.155369254">
+        <testcase classname="src/lib/helpers.test.ts" name="sha256 &gt; hashes UTF-8 text using WebCrypto" time="0.010111311">
         </testcase>
-        <testcase classname="src/lib/motion.test.ts" name="motion timing &gt; draws trail rows 40ms apart and raises each changed tick as the baseline reaches it" time="0.003389758">
+        <testcase classname="src/lib/helpers.test.ts" name="sha256 &gt; hashes empty text" time="0.001390155">
         </testcase>
-        <testcase classname="src/lib/motion.test.ts" name="motion timing &gt; names shared elements with valid, stable view-transition names" time="0.001761464">
+        <testcase classname="src/lib/helpers.test.ts" name="sha256 &gt; preserves Unicode and whitespace" time="0.004079344">
         </testcase>
-        <testcase classname="src/lib/motion.test.ts" name="motion rules in the stylesheets &gt; has one reduced-motion rule that stops every animation, transition and view transition" time="0.002953728">
+        <testcase classname="src/lib/helpers.test.ts" name="sha256 without crypto.subtle (plain http, insecure context) &gt; hashes &apos;&apos; and &apos;abc&apos; to the standard digests" time="0.003312064">
         </testcase>
-        <testcase classname="src/lib/motion.test.ts" name="motion rules in the stylesheets &gt; transitions only transform, opacity, clip-path and stroke-dashoffset" time="0.00861216">
+        <testcase classname="src/lib/helpers.test.ts" name="sha256 without crypto.subtle (plain http, insecure context) &gt; matches node:crypto on a 1000-character Unicode string and around block boundaries" time="0.012941908">
         </testcase>
-        <testcase classname="src/lib/motion.test.ts" name="motion rules in the stylesheets &gt; keyframes animate only transform, opacity, clip-path and stroke-dashoffset" time="0.008227502">
+        <testcase classname="src/lib/helpers.test.ts" name="sha256 without crypto.subtle (plain http, insecure context) &gt; is what the helper uses when crypto.subtle is missing" time="0.010851144">
         </testcase>
-        <testcase classname="src/lib/motion.test.ts" name="motion rules in the stylesheets &gt; takes every duration and easing from the motion tokens" time="0.016307214">
+        <testcase classname="src/lib/helpers.test.ts" name="citations &gt; splits multiple and adjacent references" time="0.002463691">
         </testcase>
-        <testcase classname="src/lib/motion.test.ts" name="motion rules in the stylesheets &gt; gives every view-transition class the components use a recipe in motion.css" time="0.00531332">
+        <testcase classname="src/lib/helpers.test.ts" name="citations &gt; splits a comma-separated citation group into one part per id" time="0.001000319">
         </testcase>
-    </testsuite>
-    <testsuite name="src/lib/pick.test.ts" timestamp="2026-12-09T15:30:13.528Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.011344666">
-        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; defaults to the two newest published versions" time="0.003903494">
+        <testcase classname="src/lib/helpers.test.ts" name="citations &gt; leaves other brackets intact" time="0.000936914">
         </testcase>
-        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; keeps two slots ordered by date, whatever the pick order" time="0.002296098">
+        <testcase classname="src/lib/helpers.test.ts" name="hash comparison &gt; ignores prefixes and case" time="0.002968488">
         </testcase>
-        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; unpicks a picked row, leaving one pick" time="0.000693775">
+        <testcase classname="src/lib/helpers.test.ts" name="hash comparison &gt; rejects different and malformed hashes" time="0.000969029">
         </testcase>
-        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; lets a third pick replace the slot touched least recently" time="0.000707009">
+        <testcase classname="src/lib/helpers.test.ts" name="first differing character &gt; returns -1 for equal hashes and the index otherwise" time="0.0010664">
         </testcase>
-        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; does not let dashed (unpublished) rows be picked" time="0.000645047">
+        <testcase classname="src/lib/helpers.test.ts" name="document names &gt; names policy documents without meta strings" time="0.002520645">
         </testcase>
-        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; reads the pair from the URL when both versions are pickable" time="0.000494798">
+        <testcase classname="src/lib/helpers.test.ts" name="UTC dates &gt; formats a capture date" time="0.090991473">
         </testcase>
-    </testsuite>
-    <testsuite name="src/lib/tokens.test.ts" timestamp="2026-12-09T15:30:13.533Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.027851065">
-        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; defines every colour with the same value" time="0.008118396">
+        <testcase classname="src/lib/helpers.test.ts" name="UTC dates &gt; formats the UTC block time" time="0.001586113">
         </testcase>
-        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; defines the radius and spacing scales" time="0.001961128">
-        </testcase>
-        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; defines every type role with its family, size, weight and line height" time="0.006065043">
-        </testcase>
-        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; uses the component sizes from DESIGN.md" time="0.004918918">
-        </testcase>
-        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; defines every motion token from the DESIGN.md Motion table with the same value" time="0.002799382">
-        </testcase>
-        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; maps every semantic colour to its light and dark token" time="0.001199636">
+        <testcase classname="src/lib/helpers.test.ts" name="UTC dates &gt; handles unavailable dates" time="0.000765116">
         </testcase>
     </testsuite>
-    <testsuite name="src/lib/trail.test.ts" timestamp="2026-12-09T15:30:13.538Z" hostname="local" tests="26" failures="0" errors="0" skipped="0" time="2.263439054">
-        <testcase classname="src/lib/trail.test.ts" name="alignment and changed ids &gt; orders clauses by position and keeps one mark per id" time="0.009204373">
+    <testsuite name="src/lib/home.test.ts" timestamp="2026-12-09T18:03:49.216Z" hostname="local" tests="9" failures="0" errors="0" skipped="0" time="0.0507983">
+        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; names a recent change, the strip version and the version before it in the same document" time="0.008700956">
         </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="alignment and changed ids &gt; marks added and modified clauses of the newer version, never removed ones" time="0.001060006">
+        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; a first published version is published, not changed, and never recent" time="0.001471234">
         </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="alignment and changed ids &gt; counts each clause pair once even when categories repeat it" time="0.004054377">
+        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; a change older than 30 days is not recent" time="0.001032985">
         </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="alignment and changed ids &gt; says the counts in words and drops zero counts" time="0.001396031">
+        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; does not take the previous version from another document" time="0.00108182">
         </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="character scale &gt; places each tick at the start of its clause on one px-per-character scale" time="0.002215643">
+        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; says the waiting state in words when nothing is published" time="0.003011657">
         </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="character scale &gt; ends shorter versions earlier: every row of a document shares the scale" time="0.001759125">
+        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; never says 0 versions or Not available" time="0.002448445">
         </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="character scale &gt; never draws past the strip, whatever the lengths" time="2.220167089">
+        <testcase classname="src/lib/home.test.ts" name="homeApp &gt; falls back to the published summary when the version list cannot load" time="0.001075264">
         </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="character scale &gt; draws nothing for an empty row or an unmeasured strip" time="0.000680727">
+        <testcase classname="src/lib/home.test.ts" name="sortApps and matchApps &gt; sorts by latest change, published apps first, then waiting, then the rest by name" time="0.023562789">
         </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="tick merging &gt; keeps ticks 3px or more apart and merges closer neighbours into one tick" time="0.001024811">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="tick merging &gt; lets a changed clause win the merged tick" time="0.000832338">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="tick merging &gt; gives changed ticks non-overlapping 24px targets inside the strip" time="0.001072323">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="tick merging &gt; merges quoted-tick numbers that would overlap into one label" time="0.000709957">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="tooltips and covers &gt; carries change type and concepts for the newer row&apos;s ticks" time="0.002664433">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="tooltips and covers &gt; names the four most frequent concepts of a version" time="0.000865542">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="documents &gt; splits by source URL in policy-link order, newest first, with stable keys" time="0.001371166">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="documents &gt; opens the document with the newest published version first" time="0.000838779">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="since range &gt; reads from the last version captured on or before the date up to the newest" time="0.000543892">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="since range &gt; falls back to the oldest version when the date is before tracking began" time="0.000232667">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="since range &gt; counts the versions an ask reads: every published version in range, per document" time="0.001123891">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="accents follow the comparison on screen &gt; draws added + changed on the To row and removed + changed (old side) on the From row" time="0.000815413">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="accents follow the comparison on screen &gt; takes From/To accents from the pair and dims every other row" time="0.000772644">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="accents follow the comparison on screen &gt; shows changes since the version before, undimmed, without a full pair" time="0.000478663">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="accents follow the comparison on screen &gt; makes the oldest version read the Answer map&apos;s baseline" time="0.000708355">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="connectors &gt; joins only changed clauses, between a row and the row directly below it" time="0.000583967">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="connectors &gt; never links across non-adjacent rows, dimmed rows or hidden rows" time="0.000411791">
-        </testcase>
-        <testcase classname="src/lib/trail.test.ts" name="connectors &gt; finds the drawn tick of a clause and keeps tooltips inside the strip column" time="0.000601815">
+        <testcase classname="src/lib/home.test.ts" name="sortApps and matchApps &gt; filters on name, slug and category, every word, ignoring case and accents" time="0.003665107">
         </testcase>
     </testsuite>
-    <testsuite name="src/lib/verify.test.ts" timestamp="2026-12-09T15:30:13.556Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.656402224">
-        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; splits a fingerprint into 8 groups of 8, with or without 0x" time="0.010046365">
+    <testsuite name="src/lib/keyboard.test.ts" timestamp="2026-12-09T18:03:49.222Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.010964633">
+        <testcase classname="src/lib/keyboard.test.ts" name="moveIndex &gt; clamps to the list" time="0.003779841">
         </testcase>
-        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; compares group by group" time="0.003686907">
+        <testcase classname="src/lib/keyboard.test.ts" name="moveIndex &gt; can step back out to the input" time="0.00067444">
         </testcase>
-        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; names the chain and shortens addresses" time="0.001738141">
+        <testcase classname="src/lib/keyboard.test.ts" name="queueCommand &gt; maps J/K, arrows and action letters" time="0.001003146">
         </testcase>
-        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; writes block time in UTC words" time="0.001159287">
+        <testcase classname="src/lib/keyboard.test.ts" name="queueCommand &gt; ignores modified keys and other letters" time="0.000519686">
         </testcase>
-        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; links Etherscan on Sepolia, never on a local test chain" time="0.001963129">
+        <testcase classname="src/lib/keyboard.test.ts" name="editable targets &gt; recognises text fields but not buttons or checkboxes" time="0.001401671">
         </testcase>
-        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; labels versions that are not anchored yet before anyone submits" time="0.631245996">
+        <testcase classname="src/lib/keyboard.test.ts" name="editable targets &gt; only treats a bare slash outside fields as the shortcut" time="0.000514014">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/memo.test.ts" timestamp="2026-12-09T18:03:49.226Z" hostname="local" tests="5" failures="0" errors="0" skipped="0" time="0.022933728">
+        <testcase classname="src/lib/memo.test.ts" name="session memo &gt; remembers a loaded value and hands it back synchronously" time="0.005633433">
+        </testcase>
+        <testcase classname="src/lib/memo.test.ts" name="session memo &gt; shares a load that is already running instead of repeating it" time="0.006534152">
+        </testcase>
+        <testcase classname="src/lib/memo.test.ts" name="session memo &gt; never remembers a failure, so the next call tries again" time="0.004596994">
+        </testcase>
+        <testcase classname="src/lib/memo.test.ts" name="session memo &gt; serves a remembered value without loading again (cached), while remember refreshes it" time="0.00074297">
+        </testcase>
+        <testcase classname="src/lib/memo.test.ts" name="session memo &gt; lists the remembered values of one app by key prefix" time="0.001090998">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/motion.test.ts" timestamp="2026-12-09T18:03:49.230Z" hostname="local" tests="8" failures="0" errors="0" skipped="0" time="0.037425939">
+        <testcase classname="src/lib/motion.test.ts" name="motion timing &gt; caps every stagger so a sequence ends by 400ms" time="0.009727863">
+        </testcase>
+        <testcase classname="src/lib/motion.test.ts" name="motion timing &gt; draws trail rows 40ms apart and raises each changed tick as the baseline reaches it" time="0.001654507">
+        </testcase>
+        <testcase classname="src/lib/motion.test.ts" name="motion timing &gt; names shared elements with valid, stable view-transition names" time="0.000826793">
+        </testcase>
+        <testcase classname="src/lib/motion.test.ts" name="motion rules in the stylesheets &gt; has one reduced-motion rule that stops every animation, transition and view transition" time="0.001464489">
+        </testcase>
+        <testcase classname="src/lib/motion.test.ts" name="motion rules in the stylesheets &gt; transitions only transform, opacity, clip-path and stroke-dashoffset" time="0.004437728">
+        </testcase>
+        <testcase classname="src/lib/motion.test.ts" name="motion rules in the stylesheets &gt; keyframes animate only transform, opacity, clip-path and stroke-dashoffset" time="0.003511449">
+        </testcase>
+        <testcase classname="src/lib/motion.test.ts" name="motion rules in the stylesheets &gt; takes every duration and easing from the motion tokens" time="0.010204225">
+        </testcase>
+        <testcase classname="src/lib/motion.test.ts" name="motion rules in the stylesheets &gt; gives every view-transition class the components use a recipe in motion.css" time="0.00285699">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/pick.test.ts" timestamp="2026-12-09T18:03:49.236Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.011679644">
+        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; defaults to the two newest published versions" time="0.004026419">
+        </testcase>
+        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; keeps two slots ordered by date, whatever the pick order" time="0.002409677">
+        </testcase>
+        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; unpicks a picked row, leaving one pick" time="0.00068437">
+        </testcase>
+        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; lets a third pick replace the slot touched least recently" time="0.000766996">
+        </testcase>
+        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; does not let dashed (unpublished) rows be picked" time="0.000683991">
+        </testcase>
+        <testcase classname="src/lib/pick.test.ts" name="compare pick &gt; reads the pair from the URL when both versions are pickable" time="0.00049425">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/tokens.test.ts" timestamp="2026-12-09T18:03:49.241Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.03217371">
+        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; defines every colour with the same value" time="0.00919872">
+        </testcase>
+        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; defines the radius and spacing scales" time="0.002175236">
+        </testcase>
+        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; defines every type role with its family, size, weight and line height" time="0.006151694">
+        </testcase>
+        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; uses the component sizes from DESIGN.md" time="0.005521861">
+        </testcase>
+        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; defines every motion token from the DESIGN.md Motion table with the same value" time="0.004211682">
+        </testcase>
+        <testcase classname="src/lib/tokens.test.ts" name="tokens.css mirrors DESIGN.md &gt; maps every semantic colour to its light and dark token" time="0.001452392">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/trail.test.ts" timestamp="2026-12-09T18:03:49.245Z" hostname="local" tests="26" failures="0" errors="0" skipped="0" time="1.900284324">
+        <testcase classname="src/lib/trail.test.ts" name="alignment and changed ids &gt; orders clauses by position and keeps one mark per id" time="0.012105782">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="alignment and changed ids &gt; marks added and modified clauses of the newer version, never removed ones" time="0.001188099">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="alignment and changed ids &gt; counts each clause pair once even when categories repeat it" time="0.004258415">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="alignment and changed ids &gt; says the counts in words and drops zero counts" time="0.003091317">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="character scale &gt; places each tick at the start of its clause on one px-per-character scale" time="0.002437653">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="character scale &gt; ends shorter versions earlier: every row of a document shares the scale" time="0.001798028">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="character scale &gt; never draws past the strip, whatever the lengths" time="1.851248064">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="character scale &gt; draws nothing for an empty row or an unmeasured strip" time="0.000702041">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="tick merging &gt; keeps ticks 3px or more apart and merges closer neighbours into one tick" time="0.00109653">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="tick merging &gt; lets a changed clause win the merged tick" time="0.000828429">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="tick merging &gt; gives changed ticks non-overlapping 24px targets inside the strip" time="0.001053479">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="tick merging &gt; merges quoted-tick numbers that would overlap into one label" time="0.00070653">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="tooltips and covers &gt; carries change type and concepts for the newer row&apos;s ticks" time="0.00164684">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="tooltips and covers &gt; names the four most frequent concepts of a version" time="0.000882502">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="documents &gt; splits by source URL in policy-link order, newest first, with stable keys" time="0.001417674">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="documents &gt; opens the document with the newest published version first" time="0.000819966">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="since range &gt; reads from the last version captured on or before the date up to the newest" time="0.000547359">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="since range &gt; falls back to the oldest version when the date is before tracking began" time="0.000247693">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="since range &gt; counts the versions an ask reads: every published version in range, per document" time="0.001139052">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="accents follow the comparison on screen &gt; draws added + changed on the To row and removed + changed (old side) on the From row" time="0.000817679">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="accents follow the comparison on screen &gt; takes From/To accents from the pair and dims every other row" time="0.000717933">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="accents follow the comparison on screen &gt; shows changes since the version before, undimmed, without a full pair" time="0.001258679">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="accents follow the comparison on screen &gt; makes the oldest version read the Answer map&apos;s baseline" time="0.000735672">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="connectors &gt; joins only changed clauses, between a row and the row directly below it" time="0.000598602">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="connectors &gt; never links across non-adjacent rows, dimmed rows or hidden rows" time="0.000400984">
+        </testcase>
+        <testcase classname="src/lib/trail.test.ts" name="connectors &gt; finds the drawn tick of a clause and keeps tooltips inside the strip column" time="0.000598522">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/verify.test.ts" timestamp="2026-12-09T18:03:49.262Z" hostname="local" tests="6" failures="0" errors="0" skipped="0" time="0.154667847">
+        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; splits a fingerprint into 8 groups of 8, with or without 0x" time="0.009510501">
+        </testcase>
+        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; compares group by group" time="0.003323518">
+        </testcase>
+        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; names the chain and shortens addresses" time="0.001555374">
+        </testcase>
+        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; writes block time in UTC words" time="0.000944628">
+        </testcase>
+        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; links Etherscan on Sepolia, never on a local test chain" time="0.001698115">
+        </testcase>
+        <testcase classname="src/lib/verify.test.ts" name="verify helpers &gt; labels versions that are not anchored yet before anyone submits" time="0.132010595">
         </testcase>
     </testsuite>
 </testsuites>
