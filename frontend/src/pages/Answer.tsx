@@ -550,14 +550,18 @@ function EvidenceMap({
   const plans = groups.map((group) => readPlan(group.versions));
   const planKey = plans.map((plan) => [...plan.entries()].map(([no, src]) => `${no}:${src?.from ?? ""}`).join()).join("|");
 
+  // Until the app's documents are known, the "all" group mixes documents, and pairing across two
+  // documents is a 400 from /compare; versions are fetched right away, comparisons once split.
+  const paired = !service || docs.length > 0 || service.policyUrls.length <= 1;
   useEffect(() => {
     for (const plan of plans)
       for (const [no, source] of plan) {
         if (!details.has(no)) needDetail(no);
-        if (source && !comparisons.has(`${source.from}-${source.to}`)) needComparison(source.from, source.to);
+        if (service && paired && source && !comparisons.has(`${source.from}-${source.to}`))
+          needComparison(source.from, source.to);
       }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- planKey covers the plans
-  }, [planKey, details, comparisons, needDetail, needComparison]);
+  }, [planKey, details, comparisons, needDetail, needComparison, service, paired]);
 
   const ref = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
