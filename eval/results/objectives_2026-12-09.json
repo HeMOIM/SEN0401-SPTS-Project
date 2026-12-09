@@ -1,0 +1,24 @@
+{
+  "measured": "2026-12-09",
+  "command": "clausetrail objectives --check-chain",
+  "database": "live tracker: 10 services tracked, 17 versions captured, 2 published and anchored",
+  "contract": "0xDF3DB91777037C5416A32B55638acb9F0bFDD930 (Sepolia)",
+  "servicesOutsideAgreedList": {
+    "count": 0,
+    "slugs": [],
+    "target": 0
+  },
+  "versionsWithVerifiableAnchor": {
+    "publishedVersions": 2,
+    "withAnchorTx": 2,
+    "share": 1.0,
+    "target": 1.0,
+    "verifiedOnChain": 2,
+    "mismatches": []
+  },
+  "answers": {
+    "stored": 6,
+    "replacedByNoSupportedChange": 6,
+    "note": "the share of answers with an unsupported statement is judged by people: run eval/answer_review.py"
+  }
+}
