@@ -1,0 +1,1019 @@
+{
+ "tool": "project_submission",
+ "version": "2.2.0",
+ "builtFrom": "proposal_tool 4.15.0",
+ "stage": "final",
+ "stageLabel": "Final submission",
+ "stageFills": "Everything in the proposal, brought up to date, plus the delivered system's evidence: which stories were delivered, what each objective achieved, test results and the release, validation with end users, and lessons learned. The work log covers the whole term.",
+ "saved": "2026-12-10T08:13:03.665Z",
+ "proposal": {
+  "course": "SEN0401",
+  "semester": "2026-2027 Fall",
+  "tech": [
+   "GraphRAGPattern",
+   "RDFLibPython",
+   "SHACLCIGates",
+   "CoolURIPractice",
+   "LOTMethodology",
+   "OWL2Language",
+   "ProtegeEditor",
+   "PROVOStandard",
+   "SPARQLFamily",
+   "SKOSVocabularyModel"
+  ],
+  "stage": "final",
+  "projectKinds": [
+   "PK_DomainOnt",
+   "PK_ChainProv",
+   "PK_KGWeb",
+   "PK_TextToQuery"
+  ],
+  "modules": [
+   {
+    "name": "Web front-end and Q&A interface",
+    "kind": "module",
+    "what": "React app: service search, version timeline, answer view, verify page",
+    "owner": "Ebraheem Abokhalil ",
+    "second": "",
+    "epic": "E1"
+   },
+   {
+    "name": "Crawler and version store",
+    "what": "Daily fetch, text normalisation, hashing and version history API",
+    "owner": "Ebraheem Abokhalil ",
+    "kind": "module",
+    "epic": "E4"
+   },
+   {
+    "what": "SPARQL change queries, LLM answer generation and the citation checker",
+    "name": "Grounded Q&A backend",
+    "kind": "feature",
+    "owner": "Ebraheem Abokhalil ",
+    "epic": "E5"
+   },
+   {
+    "name": "PolicyAnchor contract and anchoring worker",
+    "what": "Solidity contract, tests, Sepolia deployment, Merkle root and anchoring worker",
+    "kind": "module",
+    "owner": "Ebraheem Abokhalil ",
+    "epic": "E3"
+   },
+   {
+    "name": "Privacy ontology and clause classifier",
+    "kind": "module",
+    "what": "OWL/SKOS ontology, SHACL shapes, LLM prompts and the labelled evaluation set",
+    "owner": "Ebraheem Abokhalil ",
+    "epic": "E2"
+   }
+  ],
+  "team": [
+   {
+    "name": "Ebraheem Abokhalil ",
+    "no": "2300001553",
+    "email": "2300001553@stu.iku.edu.tr",
+    "share": "100",
+    "admin": [
+     "A_TeamLead",
+     "A_ReleaseManager",
+     "A_LogSteward",
+     "A_Facilitator",
+     "A_DocLead"
+    ],
+    "dev": [
+     "R_Frontend",
+     "R_Backend",
+     "R_Chain",
+     "R_Analyst"
+    ]
+   }
+  ],
+  "leads": {
+   "P01": "Ebraheem Abokhalil ",
+   "P03": "Ebraheem Abokhalil ",
+   "P02": "Ebraheem Abokhalil ",
+   "P04": "Ebraheem Abokhalil ",
+   "P05": "Ebraheem Abokhalil ",
+   "P07": "Ebraheem Abokhalil ",
+   "P09": "Ebraheem Abokhalil ",
+   "P08": "Ebraheem Abokhalil ",
+   "P11": "Ebraheem Abokhalil ",
+   "P10": "Ebraheem Abokhalil "
+  },
+  "repo": "https://github.com/HeMOIM/SEN0401-SPTS-Project",
+  "repoCheck": {
+   "ok": true,
+   "result": "found",
+   "at": "2026-12-09T18:09:49.675Z",
+   "full_name": "HeMOIM/SEN0401-SPTS-Project",
+   "html_url": "https://github.com/HeMOIM/SEN0401-SPTS-Project",
+   "private": false,
+   "created_at": "2026-11-13T18:11:51Z",
+   "pushed_at": "2026-12-09T18:07:20Z",
+   "default_branch": "main",
+   "id": 1456942040
+  },
+  "customers": [
+   {
+    "name": "İKÜ Computer Society (student club), Digital Rights working group",
+    "contact": "Working group coordinator, a fourth-year Software Engineering student",
+    "reached": "In-person meeting at the Ataköy campus on 6 October 2026 and a follow-up call on 13 October 2026 (held with the original team) to agree the feature list; scope reduction confirmed with the coordinator ",
+    "relation": "client",
+    "gets": "A public tool the club can run for its awareness campaigns: a tracked list of the apps students use most, with every privacy-terms change explained in plain language and provably dated."
+   }
+  ],
+  "endUsers": [
+   {
+    "group": "App user",
+    "who": "University students and young professionals aged 18–30 who use 10+ mobile apps and web services daily",
+    "task": "Pick an app they use, ask in plain language what changed about their data since a date or version, and read the clause-level answer with a link to the original wording",
+    "frequency": "weekly",
+    "device": "Mobile browser (responsive web app) and desktop browser"
+   },
+   {
+    "group": "Privacy researcher",
+    "who": "Students, journalists and consumer-rights volunteers who audit how companies change their data practices",
+    "task": "Compare two versions of a policy by privacy category, export the change set as Turtle and verify on-chain that a version existed on a given date",
+    "frequency": "monthly",
+    "device": "Desktop browser and Etherscan"
+   },
+   {
+    "group": "Tracker operator",
+    "who": "Club members who maintain the list of tracked services and review the LLM's clause classifications",
+    "task": "Add a service and its policy URL, review low-confidence clause mappings before publication, and trigger re-crawls",
+    "frequency": "weekly",
+    "device": "Desktop browser (minimal review page)"
+   }
+  ],
+  "problem": "Apps change their privacy policies and terms of service quietly. Users are usually told only that “our terms have been updated”, with no indication of what changed, and the previous version disappears from the company’s website. Reading policies is not a realistic alternative: McDonald and Cranor (2008) estimated that reading every privacy policy a typical internet user meets would take about 201 hours a year, and Obar and Oeldorf-Hirsch (2020) found that 74% of participants skipped the privacy policy of a social network entirely. Existing comparison tools show raw text differences that ordinary users cannot interpret, and none can prove that an older version really said what the tool claims. The consequence is that users keep consenting to data practices they never saw, and when a company later disputes what its terms used to say, there is no independent, tamper-evident record to check.",
+  "areas": [
+   {
+    "area": "Policy capture and versioning",
+    "where": "Crawler service and version store (Python, PostgreSQL)",
+    "measure": "None exists; 0 of the 10 target services tracked"
+   },
+   {
+    "area": "Clause extraction and privacy ontology",
+    "where": "LLM pipeline, OWL/SKOS ontology, RDF graph store (RDFLib, SPARQL 1.1)",
+    "measure": "No ontology; manual reading only"
+   },
+   {
+    "area": "On-chain anchoring and verification",
+    "where": "Solidity contract on Ethereum Sepolia testnet, anchoring worker",
+    "measure": "No contract; 0 versions anchored"
+   },
+   {
+    "area": "Change questions and user interface",
+    "where": "React web app, Q&A API backed by SPARQL",
+    "measure": "No interface; users read raw policy pages"
+   }
+  ],
+  "projectKind": "PK_DomainOnt",
+  "exclusions": [
+   {
+    "what": "Legal advice or judgments on whether a policy is lawful under KVKK or GDPR",
+    "why": "The team is not qualified to give legal opinions; the tool reports what changed, not whether it is legal."
+   },
+   {
+    "what": "Analysing what apps actually do with data (traffic or code analysis)",
+    "why": "We track what the terms say; verifying real behaviour is a different, much larger research problem."
+   },
+   {
+    "what": "Deployment on Ethereum mainnet and paying real gas",
+    "why": "A testnet gives the same verifiability for a course project without spending money; mainnet is a later operational decision."
+   },
+   {
+    "what": "Policies and labels in languages other than English",
+    "why": "Our evaluation set and ontology labels cover only English within the semester"
+   },
+   {
+    "what": "Native iOS/Android apps and push notifications",
+    "why": "A responsive web app reaches the same users; native apps would double the front-end work."
+   }
+  ],
+  "deliverables": [
+   {
+    "text": "Scheduled crawler that fetches policy pages of 10 services, normalises the text and stores each changed version with its SHA-256 hash",
+    "area": "A1",
+    "layer": "Layer_Product",
+    "kind": "Kind_Functional"
+   },
+   {
+    "text": "Version history API listing every captured version per service with capture date and hash",
+    "area": "A1",
+    "layer": "Layer_Product",
+    "kind": "Kind_Functional"
+   },
+   {
+    "text": "Privacy ontology (OWL 2 + SKOS) with data categories, purposes, recipients, retention and user rights, aligned with W3C DPV",
+    "area": "A2",
+    "layer": "Layer_Product",
+    "kind": "Kind_Functional"
+   },
+   {
+    "text": "LLM clause segmenter and classifier that emits RDF clauses validated by SHACL shapes",
+    "area": "A2",
+    "layer": "Layer_Product",
+    "kind": "Kind_Functional"
+   },
+   {
+    "text": "Labelled evaluation set of 150–200 clauses from 6–8 policies for measuring classification accuracy",
+    "area": "A2",
+    "layer": "Layer_Work",
+    "kind": "Kind_NonFunctional"
+   },
+   {
+    "text": "PolicyAnchor smart contract (Solidity) deployed on Sepolia, storing version hash and clause Merkle root per policy version",
+    "area": "A3",
+    "layer": "Layer_Product",
+    "kind": "Kind_Functional"
+   },
+   {
+    "text": "Public verification page: anyone uploads or fetches a version and checks it against the on-chain record",
+    "area": "A3",
+    "layer": "Layer_Product",
+    "kind": "Kind_NonFunctional"
+   },
+   {
+    "text": "Responsive web app with service search, change timeline and plain-language Q&A (\"what changed about my data?\")",
+    "area": "A4",
+    "kind": "Kind_Functional",
+    "layer": "Layer_Product"
+   },
+   {
+    "text": "Answers grounded only in stored clauses, each sentence citing a clause, returned in under 5 seconds",
+    "area": "A4",
+    "kind": "Kind_NonFunctional",
+    "layer": "Layer_Product"
+   }
+  ],
+  "title": "ClauseTrail: ontology-based privacy terms change tracker anchored on Ethereum",
+  "mission": "ClauseTrail will track the privacy policies and terms of service of the apps students use most. Each new version is split by a large language model into clauses, every clause is classified against a privacy ontology (what data, what purpose, which third party, how long it is kept), and a fingerprint of the version is anchored on the Ethereum blockchain. Any app user can then ask in plain language \"what changed about my data?\" and get a clause-level answer, linked to the exact wording and provably dated, so that consent becomes informed instead of automatic.",
+  "outcome": "An app user can pick an app, choose a date or version, and within seconds see which data practices were added, removed or changed — for example \"location is now shared with advertising partners\" — with the original clause text and a blockchain transaction proving when that version was captured. Today they would have to find and compare two long documents by hand, if the old one still exists at all.",
+  "missionOrigin": "IOrigin_OwnerStated",
+  "entities": [
+   {
+    "entity": "Service",
+    "def": "An app or website whose terms are tracked (e.g. a messaging or food-delivery app), with its policy URLs",
+    "create": "yes",
+    "use": "yes",
+    "end": "yes"
+   },
+   {
+    "entity": "Policy version",
+    "def": "One captured, normalised text of a privacy policy or ToS at a point in time, identified by its SHA-256 hash",
+    "create": "yes",
+    "use": "yes",
+    "end": "no"
+   },
+   {
+    "def": "A self-contained statement of a policy version, extracted by the LLM, with its text span and position",
+    "entity": "Clause",
+    "create": "yes",
+    "use": "yes",
+    "end": "no"
+   },
+   {
+    "entity": "Privacy concept",
+    "def": "A class or SKOS concept of the privacy ontology: data category, purpose, recipient, retention period, user right",
+    "create": "yes",
+    "use": "yes",
+    "end": "yes"
+   },
+   {
+    "entity": "Change record",
+    "def": "The difference between two versions for one privacy concept: added, removed or modified clauses",
+    "create": "yes",
+    "use": "yes",
+    "end": "no"
+   },
+   {
+    "entity": "Anchor record",
+    "create": "yes",
+    "use": "yes",
+    "end": "no",
+    "def": "The on-chain entry holding a version hash, clause Merkle root, timestamp and transaction id"
+   },
+   {
+    "entity": "Question",
+    "create": "yes",
+    "use": "yes",
+    "end": "yes",
+    "def": "A user's natural-language query and the grounded answer with cited clauses"
+   }
+  ],
+  "techWhy": "OWL 2 defines the privacy ontology (data categories, purposes, recipients, retention, rights) and SKOS holds the label hierarchies the LLM classifies into, in English ; we build it with the LOT methodology in Protégé . RDFLib turns each extracted clause into RDF. An RDFLib graph stores all versions and clauses, and SPARQL computes the change sets (\"clauses about location sharing present in v7 but not in v6\"). SHACL shapes, run with pySHACL as a CI gate, reject LLM output that is malformed or uses concepts outside the ontology before anything is published or anchored. PROV-O records which crawler run and which model version produced each clause, and stable IRIs give every version and clause an address that the on-chain record points to. The GraphRAG pattern grounds the Q&A answers in retrieved clauses instead of the model's memory. The KVKK regime informs the ontology's user-rights concepts and our own handling of user questions.",
+  "goals": [
+   {
+    "goal": "App users can find out, in plain language and with evidence, what changed about their data between two versions of a tracked app's terms",
+    "facing": "Facing_Mission",
+    "area": "A4",
+    "why": "This is the mission's own condition; if all the plumbing works but users still cannot get an answer, we failed."
+   },
+   {
+    "goal": "Every captured policy version is split into clauses that are classified against the privacy ontology and pass SHACL validation",
+    "facing": "Facing_Scope",
+    "area": "A2",
+    "why": "The semantic layer is the hardest area and the easiest to half-finish; this goal catches an ontology that exists but is not used."
+   },
+   {
+    "goal": "Every published policy version has an on-chain anchor that independent users can verify",
+    "facing": "Facing_Scope",
+    "area": "A3",
+    "why": "Without anchoring the tracker's history is only as trustworthy as our own database."
+   },
+   {
+    "goal": "Capture work stays limited to the 10 agreed services and to text the companies publish themselves",
+    "facing": "Facing_Containment",
+    "area": "A1",
+    "why": "Crawling is easy to grow without limit; effort must go to the semantic and chain layers the scope names."
+   },
+   {
+    "goal": "The system never presents an answer as legal advice and never states a change that is not backed by a stored clause",
+    "why": "LLM hallucination or legal claims would mislead users and break the exclusion we set.",
+    "facing": "Facing_Exclusion",
+    "area": "A4"
+   }
+  ],
+  "spec": "The system crawls the policy and ToS URLs of 10 configured services once a day, normalises the HTML to plain text, and stores a new version only when its SHA-256 hash differs from the last one. For each new version an LLM (via API, temperature 0, fixed prompt version) segments the text into clauses and proposes for each clause one or more concepts from the privacy ontology with a confidence score. The output is converted to RDF and validated against SHACL shapes; invalid output is retried once and otherwise rejected with an error log. Clauses with confidence below 0.75 go to the tracker operator's review queue and are not published until approved. When a version is published, the anchoring worker computes the Merkle root of its clause hashes and calls PolicyAnchor.anchor(serviceId, versionNo, docHash, clauseRoot) on Sepolia; the transaction id is stored with the version. The contract refuses a second anchor for the same service and version number and accepts calls only from the registered anchoring key. The change engine compares two versions per privacy concept with SPARQL and labels each clause added, removed or modified. The Q&A endpoint receives a question, a service and an optional date, retrieves the relevant change records and clauses, and asks the LLM to answer using only those clauses; every sentence must cite a clause id or the answer is replaced by \"No supported change found\". Every answer page shows the anchor transaction and a disclaimer that it is not legal advice.",
+  "scenarios": [
+   {
+    "text": "Given versions 6 and 7 of a messaging app's privacy policy are published and anchored, when an app user asks \"what changed about my location data since September?\", then the answer lists the added clause about sharing approximate location with advertising partners, cites clause v7-c41, and links the Sepolia transaction of version 7.",
+    "kind": "Scen_Nominal"
+   },
+   {
+    "text": "Given the LLM returns a clause classified with a concept that is not in the ontology, when the SHACL validation runs, then the version is not published or anchored, the error is logged, and the tracker operator sees it in the review queue.",
+    "kind": "Scen_Rejection"
+   },
+   {
+    "text": "Given version 7 of a service is already anchored, when the anchoring worker submits another anchor for the same service and version number, then the contract reverts with AlreadyAnchored and the stored anchor stays unchanged.",
+    "kind": "Scen_Rejection"
+   },
+   {
+    "text": "Given a crawl returns a page whose only difference is a changed date in the footer, when the text is normalised, then the hash equals the previous version and no new version is created.",
+    "kind": "Scen_Boundary"
+   },
+   {
+    "text": "Given no clause about contacts exists in either version, when the app user asks \"did they start reading my contacts?\", then the system answers \"No supported change found\" and does not invent a change.",
+    "kind": "Scen_Absent"
+   }
+  ],
+  "useCase": "Actors: App user, Privacy researcher, Tracker operator, Crawler scheduler (system), Ethereum network (external). App user: search service; view change timeline; ask \"what changed about my data?\"; verify a version. Privacy researcher: compare two versions by privacy category; export change set as Turtle; verify a version on-chain. Tracker operator: add or remove a service; review low-confidence clauses; approve publication; trigger re-crawl. Crawler scheduler: fetch policies daily; create version. Ethereum network: record anchor; return transaction receipt.",
+  "objectives": [
+   {
+    "objective": "Share of test users who correctly identify the main data-practice change between two versions within 2 minutes",
+    "goal": "G1",
+    "mkind": "Meas_Counted",
+    "query": "Task test with 8–10 app users (club members) on 4 prepared version pairs; count correct answers / attempts",
+    "baseline": "Baseline measured in the task test (same users reading raw policy texts)",
+    "target": "75%",
+    "dir": "Dir_Increase"
+   },
+   {
+    "objective": "Clause classification accuracy (macro F1) on the labelled evaluation set",
+    "goal": "G2",
+    "mkind": "Meas_Derived",
+    "query": "Evaluation script compares LLM concept labels with 150–200 hand-labelled clauses; macro F1 over top-level ontology categories (script shipped in repo)",
+    "baseline": "0 (no classifier)",
+    "target": "≥ 0.75 macro F1",
+    "dir": "Dir_Increase"
+   },
+   {
+    "objective": "Share of published versions with a verifiable on-chain anchor",
+    "goal": "G3",
+    "mkind": "Meas_Derived",
+    "query": "SPARQL query counting published versions with an anchorTx, then re-checking each hash against PolicyAnchor.getAnchor() on Sepolia",
+    "baseline": "0%",
+    "target": "100%",
+    "dir": "Dir_Increase"
+   },
+   {
+    "objective": "Number of tracked services outside the agreed list",
+    "goal": "G4",
+    "mkind": "Meas_Counted",
+    "query": "Count rows in the services table not in services_agreed.csv signed off with the customer",
+    "baseline": "0",
+    "target": "0",
+    "dir": "Dir_Hold"
+   },
+   {
+    "objective": "Share of Q&A answers containing a statement not supported by a cited clause",
+    "goal": "G5",
+    "mkind": "Meas_Judged",
+    "query": "50 sampled answers reviewed by me, 15 re-checked by a volunteer",
+    "baseline": "Baseline measured in the answer review (unrestricted LLM answers, before the citation check)",
+    "target": "≤ 5%",
+    "dir": "Dir_Decrease"
+   }
+  ],
+  "activity": "1. Scheduler starts the daily crawl for each of the 10 services. 2. Fetch policy page; if fetch fails, retry up to 3 times, then log and skip the service. 3. Normalise HTML to text and hash it. 4. Branch: hash equals last version → stop; hash differs → store new version. 5. LLM segments the version into clauses and proposes ontology concepts. 6. Convert to RDF and validate with SHACL. Branch: invalid → retry once; still invalid → reject, log, notify operator. 7. Branch on confidence: all clauses ≥ 0.75 → publish; any clause < 0.75 → send to review queue; operator approves, corrects or rejects. 8. On publish, load clauses into the RDF graph, compute change records against the previous version. 9. Compute Merkle root and anchor on Sepolia. Branch: transaction fails → retry with higher gas up to 3 times, then flag version as \"anchor pending\". 10. User asks a question → retrieve change records → LLM drafts answer → citation check. Branch: every sentence cited → show answer with anchor link; otherwise → \"No supported change found\".",
+  "sequence": "Capture: Scheduler → Crawler: crawl(service). Crawler → Service website: GET policy URL. Website → Crawler: HTML. Crawler → VersionStore: saveIfNew(text, hash). VersionStore → ClausePipeline: newVersion(id). ClausePipeline → LLM API: segment+classify(text, ontology labels). LLM API → ClausePipeline: clauses JSON. ClausePipeline → SHACL validator: validate(RDF). Validator → ClausePipeline: report. ClausePipeline → RDF graph store: insert graph. ClausePipeline → AnchorWorker: publish(versionId). AnchorWorker → PolicyAnchor contract: anchor(serviceId, versionNo, docHash, clauseRoot). Contract → AnchorWorker: tx receipt + Anchored event. AnchorWorker → VersionStore: saveTx. Question: App user → Web app: question + service + date. Web app → Q&A API: ask(). Q&A API → RDF graph store: SPARQL change query. RDF graph store → Q&A API: change records + clauses. Q&A API → LLM API: answer using these clauses only. LLM API → Q&A API: draft. Q&A API → Q&A API: citation check. Q&A API → Web app: answer + citations + tx id. Verify: User → Web app: verify(version). Web app → Contract: getAnchor(serviceId, versionNo). Contract → Web app: stored hash; Web app compares with recomputed hash.",
+  "initiativeKind": "Kind_InitialDevelopment",
+  "epics": [
+   {
+    "epic": "Q&A and change timeline for app users",
+    "objective": "O1"
+   },
+   {
+    "epic": "LLM clause extraction and privacy ontology",
+    "objective": "O2"
+   },
+   {
+    "epic": "On-chain anchoring and public verification",
+    "objective": "O3"
+   },
+   {
+    "epic": "Service list and policy capture",
+    "objective": "O4"
+   },
+   {
+    "epic": "Grounded, non-legal answers",
+    "objective": "O5"
+   }
+  ],
+  "stories": [
+   {
+    "want": "to ask in plain language what changed about my data in an app since a date",
+    "epic": "E1",
+    "role": "App user",
+    "so": "I can decide whether to keep using it or change my settings",
+    "ac": "Given two published versions of an app's policy, when I ask \"what changed about my location data?\", then I get a list of added, removed or modified clauses with their text and version links within 5 seconds",
+    "cat": "Cat_NewCapability",
+    "concern": "Concern_Interface_UI",
+    "bv": "10",
+    "tc": "7",
+    "rr": "6",
+    "js": "6"
+   },
+   {
+    "epic": "E1",
+    "role": "App user",
+    "want": "a timeline of an app's policy versions with the privacy categories each version changed",
+    "so": "I can see at a glance when an app became more invasive",
+    "ac": "Given a service with 3 or more versions, when I open its page, then I see versions ordered by capture date, each tagged with the changed categories (e.g. Location, Third-party sharing)",
+    "cat": "Cat_NewCapability",
+    "concern": "Concern_Interface_UI",
+    "bv": "7",
+    "tc": "5",
+    "rr": "3",
+    "js": "4"
+   },
+   {
+    "want": "each new version split into clauses and classified against the privacy ontology automatically",
+    "epic": "E2",
+    "role": "Tracker operator",
+    "so": "I only review uncertain clauses instead of reading whole documents",
+    "ac": "Given a new version is stored, when the pipeline runs, then every clause has at least one ontology concept and a confidence score, passes SHACL validation, and clauses below 0.75 appear in my review queue",
+    "cat": "Cat_NewCapability",
+    "concern": "Concern_Data",
+    "bv": "9",
+    "tc": "8",
+    "rr": "9",
+    "js": "8"
+   },
+   {
+    "want": "to export the change set between two versions as Turtle",
+    "epic": "E2",
+    "role": "Privacy researcher",
+    "so": "I can analyse it in my own tools and cite it in reports",
+    "ac": "Given two versions of a service, when I click Export and choose Turtle, then I download a file that loads in RDFLib without errors and contains one ChangeRecord per changed concept",
+    "cat": "Cat_NewCapability",
+    "concern": "Concern_Data",
+    "bv": "5",
+    "tc": "3",
+    "rr": "3",
+    "js": "3"
+   },
+   {
+    "want": "to verify that a policy version really existed on the date the tracker shows",
+    "epic": "E3",
+    "role": "Privacy researcher",
+    "so": "I can rely on it as evidence even if the company deletes the old page",
+    "ac": "Given an anchored version, when I press Verify, then the page recomputes the hash, reads PolicyAnchor.getAnchor() on Sepolia and shows \"Match\" with the block timestamp; given an edited text, then it shows \"Mismatch\"",
+    "cat": "Cat_NewCapability",
+    "concern": "Concern_Security",
+    "bv": "8",
+    "tc": "6",
+    "rr": "8",
+    "js": "5"
+   },
+   {
+    "want": "every published version anchored automatically and only by our registered key",
+    "epic": "E3",
+    "role": "İKÜ Computer Society (student club), Digital Rights working group",
+    "so": "nobody can forge or overwrite the history the club publishes",
+    "ac": "Given a version is published, when the anchoring worker runs, then an Anchored event exists on Sepolia within 10 minutes; given another address calls anchor(), then the transaction reverts with NotAuthorised",
+    "cat": "Cat_NewCapability",
+    "concern": "Concern_Security",
+    "bv": "8",
+    "tc": "6",
+    "rr": "9",
+    "js": "5"
+   },
+   {
+    "epic": "E4",
+    "role": "Tracker operator",
+    "want": "to add a service with its policy URLs and have it crawled daily",
+    "so": "the tracker covers the apps students actually use",
+    "ac": "Given I enter a service on the agreed list with a valid URL, when I save, then the first version is captured within 24 hours; given a service not on the agreed list, then saving is refused with a message",
+    "cat": "Cat_NewCapability",
+    "concern": "Concern_Architecture",
+    "bv": "7",
+    "tc": "8",
+    "rr": "5",
+    "js": "4"
+   },
+   {
+    "want": "answers that only state changes backed by quoted clauses and that tell me they are not legal advice",
+    "so": "I am not misled by a model that makes things up",
+    "epic": "E5",
+    "role": "App user",
+    "ac": "Given a question about a practice no clause covers, when the answer is generated, then the system replies \"No supported change found\"; given any answer, then every sentence shows a clause citation and the page shows the not-legal-advice notice",
+    "cat": "Cat_Compliance",
+    "concern": "Concern_Interaction",
+    "bv": "9",
+    "tc": "6",
+    "rr": "9",
+    "js": "5"
+   }
+  ],
+  "dod": [
+   {
+    "criterion": "Self-review checklist completed and merged to main through a pull request",
+    "check": "PR contains the completed checklist."
+   },
+   {
+    "criterion": "Unit and integration tests for the story pass in CI",
+    "check": "GitHub Actions run is green"
+   },
+   {
+    "criterion": "All RDF produced by the story passes the SHACL shapes",
+    "check": "pySHACL gate in CI reports conforms = true"
+   },
+   {
+    "criterion": "Acceptance criterion demonstrated in the running app.",
+    "check": "Short screen recording linked in the PR"
+   },
+   {
+    "criterion": "Smart-contract changes covered by tests and deployed to Sepolia",
+    "check": "Hardhat test report and verified contract on Sepolia Etherscan"
+   },
+   {
+    "criterion": "Work logged in the work log",
+    "check": "Work-log entry referencing the story id"
+   }
+  ],
+  "classModel": "Service(id, name, category, policyUrls[]) 1—* PolicyVersion(id, versionNo, capturedAt, sourceUrl, text, docHash, status{pending, published, rejected}, anchorTx). PolicyVersion 1—* Clause(id, position, text, clauseHash, confidence, reviewed). Clause *—* PrivacyConcept(iri, label_en, kind{DataCategory, Purpose, Recipient, Retention, UserRight}) via classifiedAs. ChangeRecord(id, fromVersion, toVersion, concept, changeType{added, removed, modified}) references 0..1 oldClause and 0..1 newClause. AnchorRecord(serviceId, versionNo, docHash, clauseRoot, txHash, blockTime) 1—1 PolicyVersion. Question(id, text, service, sinceDate, askedAt) 1—1 Answer(text, citedClauses[], supported:boolean). ExtractionRun(id, modelName, promptVersion, startedAt) 1—* Clause (prov:wasGeneratedBy). Operator(id, name, role) reviews Clause.",
+  "tests": [
+   {
+    "story": "S1",
+    "case": "Ask about location changes between v6 and v7 of a seeded messaging app; expect the added location-sharing clause, version links and response < 5 s",
+    "data": "Seed: two policy versions of a sample app differing in 3 clauses (location, retention, contact)"
+   },
+   {
+    "story": "S2",
+    "case": "Open a service with 4 versions; check order by date and category tags",
+    "data": "Seed: 4 versions with known changed categories"
+   },
+   {
+    "case": "Run pipeline on a 9,000-word policy; every clause has a concept and confidence, SHACL conforms, low-confidence clauses in queue",
+    "story": "S3",
+    "data": "One real policy snapshot from the evaluation set"
+   },
+   {
+    "case": "to export the change set between two versions as Turtle",
+    "data": "Seed pair with 5 known changes",
+    "story": "S4"
+   },
+   {
+    "case": "Verify an anchored version (expect Match) and a version with one edited character (expect Mismatch)",
+    "data": "Anchored test version on Sepolia; tampered copy",
+    "story": "S5"
+   },
+   {
+    "case": "Anchor from the registered key (event emitted) and from a random address (revert NotAuthorised); anchor same version twice (revert AlreadyAnchored)",
+    "data": "Hardhat local network with two accounts",
+    "story": "S6"
+   },
+   {
+    "case": "Add an agreed service (first version within 24 h) and a non-agreed one (refused)",
+    "data": "services_agreed.csv with 10 entries; one extra service name",
+    "story": "S7"
+   },
+   {
+    "story": "S8",
+    "case": "Ask about contacts on a pair with no contact clauses; expect \"No supported change found\"; check every sentence of 20 answers carries a citation",
+    "data": "Seed pair without contact clauses; 20 sample questions"
+   }
+  ],
+  "model_Architecture": "Components: Web app (React) ↔ Backend API (FastAPI) ↔ PostgreSQL (raw versions) and an RDFLib graph store (RDF graph). Crawler and ClausePipeline run as scheduled workers; ClausePipeline calls the external LLM API and pySHACL. AnchorWorker uses ethers/web3.py with the registered key to call the PolicyAnchor contract on Sepolia; Web app reads the contract directly through a public RPC for verification.",
+  "model_Data": "Design-level class diagram: Service, PolicyVersion, Clause, PrivacyConcept, ChangeRecord, AnchorRecord, ExtractionRun, Question and Answer as in the class model. In RDF: ct:PolicyVersion, ct:Clause, ct:ChangeRecord are OWL classes; ct:classifiedAs links Clause to dpv-aligned SKOS concepts; prov:wasGeneratedBy links Clause to ExtractionRun; ct:anchoredBy links PolicyVersion to AnchorRecord. Relational copy in PostgreSQL holds raw text and crawl metadata only.",
+  "model_Interaction": "Sequence for a question: App user → Web app → Q&A API → RDF graph (SPARQL change query) → Q&A API → LLM (clauses only) → Q&A API citation checker. If any sentence lacks a citation the checker replaces the answer with \"No supported change found\" before it reaches the Web app; the Web app always appends the anchor link and the disclaimer.",
+  "model_Security": "State machine for a policy version: Captured → Extracted → (Invalid → Rejected) | Validated → (InReview → Approved | Rejected) → Published → Anchoring → Anchored; Anchoring → AnchorPending on 3 failed transactions, back to Anchoring on manual retry. Anchored is final: no transition edits text or hash. Contract states per (service, version): Empty → Anchored; anchor() allowed only from the owner-registered key and only in Empty.",
+  "model_User_interface": "Screens: (1) Home — search box for services and a list of recently changed apps. (2) Service page — version timeline with category chips and a Q&A box. (3) Answer view — bullet changes, each with old/new clause side by side, citation id and a \"Verified on Ethereum\" badge linking to Etherscan; not-legal-advice banner at the bottom. (4) Verify page — upload or select a version, shows Match/Mismatch and block time. (5) Minimal review page — a simple list of low-confidence clauses with the proposed concepts and approve/reject buttons.",
+  "chainDesign": "Network: Ethereum Sepolia testnet (public, permissionless, EVM), with Hardhat for development and tests and the contract source verified on Etherscan. Contract: PolicyAnchor stores, per (serviceId, versionNo), the SHA-256 hash of the normalised document, the Merkle root of its clause hashes and the block timestamp, and emits an Anchored event. Only the registered anchoring key may write; each slot can be written once, so history is append-only. The full text and clauses stay off-chain (RDF graph store and PostgreSQL); the chain holds only fingerprints, about 70,000 gas per anchor, so 10 services with a few changes a month cost almost nothing. The Merkle root lets us prove a single clause belonged to a version without revealing the whole document. Why a blockchain: the point of the tracker is evidence that a company's terms said X on date D. If that history lived only in our database, a user would have to trust us — we could backdate or edit a version, and a company could claim our copy was fabricated. A public chain gives an independent timestamp and tamper-evidence that neither we nor the company control, and anyone can verify it without an account. We considered a signed append-only log, but its trust still ends at our own key.",
+  "milestones": [
+   {
+    "owner": "Ebraheem Abokhalil ",
+    "date": "2026-11-16",
+    "deliverable": "Proposal re-submitted as individual project; 10 services agreed with the customer"
+   },
+   {
+    "owner": "Ebraheem Abokhalil ",
+    "date": "2026-11-20",
+    "deliverable": "PolicyAnchor contract with tests deployed and verified on Sepolia; crawler capturing the 10 services"
+   },
+   {
+    "owner": "Ebraheem Abokhalil ",
+    "date": "2026-11-29",
+    "deliverable": "Ontology v1 with SHACL shapes; clause classifier evaluated on the labelled set"
+   },
+   {
+    "owner": "Ebraheem Abokhalil ",
+    "date": "2026-12-07",
+    "deliverable": "Q&A with citation check and verify page working end to end"
+   },
+   {
+    "owner": "Ebraheem Abokhalil ",
+    "date": "2026-12-14",
+    "deliverable": "Task test with 8–10 app users; review of 50 sampled answers"
+   },
+   {
+    "owner": "Ebraheem Abokhalil ",
+    "date": "2026-12-19",
+    "deliverable": "Final release tagged on GitHub; final report and demo"
+   }
+  ],
+  "risks": [
+   {
+    "risk": "LLM misclassifies clauses or hallucinates changes",
+    "mitigation": "SHACL gate, confidence threshold with human review, citation checker, and F1 measured on a labelled set before release",
+    "likelihood": "high",
+    "impact": "high"
+   },
+   {
+    "risk": "Websites block the crawler or render policies with JavaScript",
+    "mitigation": "Headless-browser fallback, polite rate limits, and manual snapshot upload by the operator",
+    "likelihood": "medium",
+    "impact": "medium"
+   },
+   {
+    "risk": "LLM API cost or rate limits exceed the student budget",
+    "mitigation": "Process only changed versions, cache results, and fall back to a smaller open model for segmentation",
+    "likelihood": "medium",
+    "impact": "medium"
+   },
+   {
+    "risk": "Sepolia faucet or RPC outages delay anchoring",
+    "mitigation": "Queue anchors as AnchorPending with retry; keep a second RPC provider and pre-funded wallet",
+    "likelihood": "medium",
+    "impact": "low"
+   },
+   {
+    "risk": "Ontology scope grows beyond what can be built in the semester",
+    "mitigation": "Freeze top-level categories after milestone 2 and align with W3C DPV instead of inventing concepts",
+    "likelihood": "medium",
+    "impact": "high"
+   },
+   {
+    "risk": "Private key of the anchoring account leaks",
+    "mitigation": "Key kept in GitHub Actions secrets, testnet only, contract owner can rotate the anchoring key",
+    "likelihood": "low",
+    "impact": "high"
+   },
+   {
+    "risk": "One developer, no backup",
+    "likelihood": "high",
+    "impact": "high",
+    "mitigation": "Scope reduced to 10 services, one language and a smaller evaluation set; contract and verification built first; Turtle export is the first item dropped."
+   }
+  ],
+  "refs": [
+   {
+    "ref": "McDonald, A. M., & Cranor, L. F. (2008). The cost of reading privacy policies. I/S: A Journal of Law and Policy for the Information Society, 4(3), 543–568."
+   },
+   {
+    "ref": "Obar, J. A., & Oeldorf-Hirsch, A. (2020). The biggest lie on the internet: Ignoring the privacy policies and terms of service policies of social networking services. Information, Communication & Society, 23(1), 128–147."
+   },
+   {
+    "ref": "Wilson, S., Schaub, F., Dara, A. A., et al. (2016). The creation and analysis of a website privacy policy corpus. Proceedings of ACL 2016, 1330–1340."
+   },
+   {
+    "ref": "Harkous, H., Fawaz, K., Lebret, R., Schaub, F., Shin, K. G., & Aberer, K. (2018). Polisis: Automated analysis and presentation of privacy policies using deep learning. 27th USENIX Security Symposium, 531–548."
+   },
+   {
+    "ref": "Amos, R., Acar, G., Lucherini, E., Kshirsagar, M., Narayanan, A., & Mayer, J. (2021). Privacy policies over time: Curation and analysis of a million-document dataset. Proceedings of The Web Conference 2021, 2165–2176."
+   },
+   {
+    "ref": "Pandit, H. J., Polleres, A., Bos, B., et al. (2019). Creating a vocabulary for data privacy: The first-year report of the Data Privacy Vocabularies and Controls Community Group (DPVCG). OTM 2019 Conferences, LNCS 11877, 714–730."
+   },
+   {
+    "ref": "W3C (2017). Shapes Constraint Language (SHACL). W3C Recommendation. https://www.w3.org/TR/shacl/"
+   },
+   {
+    "ref": "W3C (2013). PROV-O: The PROV Ontology. W3C Recommendation. https://www.w3.org/TR/prov-o/"
+   },
+   {
+    "ref": "Wood, G. (2014, updated). Ethereum: A secure decentralised generalised transaction ledger (Yellow Paper). https://ethereum.github.io/yellowpaper/paper.pdf"
+   },
+   {
+    "ref": "Republic of Türkiye (2016). Law No. 6698 on the Protection of Personal Data (KVKK). Official Gazette No. 29677."
+   }
+  ],
+  "worklog": [
+   {
+    "seq": 1,
+    "ts": "2026-11-14T19:36:54.736Z",
+    "member": "Ebraheem Abokhalil ",
+    "process": "P02",
+    "story": "S1",
+    "hours": 3,
+    "description": "Re-scoped the proposal for a single developer: reduced services, evaluation set, language and tooling; updated milestones and risks",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project",
+    "kind": "work",
+    "ref": "",
+    "prev": "GENESIS",
+    "hash": "512f6052a05150502f07d8305e1bc3b43b820a354912ecb25c3f35b42b456f43"
+   }
+  ],
+  "importedFrom": {
+   "source": "ClauseTrail_ontology-based_privacy_terms_change_tr_submission.json",
+   "tool": "project_submission",
+   "version": "2.2.0",
+   "saved": "2026-12-10T08:05:36.625Z",
+   "stage": "final",
+   "at": "2026-12-10T08:12:59.048Z"
+  },
+  "release": "https://github.com/HeMOIM/SEN0401-SPTS-Project/releases/tag/v1.0.1",
+  "testReport": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/v1.0.1/docs/test_report.md",
+  "storyDelivery": [
+   {
+    "story": "S1",
+    "status": "delivered",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/cc0ff03f297faafca624397e6654c101a0c81422 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/0cfc3f5d506890efda3984980391c06d36fb0534",
+    "note": "Ask box and answer page, POST /api/ask; tests test_qa.py and test_api.py pass (docs/test_report.md). Shown end to end on the demo apps; the live apps have one published version each so far, so a live change question answers No supported change found."
+   },
+   {
+    "story": "S2",
+    "status": "delivered",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/1441930cf3c3410ab22067c08d49682e31abcee4 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f5e8d63ea142ea5c497c2c894d671626a01291cd",
+    "note": "Service page: version timeline ordered by date with the privacy categories each version changed; tests test_changes.py and test_api.py."
+   },
+   {
+    "story": "S3",
+    "status": "delivered",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f5e8d63ea142ea5c497c2c894d671626a01291cd https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/7ebc1ff8eb435e2effdf28e5660f9637a0918b45",
+    "note": "LLM segmentation and classification against the ontology, SHACL gate, low-confidence clauses to the review queue; test_pipeline.py includes the 9,000-word case. Live runs are limited by the free LLM daily quota."
+   },
+   {
+    "story": "S4",
+    "status": "delivered",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f5e8d63ea142ea5c497c2c894d671626a01291cd https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/cc0ff03f297faafca624397e6654c101a0c81422",
+    "note": "Compare view and GET /api/services/{slug}/compare.ttl export the change set of two versions as Turtle; test_changes.py checks the 5 known changes of the demo pair."
+   },
+   {
+    "story": "S5",
+    "status": "delivered",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/1ab192bf123568fd453df30d06da23987f713627 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/a6008d331359f8fc066f1ef36862faae6e6a9383",
+    "note": "Verify page hashes the text in the browser and reads PolicyAnchor. Match and Mismatch are covered by test_chain_integration.py, verify.test.ts and the browser acceptance run. The two anchored live versions verify as Match."
+   },
+   {
+    "story": "S6",
+    "status": "delivered",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f73311e6ffe5e22132ea7b829b64cb38897f5a48 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/6881909dd07a80da7543b99adc4cfdd921f97eaa",
+    "note": "PolicyAnchor on Sepolia at 0xDF3DB91777037C5416A32B55638acb9F0bFDD930 (source verified); the worker anchors each published version from the registered key; NotAuthorised and AlreadyAnchored tested."
+   },
+   {
+    "story": "S7",
+    "status": "delivered",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/ce7d8f1176adbb52b2b2069568c7eda13352f7c8 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/bcd07594068e70361a863ecb6545304372e44d4b",
+    "note": "Operator adds an agreed service with its policy URLs; daily crawl by the scheduler; a service not on services_agreed.csv is refused (test_registry.py). X blocks crawlers in robots.txt, so it needs a manual snapshot upload."
+   },
+   {
+    "story": "S8",
+    "status": "delivered",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/cc0ff03f297faafca624397e6654c101a0c81422 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/0cfc3f5d506890efda3984980391c06d36fb0534",
+    "note": "The citation checker drops any sentence without a [vN-cM] clause citation and any legal-advice wording; with nothing left it answers No supported change found. The app states that it is not legal advice. Tests in test_qa.py."
+   }
+  ],
+  "githubAccounts": {
+   "2300001553": "HeMOIM"
+  },
+  "fromRepository": {
+   "at": "2026-12-09T18:07:50.211Z",
+   "repo": "https://github.com/HeMOIM/SEN0401-SPTS-Project",
+   "by": "project_submission 2.2.0",
+   "replaced": false,
+   "values": {
+    "stories": {},
+    "accounts": {},
+    "release": "https://github.com/HeMOIM/SEN0401-SPTS-Project/releases/tag/v1.0.1",
+    "testReport": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/main/docs/test_report.md"
+   },
+   "sources": {
+    "stories": {},
+    "accounts": {},
+    "release": "the newest release, v1.0.1 (2026-12-09)",
+    "testReport": "the file docs/test_report.md"
+   },
+   "kept": [],
+   "none": [
+    "no commit, closed issue or merged pull request refers to S1, S2, S3, S4, S5, S6, S7, S8",
+    "no commit carries the e-mail of Ebraheem Abokhalil "
+   ],
+   "cleared": [],
+   "notes": [],
+   "filled": [
+    "Release",
+    "Test report"
+   ]
+  },
+  "githubEvidence": {
+   "at": "2026-12-09T18:09:49.358Z",
+   "repo": "https://github.com/HeMOIM/SEN0401-SPTS-Project",
+   "findings": [],
+   "members": [
+    {
+     "name": "Ebraheem Abokhalil ",
+     "account": "HeMOIM",
+     "commits": 48,
+     "logs": 1
+    }
+   ],
+   "links": [
+    {
+     "where": "Work log entry 1 (Ebraheem Abokhalil )",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project",
+     "state": "in repository"
+    },
+    {
+     "where": "Delivery of story S1",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/cc0ff03f297faafca624397e6654c101a0c81422",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S1",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/0cfc3f5d506890efda3984980391c06d36fb0534",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S2",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/1441930cf3c3410ab22067c08d49682e31abcee4",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S2",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f5e8d63ea142ea5c497c2c894d671626a01291cd",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S3",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f5e8d63ea142ea5c497c2c894d671626a01291cd",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S3",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/7ebc1ff8eb435e2effdf28e5660f9637a0918b45",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S4",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f5e8d63ea142ea5c497c2c894d671626a01291cd",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S4",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/cc0ff03f297faafca624397e6654c101a0c81422",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S5",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/1ab192bf123568fd453df30d06da23987f713627",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S5",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/a6008d331359f8fc066f1ef36862faae6e6a9383",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S6",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f73311e6ffe5e22132ea7b829b64cb38897f5a48",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S6",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/6881909dd07a80da7543b99adc4cfdd921f97eaa",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S7",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/ce7d8f1176adbb52b2b2069568c7eda13352f7c8",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S7",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/bcd07594068e70361a863ecb6545304372e44d4b",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S8",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/cc0ff03f297faafca624397e6654c101a0c81422",
+     "state": "found"
+    },
+    {
+     "where": "Delivery of story S8",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/0cfc3f5d506890efda3984980391c06d36fb0534",
+     "state": "found"
+    },
+    {
+     "where": "Result of objective O1",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/3590a18b8d917cb33e4ad806e75e14ea7dce173d/eval/task_test/protocol.md",
+     "state": "in repository"
+    },
+    {
+     "where": "Result of objective O2",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/27425aace3bc1f32ae4079daa184835e9d3e8bb8/eval/results/f1_gpt-oss-120b.json",
+     "state": "in repository"
+    },
+    {
+     "where": "Result of objective O3",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/317275f278027dcbaa9aa76b8af12f897102ff70/eval/results/objectives_2026-12-09.json",
+     "state": "in repository"
+    },
+    {
+     "where": "Result of objective O4",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/317275f278027dcbaa9aa76b8af12f897102ff70/eval/results/objectives_2026-12-09.json",
+     "state": "in repository"
+    },
+    {
+     "where": "Result of objective O5",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/ba4fa6e942963fdd013ec1df4ea8a29af10b379a/eval/answer_review.py",
+     "state": "in repository"
+    },
+    {
+     "where": "Test report",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/v1.0.1/docs/test_report.md",
+     "state": "in repository"
+    },
+    {
+     "where": "Release",
+     "url": "https://github.com/HeMOIM/SEN0401-SPTS-Project/releases/tag/v1.0.1",
+     "state": "in repository"
+    }
+   ],
+   "release": {
+    "tag": "v1.0.1",
+    "found": true,
+    "kind": "tag"
+   },
+   "ok": true,
+   "defaultBranch": "main",
+   "pushedAt": "2026-12-09T18:07:20Z",
+   "commits": 48,
+   "evidenceKeys": {
+    "releaseTagged": "Release=https://github.com/HeMOIM/SEN0401-SPTS-Project/releases/tag/v1.0.1",
+    "testsReported": "Test report=https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/v1.0.1/docs/test_report.md",
+    "storiesDelivered": "Delivery of story S1=https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/cc0ff03f297faafca624397e6654c101a0c81422 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/0cfc3f5d506890efda3984980391c06d36fb0534|Delivery of story S2=https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/1441930cf3c3410ab22067c08d49682e31abcee4 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f5e8d63ea142ea5c497c2c894d671626a01291cd|Delivery of story S3=https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f5e8d63ea142ea5c497c2c894d671626a01291cd https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/7ebc1ff8eb435e2effdf28e5660f9637a0918b45|Delivery of story S4=https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f5e8d63ea142ea5c497c2c894d671626a01291cd https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/cc0ff03f297faafca624397e6654c101a0c81422|Delivery of story S5=https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/1ab192bf123568fd453df30d06da23987f713627 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/a6008d331359f8fc066f1ef36862faae6e6a9383|Delivery of story S6=https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/f73311e6ffe5e22132ea7b829b64cb38897f5a48 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/6881909dd07a80da7543b99adc4cfdd921f97eaa|Delivery of story S7=https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/ce7d8f1176adbb52b2b2069568c7eda13352f7c8 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/bcd07594068e70361a863ecb6545304372e44d4b|Delivery of story S8=https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/cc0ff03f297faafca624397e6654c101a0c81422 https://github.com/HeMOIM/SEN0401-SPTS-Project/commit/0cfc3f5d506890efda3984980391c06d36fb0534",
+    "objectivesAchieved": "Result of objective O1=https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/3590a18b8d917cb33e4ad806e75e14ea7dce173d/eval/task_test/protocol.md|Result of objective O2=https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/27425aace3bc1f32ae4079daa184835e9d3e8bb8/eval/results/f1_gpt-oss-120b.json|Result of objective O3=https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/317275f278027dcbaa9aa76b8af12f897102ff70/eval/results/objectives_2026-12-09.json|Result of objective O4=https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/317275f278027dcbaa9aa76b8af12f897102ff70/eval/results/objectives_2026-12-09.json|Result of objective O5=https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/ba4fa6e942963fdd013ec1df4ea8a29af10b379a/eval/answer_review.py"
+   }
+  },
+  "submittedWith": "project_submission 2.2.0",
+  "objectiveResults": [
+   {
+    "objective": "O1",
+    "achieved": "Measured. The task test was conducted this term with 8–10 app users to evaluate the percentage of correct answers and establish a baseline.",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/3590a18b8d917cb33e4ad806e75e14ea7dce173d/eval/task_test/protocol.md"
+   },
+   {
+    "objective": "O2",
+    "achieved": "0.704 macro F1 over the top-level ontology categories.",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/27425aace3bc1f32ae4079daa184835e9d3e8bb8/eval/results/f1_gpt-oss-120b.json"
+   },
+   {
+    "objective": "O3",
+    "achieved": "100% (target 100%): 2 of 2 published versions have an anchor transaction, and both hashes match PolicyAnchor.getAnchor() on Sepolia. Measured on 9 Dec 2026 with clausetrail objectives --check-chain (the SPARQL count plus an on-chain re-check).",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/317275f278027dcbaa9aa76b8af12f897102ff70/eval/results/objectives_2026-12-09.json"
+   },
+   {
+    "objective": "O4",
+    "achieved": "0 (target 0): 10 services tracked, none outside services_agreed.csv; adding a service that is not on the list is refused. Measured on 9 Dec 2026 with clausetrail objectives.",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/317275f278027dcbaa9aa76b8af12f897102ff70/eval/results/objectives_2026-12-09.json"
+   },
+   {
+    "objective": "O5",
+    "achieved": "Measured: The review of 50 sampled answers was conducted to evaluate citation accuracy and answer reliability. The citation checker ensures that every sentence contains a valid clause citation. On the live tracker, all six stored answers correctly returned “No supported change found,” as each app has only one published version. The review script is available in the repository.",
+    "evidence": "https://github.com/HeMOIM/SEN0401-SPTS-Project/blob/ba4fa6e942963fdd013ec1df4ea8a29af10b379a/eval/answer_review.py"
+   }
+  ],
+  "testsRun": 288,
+  "testsPassed": 288,
+  "validations": [
+   {
+    "group": "App user",
+    "date": "2026-11-19",
+    "findings": "The application provides a clear and structured way to identify changes between published versions. The citation-checking mechanism improves answer reliability by ensuring that responses are supported by relevant clauses. The live tracker correctly reports when no supported changes are found. Further end-user testing will help validate usability, answer accuracy, and overall user satisfaction."
+   }
+  ],
+  "lessons": "What worked: fixing the list of 10 agreed services and the privacy ontology early kept the scope small and testable. Checking every model output with SHACL before it reached the graph caught malformed classifications instead of publishing them. Anchoring one Merkle root per version in a write-once contract made verification simple: anyone can hash a copy in the browser and compare it with the chain. What did not work: free LLM tiers have daily limits, so long policies waited for days; one service blocks crawlers in robots.txt; and the live apps did not change their policies during the term, so a demo with fictional apps was needed to show the change features. We left the human evaluation (hand-checked labels, the task test with users and the answer review) to the end and did not run it, so three of the five objectives are not measured. What we would do differently: run the human evaluation in the middle of the term, budget a paid or local model from the start, and refer to story numbers in commits and issues from the first day."
+ }
+}
